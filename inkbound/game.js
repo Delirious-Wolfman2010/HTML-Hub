@@ -732,3 +732,22 @@ canvas.addEventListener('pointerdown', () => {
         showBanner(I18N[currentLang].regions.celestial, 240);
     }
 });
+
+
+function dismissVictoryCredits() {
+    if (!showCredits) return false;
+    showCredits = false;
+    playSfx('shrine');
+    const regName = (I18N[currentLang] && I18N[currentLang].regions && I18N[currentLang].regions.celestial) || 'Celestial Paper Realm';
+    showBanner(regName, 240);
+    return true;
+}
+
+window.addEventListener('keydown', e => {
+    if (!isPlaying || !showCredits) return;
+    if (e.code === 'KeyR' || e.code === 'KeyM' || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape' || isActionKey('respawn', e.code)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dismissVictoryCredits();
+    }
+}, true);

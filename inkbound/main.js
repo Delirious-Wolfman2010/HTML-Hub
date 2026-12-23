@@ -61,7 +61,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.fillText(`FPS: ${currentFps}`, fpsX + fpsW / 2, fpsY + 17);
     ctx.restore();
 
-    const showBossHud = boss.hp > 0;
+    const showBossHud = boss.hp > 0 && player.x >= 9920 && player.x <= 10950 && player.y <= 150;
     if (showBossHud) {
         const bw = 380, bx = w / 2 - bw / 2, by = 32;
         ctx.save();
