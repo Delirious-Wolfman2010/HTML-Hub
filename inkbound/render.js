@@ -19,7 +19,9 @@ function draw() {
     drawParallaxPeaks(0.18, h * 0.80, 145, inCitadel ? 'rgba(52,18,18,0.75)' : inDepths ? 'rgba(34,29,27,0.78)' : 'rgba(142,126,106,0.48)', 4.3, 155);
     drawParallaxPeaks(0.28, h * 0.89, 95, inCitadel ? 'rgba(36,12,13,0.9)' : inDepths ? 'rgba(26,22,20,0.9)' : 'rgba(118,102,84,0.45)', 6.9, 115);
 
-    ctx.save(); ctx.translate(-camera.x, -camera.y);
+    ctx.save(); let sx = 0, sy = 0;
+    if (typeof shakeTimer !== 'undefined' && shakeTimer > 0) { shakeTimer--; sx = (Math.random() - 0.5) * 9; sy = (Math.random() - 0.5) * 9; }
+    ctx.translate(-camera.x + sx, -camera.y + sy);
     const time = Date.now() * 0.004;
 
     for (const u of updrafts) {

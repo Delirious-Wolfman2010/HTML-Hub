@@ -53,7 +53,9 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     }
 
     ctx.fillStyle = (inDepths || inCitadel) ? 'rgba(255,250,240,0.75)' : 'rgba(43,33,24,0.82)';
-    ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.controls, w / 2, h - 18);
+    const fmt = act => (keybinds[act] || []).map(c => c.replace('Key', '').replace('Arrow', '')).join('/');
+    const dynControls = `Move: ${fmt('left')}/${fmt('right')} • Jump/Glide: ${fmt('jump')} • Slam: ${fmt('slam')} • Dash: ${fmt('dash')} • Shrine: ${fmt('respawn')} • Music: ${fmt('music')} • Menu: M`;
+    ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(dynControls, w / 2, h - 18);
 
     if (bannerTimer > 0 && !showCredits) {
         ctx.save(); ctx.globalAlpha = Math.min(1, bannerTimer / 30);
@@ -160,7 +162,39 @@ document.getElementById('btn-play').addEventListener('click', () => {
     playSfx('shrine'); startAmbientMusic(); overlay.classList.add('hidden'); isPlaying = true;
 });
 
+let resetArmed = false, resetTimer = null;
+function updateCrownBadge() {
+    const crown = document.getElementById('crown-badge');
+    if (!crown) return;
+    const allAch = (saveData.achievements || []).length >= ACHIEVEMENTS.length;
+    const allSeals = (saveData.seals || []).length >= goldSeals.length;
+    crown.classList.toggle('hidden', !(allAch && allSeals));
+}
+updateCrownBadge();
+setInterval(updateCrownBadge, 1500);
+
 document.getElementById('btn-reset').addEventListener('click', () => {
+    const btn = document.getElementById('btn-reset');
+    if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = 'Confirm Reset?';
+        btn.style.background = '#b8332a';
+        btn.style.color = '#fffaf0';
+        playSfx('fold');
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+            resetArmed = false;
+            btn.style.background = '';
+            btn.style.color = '';
+            applyLanguage(currentLang);
+        }, 3500);
+        return;
+    }
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    btn.style.background = '';
+    btn.style.color = '';
+    applyLanguage(currentLang);
     playSfx('fold');
     saveData = cloneObj(DEFAULT_SAVE);
     persistSave();
