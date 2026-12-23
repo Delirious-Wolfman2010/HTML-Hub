@@ -61,7 +61,7 @@ function drawPlayer(time) {
         ctx.beginPath(); ctx.arc(7, -10, 2.3, 0, Math.PI * 2); ctx.fill();
 
         // Easter Egg: Authentic multi-facet origami crane perched on hood after 12s stillness
-        if ((player.idleTimer || 0) >= 720) {
+        if ((player.idleTimer || 0) >= 480) {
             const cb = Math.sin(performance.now() * 0.004) * 1.2;
             const wingFlap = Math.sin(performance.now() * 0.006) * 2.5;
             ctx.save();
@@ -221,6 +221,50 @@ function drawEnemiesAndBoss(time) {
         // Glowing Eyes
         ctx.fillStyle = '#f5b041';
         ctx.fillRect(6, -22, 8, 5); ctx.fillRect(-14, -22, 8, 5);
+        ctx.restore();
+    }
+}
+
+function drawFlyingCranes() {
+    for (const fc of flyingCranes) {
+        const alpha = Math.max(0, Math.min(1, (fc.maxAge - fc.age) / 35));
+        const flap = Math.sin(fc.age * 0.42) * 11;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(fc.x, fc.y);
+        ctx.scale(fc.dir, 1);
+        ctx.rotate(-0.18 + Math.sin(fc.age * 0.15) * 0.08);
+        ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+
+        // Back swept origami wing
+        ctx.fillStyle = '#d95338';
+        ctx.beginPath();
+        ctx.moveTo(-2, 0); ctx.lineTo(-16, -14 + flap * 0.7); ctx.lineTo(-6, -3); ctx.lineTo(2, 1);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Tail
+        ctx.fillStyle = '#e86446';
+        ctx.beginPath();
+        ctx.moveTo(-3, 2); ctx.lineTo(-13, -15); ctx.lineTo(-7, 3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Diamond body
+        ctx.fillStyle = '#f26d4b';
+        ctx.beginPath();
+        ctx.moveTo(-7, 3); ctx.lineTo(0, -4); ctx.lineTo(7, 3); ctx.lineTo(0, 7);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Neck & beak
+        ctx.fillStyle = '#e86446';
+        ctx.beginPath();
+        ctx.moveTo(4, 2); ctx.lineTo(10, -11); ctx.lineTo(15, -8); ctx.lineTo(9, -8); ctx.lineTo(7, 3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Foreground flapping wing
+        ctx.fillStyle = '#ff7b59';
+        ctx.beginPath();
+        ctx.moveTo(-3, 0); ctx.lineTo(12, 8 - flap); ctx.lineTo(4, 4); ctx.lineTo(-5, 3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
     }
 }

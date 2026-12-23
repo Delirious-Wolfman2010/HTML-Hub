@@ -48,7 +48,10 @@ const platforms = [
     { celestial: true, x: 10940, y: -240, w: 240, h: 24, style: 'bamboo' },
     { celestial: true, x: 11280, y: -310, w: 260, h: 24, style: 'parchment' },
     { celestial: true, x: 11640, y: -390, w: 280, h: 26, style: 'bamboo' },
-    { celestial: true, x: 12020, y: -470, w: 680, h: 420, style: 'parchment' },
+    // Main Celestial Citadel block carved with a hidden wall entrance at x=12020 (y=-335 to -180)
+    { celestial: true, x: 12020, y: -470, w: 680, h: 135, style: 'parchment' },
+    { celestial: true, x: 12020, y: -180, w: 680, h: 130, style: 'parchment' },
+    { celestial: true, x: 12660, y: -335, w: 40, h: 155, style: 'parchment' },
     { celestial: true, x: 12180, y: -610, w: 360, h: 24, style: 'bamboo' }
 ];
 

@@ -28,7 +28,7 @@ let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.get
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
 
 let enemies = cloneObj(initialEnemies);
-let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 : 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
+let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 : 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
 
 const player = {
     x: saveData.spawnX, y: saveData.spawnY, vx: 0, vy: 0, w: 30, h: 42,
@@ -36,7 +36,7 @@ const player = {
     grounded: false, coyoteTimer: 0, gliding: false, slamming: false, dashTimer: 0, dashCooldown: 0, runCycle: 0, idleTimer: 0, goldenRobe: false
 };
 
-let particles = [], bannerText = '', bannerTimer = 0, shakeTimer = 0, shakeIntensity = 9, currentRegion = '', isPlaying = false, showCredits = false;
+let particles = [], flyingCranes = [], rematchCooldown = 0, bannerText = '', bannerTimer = 0, shakeTimer = 0, shakeIntensity = 9, currentRegion = '', isPlaying = false, showCredits = false;
 let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
 const DEFAULT_KEYBINDS = {
     left: ['KeyA', 'ArrowLeft'],
@@ -133,7 +133,8 @@ function respawnAtShrine(isManual = false) {
     player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.invuln = 40;
     player.gliding = false; player.slamming = false; player.dashTimer = 0;
     enemies = cloneObj(initialEnemies);
-    if (!saveData.bossDefeated) boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
+    if (!saveData.bossDefeated) boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
+    else if (boss.isRematch) boss.hp = 0;
     spawnParticles(player.x, player.y, '#fdf8ee', 18, 5);
 }
 
@@ -360,7 +361,30 @@ function update() {
             spawnParticles(player.x, player.y - 30, '#f5b041', 14, 3);
         }
     } else {
+        if ((player.idleTimer || 0) >= 480) {
+            const dir = player.facing || 1;
+            flyingCranes.push({
+                x: player.x,
+                y: player.y - 31,
+                vx: dir * 2.4 + (Math.random() - 0.5) * 0.8,
+                vy: -3.1,
+                dir,
+                age: 0,
+                maxAge: 150
+            });
+            playSfx('fold');
+            spawnParticles(player.x, player.y - 32, '#ff7b59', 8, 2.5);
+        }
         player.idleTimer = 0;
+    }
+
+    for (let i = flyingCranes.length - 1; i >= 0; i--) {
+        const fc = flyingCranes[i];
+        fc.age++;
+        fc.x += fc.vx;
+        fc.y += fc.vy + Math.sin(fc.age * 0.18) * 0.65;
+        fc.vy *= 0.992;
+        if (fc.age >= fc.maxAge) flyingCranes.splice(i, 1);
     }
 
     if (player.grounded) {
@@ -385,21 +409,42 @@ function update() {
         }
     }
 
-    if (boss.hp > 0 && player.x > 9850) {
+    if (rematchCooldown > 0) rematchCooldown--;
+    if (unlockedCelestial && boss.hp <= 0 && rematchCooldown <= 0) {
+        if (Math.hypot(player.x - 12520, player.y - (-205)) < 46) {
+            boss = {
+                x: 12260, y: -225, vx: 2.4, vy: 0, hp: 5, maxHp: 5,
+                facing: 1, hurtTimer: 30, attackTimer: 85,
+                minX: 12100, maxX: 12600, groundY: -225, isRematch: true
+            };
+            playSfx('slam');
+            shakeTimer = 14; shakeIntensity = 10;
+            spawnParticles(12260, -225, '#b8332a', 36, 7);
+            showBanner((I18N[currentLang] || I18N.en).bossName + ' — REMATCH!', 180);
+        }
+    }
+
+    const inBossRange = boss.isRematch
+        ? (player.x >= 12000 && player.x <= 12700 && player.y >= -340 && player.y <= -160)
+        : (player.x > 9850 && player.x < 10900);
+    if (boss.hp > 0 && inBossRange) {
+        const bMinX = boss.minX || 10120;
+        const bMaxX = boss.maxX || 10760;
+        const bGroundY = boss.groundY !== undefined ? boss.groundY : -255;
         if (boss.hurtTimer > 0) boss.hurtTimer--;
         boss.x += boss.vx;
-        if (boss.x < 10120) { boss.x = 10120; boss.vx = Math.abs(boss.vx); }
-        if (boss.x > 10760) { boss.x = 10760; boss.vx = -Math.abs(boss.vx); }
+        if (boss.x < bMinX) { boss.x = bMinX; boss.vx = Math.abs(boss.vx); }
+        if (boss.x > bMaxX) { boss.x = bMaxX; boss.vx = -Math.abs(boss.vx); }
         boss.facing = boss.vx >= 0 ? 1 : -1;
 
         boss.attackTimer--;
         if (boss.attackTimer <= 0) {
-            boss.attackTimer = 110; boss.vy = -11;
+            boss.attackTimer = 110; boss.vy = boss.isRematch ? -8.5 : -11;
             boss.vx = (player.x < boss.x ? -1 : 1) * (3.2 + (5 - boss.hp) * 0.45);
             playSfx('slam'); shakeTimer = 10; shakeIntensity = 9;
         }
         boss.vy += 0.55; boss.y += boss.vy;
-        if (boss.y >= -255) { boss.y = -255; boss.vy = 0; }
+        if (boss.y >= bGroundY) { boss.y = bGroundY; boss.vy = 0; }
 
         if (Math.hypot(player.x - boss.x, player.y - boss.y) < 54) {
             if (player.vy > 0 && player.y < boss.y - 20 && boss.hurtTimer <= 0) {
@@ -408,6 +453,7 @@ function update() {
                 playSfx('stomp');
                 spawnParticles(boss.x, boss.y - 30, '#f5b041', 24, 6);
                 if (boss.hp <= 0) {
+                    if (boss.isRematch) rematchCooldown = 180;
                     saveData.bossDefeated = true; unlockAchievement('shogun_slayer'); persistSave(); playSfx('shrine');
                     spawnParticles(boss.x, boss.y, '#b8332a', 45, 8);
                     showBanner(I18N[currentLang].bossDefeated, 260);

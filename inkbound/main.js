@@ -40,7 +40,18 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.beginPath(); ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    if (boss.hp > 0 && player.x > 9850) {
+    // Top-right FPS Tracker pill directly beneath the minimap
+    const fpsW = 94, fpsH = 26, fpsX = w - fpsW - 22, fpsY = mmY + mmH + 8;
+    ctx.save();
+    ctx.fillStyle = 'rgba(253, 248, 238, 0.9)'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(fpsX, fpsY, fpsW, fpsH, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = currentFps >= 90 ? '#2b8a78' : currentFps >= 50 ? '#b7791f' : '#b8332a';
+    ctx.font = 'bold 13px system-ui, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`FPS: ${currentFps}`, fpsX + fpsW / 2, fpsY + 17);
+    ctx.restore();
+
+    const showBossHud = boss.hp > 0 && (boss.isRematch ? (player.x >= 12000 && player.x <= 12700 && player.y >= -340 && player.y <= -160) : (player.x > 9850 && player.x < 10900));
+    if (showBossHud) {
         const bw = 380, bx = w / 2 - bw / 2, by = 32;
         ctx.save();
         ctx.fillStyle = 'rgba(31, 25, 20, 0.9)'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2.5;
@@ -156,7 +167,29 @@ function finishNameEntry() {
 document.getElementById('btn-confirm-name').addEventListener('click', finishNameEntry);
 nameInput.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') finishNameEntry(); });
 
-function loop() { update(); draw(); requestAnimationFrame(loop); }
+const MAX_FPS = 120;
+const MIN_FRAME_MS = 1000 / MAX_FPS;
+let lastFrameTime = performance.now();
+let fpsFrames = 0;
+let fpsLastSample = performance.now();
+let currentFps = 120;
+
+function loop(now = performance.now()) {
+    requestAnimationFrame(loop);
+    const elapsed = now - lastFrameTime;
+    if (elapsed < MIN_FRAME_MS - 0.5) return;
+    lastFrameTime = now - (elapsed % MIN_FRAME_MS);
+
+    fpsFrames++;
+    if (now - fpsLastSample >= 500) {
+        currentFps = Math.min(MAX_FPS, Math.round((fpsFrames * 1000) / (now - fpsLastSample)));
+        fpsFrames = 0;
+        fpsLastSample = now;
+    }
+
+    update();
+    draw();
+}
 
 document.getElementById('btn-play').addEventListener('click', () => {
     if (!saveData.heroName) { promptHeroName(); return; }

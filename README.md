@@ -15,7 +15,7 @@
 <a id="english"></a>
 ## 🇺🇸 English
 
-**HTML Hub** is a lightweight, zero-dependency collection of browser games built with pure HTML5, CSS, and JavaScript. No installation, compilers, or external servers required—just download and open in any modern web browser.
+**HTML Hub** is a lightweight, zero-dependency collection of browser games built with pure HTML5, CSS, and JavaScript. No installation or compilers required—just download and open in any modern web browser.
 
 ### Quick Start
 1. Go to the **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** page and download **`HTML-Hub.zip`** from **`DOWNLOAD HERE`**.
@@ -34,7 +34,7 @@
 <a id="español"></a>
 ## 🇪🇸 Español
 
-**HTML Hub** es una colección ligera de juegos de navegador creada con HTML5, CSS y JavaScript puros, sin necesidad de instalación ni servidores externos.
+**HTML Hub** es una colección ligera de juegos de navegador creada con HTML5, CSS y JavaScript puros, sin necesidad de instalación.
 
 ### Inicio rápido
 1. Ve a la página **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** y descarga **`HTML-Hub.zip`** en **`DOWNLOAD HERE`**.
@@ -53,7 +53,7 @@
 <a id="deutsch"></a>
 ## 🇩🇪 Deutsch
 
-**HTML Hub** ist eine schlanke Sammlung von Browserspielen aus reinem HTML5, CSS und JavaScript – ganz ohne Installation oder externe Server.
+**HTML Hub** ist eine schlanke Sammlung von Browserspielen aus reinem HTML5, CSS und JavaScript  – ganz ohne Installation.
 
 ### Schnellstart
 1. Öffne die **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)**-Seite und lade **`HTML-Hub.zip`** unter **`DOWNLOAD HERE`** herunter.
@@ -72,7 +72,7 @@
 <a id="nederlands"></a>
 ## 🇳🇱 Nederlands
 
-**HTML Hub** is een lichte verzameling browserspellen gebouwd met pure HTML5, CSS en JavaScript—zonder installatie of externe afhankelijkheden.
+**HTML Hub** is een lichte verzameling browserspellen gebouwd met pure HTML5, CSS en JavaScript—zonder installatie.
 
 ### Snel starten
 1. Ga naar de **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)**-pagina en download **`HTML-Hub.zip`** onder **`DOWNLOAD HERE`**.
@@ -91,7 +91,7 @@
 <a id="português"></a>
 ## 🇵🇹 Português
 
-**HTML Hub** é uma coleção leve de jogos de navegador feita em HTML5, CSS e JavaScript puros, sem instalação ou dependências externas.
+**HTML Hub** é uma coleção leve de jogos de navegador feita em HTML5, CSS e JavaScript puros, sem instalação.
 
 ### Início rápido
 1. Acesse a página **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** e baixe **`HTML-Hub.zip`** em **`DOWNLOAD HERE`**.
@@ -110,7 +110,7 @@
 <a id="français"></a>
 ## 🇫🇷 Français
 
-**HTML Hub** est une collection légère de jeux par navigateur conçue en HTML5, CSS et JavaScript purs, sans aucune dépendance ni installation requise.
+**HTML Hub** est une collection légère de jeux par navigateur conçue en HTML5, CSS et JavaScript purs, sans aucune installation requise.
 
 ### Démarrage rapide
 1. Rendez-vous sur la page **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** et téléchargez **`HTML-Hub.zip`** sous **`DOWNLOAD HERE`**.
@@ -129,7 +129,7 @@
 <a id="italiano"></a>
 ## 🇮🇹 Italiano
 
-**HTML Hub** è una raccolta leggera di giochi per browser realizzata interamente in HTML5, CSS e JavaScript, senza installazioni né dipendenze esterne.
+**HTML Hub** è una raccolta leggera di giochi per browser realizzata interamente in HTML5, CSS e JavaScript, senza installazioni.
 
 ### Avvio rapido
 1. Vai alla pagina **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** e scarica **`HTML-Hub.zip`** da **`DOWNLOAD HERE`**.
@@ -167,7 +167,7 @@
 <a id="русский"></a>
 ## 🇷🇺 Русский
 
-**HTML Hub** — это лёгкая коллекция браузерных игр на чистом HTML5, CSS и JavaScript без установки и внешних зависимостей.
+**HTML Hub** — это лёгкая коллекция браузерных игр на чистом HTML5, CSS и JavaScript без установки.
 
 ### Быстрый старт
 1. Перейдите на страницу **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** и скачайте **`HTML-Hub.zip`** в разделе **`DOWNLOAD HERE`**.
@@ -205,7 +205,7 @@
 <a id="日本語"></a>
 ## 🇯🇵 日本語
 
-**HTML Hub** は、純粋な HTML5・CSS・JavaScript で作られた軽量ブラウザゲーム集です。インストールや外部サーバーは不要で、ダウンロードしてすぐに遊べます。
+**HTML Hub** は、純粋な HTML5・CSS・JavaScript で作られた軽量ブラウザゲーム集です。インストール不要で、ダウンロードしてすぐに遊べます。
 
 ### クイックスタート
 1. **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** ページの **`DOWNLOAD HERE`** から **`HTML-Hub.zip`** をダウンロードします。
@@ -224,7 +224,7 @@
 <a id="中文"></a>
 ## 🇨🇳 中文
 
-**HTML Hub** 是一个基于纯 HTML5、CSS 和 JavaScript 构建的轻量级网页游戏合集，无需安装或外部服务器，下载后用浏览器打开即可游玩。
+**HTML Hub** 是一个基于纯 HTML5、CSS 和 JavaScript 构建的轻量级网页游戏合集，无需安装，下载后用浏览器打开即可游玩。
 
 ### 快速开始
 1. 前往 **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** 页面，在 **`DOWNLOAD HERE`** 下下载 **`HTML-Hub.zip`**。
