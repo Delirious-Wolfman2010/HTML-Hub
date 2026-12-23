@@ -7,7 +7,22 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <canvas id="game"></canvas>
+        <canvas id="game"></canvas>
+    <div id="touch-controls" aria-label="Touch Controls">
+        <div class="tc-top">
+            <button id="tc-shrine" class="tc-pill" type="button">SHRINE</button>
+            <button id="tc-menu" class="tc-pill" type="button">MENU</button>
+        </div>
+        <div class="tc-dpad">
+            <button id="tc-left" class="tc-btn tc-dir" type="button" aria-label="Move Left">◀</button>
+            <button id="tc-right" class="tc-btn tc-dir" type="button" aria-label="Move Right">▶</button>
+        </div>
+        <div class="tc-actions">
+            <button id="tc-slam" class="tc-btn tc-act" type="button">SLAM</button>
+            <button id="tc-dash" class="tc-btn tc-act" type="button">DASH</button>
+            <button id="tc-jump" class="tc-btn tc-jump" type="button">JUMP</button>
+        </div>
+    </div>
     <div id="overlay">
         <div class="title-stamp">
             <h1>INKBOUND</h1>

@@ -145,3 +145,82 @@ h1 { font-size: 4rem; letter-spacing: 8px; color: #1f1914; text-shadow: 2px 2px 
     box-shadow: 0 4px 12px rgba(31, 25, 20, 0.22);
 }
 #crown-badge.hidden { display: none !important; }
+
+
+/* Mobile & Touch Controls */
+#touch-controls {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    user-select: none;
+    -webkit-user-select: none;
+}
+#touch-controls.touch-enabled {
+    display: block;
+}
+#overlay:not(.hidden) ~ #touch-controls {
+    display: none !important;
+}
+.tc-top {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+.tc-pill {
+    background: rgba(253, 248, 238, 0.88);
+    color: #1f1914;
+    border: 2px solid #2b2118;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: bold 12px system-ui, sans-serif;
+    letter-spacing: 0.05em;
+    touch-action: none;
+}
+.tc-dpad {
+    position: fixed;
+    left: 22px;
+    bottom: 26px;
+    display: flex;
+    gap: 14px;
+    pointer-events: auto;
+}
+.tc-actions {
+    position: fixed;
+    right: 22px;
+    bottom: 26px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: auto;
+}
+.tc-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: rgba(253, 248, 238, 0.84);
+    color: #1f1914;
+    border: 2.5px solid #2b2118;
+    font: bold 13px system-ui, sans-serif;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    touch-action: none;
+}
+.tc-dir {
+    font-size: 20px;
+}
+.tc-jump {
+    width: 74px;
+    height: 74px;
+    background: rgba(184, 51, 42, 0.9);
+    color: #fdf8ee;
+    border-color: #d49b35;
+}
+.tc-btn.active, .tc-pill.active {
+    transform: scale(0.92);
+    filter: brightness(0.9);
+}

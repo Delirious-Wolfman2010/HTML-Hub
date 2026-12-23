@@ -10,6 +10,17 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.strokeStyle = '#b8332a'; ctx.stroke();
     ctx.fillStyle = '#2b2118'; ctx.textAlign = 'left'; ctx.fillText(sealText, 66, 50);
 
+    // Speedrun Timer & Best Time pill beneath the top-left Seal badge
+    const runStr = formatSpeedrunTime(saveData.runTimeMs || 0);
+    const pbStr = bestTimeMs > 0 ? `  •  PB ${formatSpeedrunTime(bestTimeMs)}` : '';
+    const timerText = `⏱ ${runStr}${pbStr}`;
+    ctx.font = 'bold 13px system-ui, monospace';
+    const timerW = ctx.measureText(timerText).width + 26;
+    ctx.fillStyle = 'rgba(253, 248, 238, 0.9)'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(22, 72, timerW, 28, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = saveData.runCompleted ? '#2b8a78' : '#1f1914';
+    ctx.fillText(timerText, 35, 90);
+
     for (let i = 0; i < player.maxHp; i++) {
         ctx.save(); ctx.translate(w - 46 - i * 42, 42);
         ctx.fillStyle = i < player.hp ? '#b8332a' : 'rgba(140, 125, 112, 0.35)';
@@ -90,8 +101,9 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
         const finalScore = calculateFinalScore().toLocaleString();
         ctx.fillStyle = 'rgba(245, 176, 65, 0.22)'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(w / 2 - 170, cy + 72, 340, 42, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1f1914'; ctx.font = 'bold 20px Georgia, serif';
-        ctx.fillText(`${t.scoreLabel || "Final Score"}: ${finalScore}`, w / 2, cy + 99);
+        ctx.fillStyle = '#1f1914'; ctx.font = 'bold 17px Georgia, serif';
+        const pbSuffix = bestTimeMs > 0 ? `  |  PB: ${formatSpeedrunTime(bestTimeMs)}` : '';
+        ctx.fillText(`${t.scoreLabel || "Final Score"}: ${finalScore}  •  Time: ${formatSpeedrunTime(saveData.runTimeMs || 0)}${pbSuffix}`, w / 2, cy + 98);
         t.creditsLines.forEach((rawLine, idx) => {
             const line = rawLine.replace('{NAME}', heroName);
             if (idx === 0) { ctx.fillStyle = '#b8332a'; ctx.font = 'bold 20px Georgia, serif'; }
@@ -377,3 +389,40 @@ function renderAchievementsUI() {
 
 document.getElementById('btn-achievements').onclick = () => { playSfx('fold'); renderAchievementsUI(); achModal.classList.remove('hidden'); };
 document.getElementById('btn-close-ach').onclick = () => { playSfx('fold'); achModal.classList.add('hidden'); };
+
+
+// Mobile & Touch Controls wiring
+(function initTouchControls() {
+    const tc = document.getElementById('touch-controls');
+    if (!tc) return;
+    const isTouchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer: coarse)').matches;
+    if (isTouchCapable) tc.classList.add('touch-enabled');
+
+    function bindHold(id, onDown, onUp) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const start = e => { e.preventDefault(); el.classList.add('active'); onDown(); };
+        const end = e => { e.preventDefault(); el.classList.remove('active'); if (onUp) onUp(); };
+        el.addEventListener('touchstart', start, { passive: false });
+        el.addEventListener('touchend', end, { passive: false });
+        el.addEventListener('touchcancel', end, { passive: false });
+        el.addEventListener('mousedown', start);
+        el.addEventListener('mouseup', end);
+        el.addEventListener('mouseleave', end);
+    }
+
+    bindHold('tc-left', () => { virtualInput.left = true; }, () => { virtualInput.left = false; });
+    bindHold('tc-right', () => { virtualInput.right = true; }, () => { virtualInput.right = false; });
+    bindHold('tc-jump', () => { if (isPlaying && !showCredits) triggerJumpPress(); }, () => { if (isPlaying) triggerJumpRelease(); });
+    bindHold('tc-dash', () => { if (isPlaying && !showCredits) triggerDashAction(); });
+    bindHold('tc-slam', () => { if (isPlaying && !showCredits) triggerSlamAction(); });
+    bindHold('tc-shrine', () => { if (isPlaying && !showCredits) respawnAtShrine(true); });
+    bindHold('tc-menu', () => {
+        if (showCredits) {
+            showCredits = false; playSfx('shrine');
+            showBanner(I18N[currentLang].regions.celestial, 240);
+        } else if (isPlaying) {
+            isPlaying = false; overlay.classList.remove('hidden');
+        }
+    });
+})();

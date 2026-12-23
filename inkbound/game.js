@@ -23,7 +23,16 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0 };
+const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0, runTimeMs: 0, runCompleted: false };
+let bestTimeMs = parseInt(localStorage.getItem('inkbound_best_time') || '0', 10) || 0;
+function formatSpeedrunTime(ms) {
+    const totalCs = Math.floor(Math.max(0, ms) / 10);
+    const cs = String(totalCs % 100).padStart(2, '0');
+    const totalSec = Math.floor(totalCs / 100);
+    const sec = String(totalSec % 60).padStart(2, '0');
+    const min = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    return `${min}:${sec}.${cs}`;
+}
 let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
 
@@ -191,38 +200,107 @@ window.addEventListener('keydown', e => {
     if (isActionKey('respawn', e.code)) { respawnAtShrine(true); return; }
     if (isActionKey('music', e.code) && !enteringKonamiB) { toggleMusic(); return; }
 
-    if (isActionKey('dash', e.code) && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
-        player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
-        player.vy = 0; player.vx = player.facing * 16;
-        player.squashX = 1.45; player.squashY = 0.68;
-        playSfx('dash');
-        spawnParticles(player.x, player.y, '#d49b35', 14, 4);
-    }
+    if (isActionKey('dash', e.code)) triggerDashAction();
+    if (isActionKey('jump', e.code)) triggerJumpPress();
+    if (isActionKey('slam', e.code)) triggerSlamAction();
+});
 
-    if (isActionKey('jump', e.code)) {
-        const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
-        if (player.coyoteTimer > 0 || inCelestial) {
-            player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold');
-            player.squashX = 0.72; player.squashY = 1.32;
-            playSfx('jump');
-            spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
-        } else if (saveData.canGlide && !player.slamming && player.dashTimer <= 0 && player.vy > -2 && !player.gliding) {
-            player.gliding = true; playSfx('fold');
-            spawnParticles(player.x, player.y, '#ffffff', 8, 2.5);
+function triggerDashAction() {
+    if (!saveData.canDash || player.dashCooldown > 0 || player.slamming) return;
+    player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
+    player.vy = 0; player.vx = player.facing * 16;
+    player.squashX = 1.45; player.squashY = 0.68;
+    playSfx('dash');
+    spawnParticles(player.x, player.y, '#d49b35', 14, 4);
+}
+
+function triggerJumpPress() {
+    const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
+    if (player.coyoteTimer > 0 || inCelestial) {
+        player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold');
+        player.squashX = 0.72; player.squashY = 1.32;
+        playSfx('jump');
+        spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
+    } else if (saveData.canGlide && !player.slamming && player.dashTimer <= 0 && player.vy > -2 && !player.gliding) {
+        player.gliding = true; playSfx('fold');
+        spawnParticles(player.x, player.y, '#ffffff', 8, 2.5);
+    }
+}
+
+function triggerJumpRelease() {
+    if (player.vy < -5.5) player.vy *= 0.55;
+    if (player.gliding) { player.gliding = false; playSfx('fold'); }
+}
+
+function triggerSlamAction() {
+    if (player.grounded || !saveData.canSlam || player.slamming) return;
+    player.slamming = true; player.gliding = false; player.dashTimer = 0; player.vx = 0; player.vy = 21;
+    player.squashX = 1.25; player.squashY = 0.75; playSfx('fold');
+}
+
+const virtualInput = { left: false, right: false };
+const gpState = { left: false, right: false, jump: false, dash: false, slam: false, respawn: false, menu: false };
+
+function pollGamepadInput() {
+    if (!navigator.getGamepads) return;
+    const pads = navigator.getGamepads();
+    let pad = null;
+    for (let i = 0; i < pads.length; i++) {
+        if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+    }
+    if (!pad) {
+        gpState.left = false; gpState.right = false;
+        return;
+    }
+    const axX = pad.axes[0] || 0;
+    const axY = pad.axes[1] || 0;
+    const btn = idx => !!(pad.buttons[idx] && pad.buttons[idx].pressed);
+
+    const menuNow = btn(9);
+    if (menuNow && !gpState.menu) {
+        if (showCredits) {
+            showCredits = false; playSfx('shrine');
+            showBanner(I18N[currentLang].regions.celestial, 240);
+        } else if (isPlaying) {
+            isPlaying = false; overlay.classList.remove('hidden');
         }
     }
-    if (isActionKey('slam', e.code) && !player.grounded && saveData.canSlam && !player.slamming) {
-        player.slamming = true; player.gliding = false; player.dashTimer = 0; player.vx = 0; player.vy = 21;
-        player.squashX = 1.25; player.squashY = 0.75; playSfx('fold');
+    gpState.menu = menuNow;
+
+    const jumpNow = btn(0);
+    if (jumpNow && !gpState.jump) {
+        if (showCredits) {
+            showCredits = false; playSfx('shrine');
+            showBanner(I18N[currentLang].regions.celestial, 240);
+        } else if (isPlaying) {
+            triggerJumpPress();
+        }
+    } else if (!jumpNow && gpState.jump && isPlaying) {
+        triggerJumpRelease();
     }
-});
+    gpState.jump = jumpNow;
+
+    if (!isPlaying || showCredits) return;
+
+    gpState.left = axX < -0.28 || btn(14);
+    gpState.right = axX > 0.28 || btn(15);
+
+    const dashNow = btn(1) || btn(5) || btn(7);
+    if (dashNow && !gpState.dash) triggerDashAction();
+    gpState.dash = dashNow;
+
+    const slamNow = btn(2) || btn(4) || btn(6) || (axY > 0.65 && !player.grounded);
+    if (slamNow && !gpState.slam) triggerSlamAction();
+    gpState.slam = slamNow;
+
+    const respawnNow = btn(3);
+    if (respawnNow && !gpState.respawn) respawnAtShrine(true);
+    gpState.respawn = respawnNow;
+}
 
 window.addEventListener('keyup', e => {
     keys[e.code] = false;
-    if (isActionKey('jump', e.code)) {
-        if (player.vy < -5.5) player.vy *= 0.55;
-        if (player.gliding) { player.gliding = false; playSfx('fold'); }
-    }
+    if (isActionKey('jump', e.code)) triggerJumpRelease();
 });
 
 function rectIntersect(x1, y1, w1, h1, x2, y2, w2, h2) {
@@ -230,6 +308,7 @@ function rectIntersect(x1, y1, w1, h1, x2, y2, w2, h2) {
 }
 
 function update() {
+    pollGamepadInput();
     if (!isPlaying) return;
     if (showCredits) {
         if (Math.random() < 0.35) {
@@ -252,8 +331,11 @@ function update() {
         mp.dx = mp.x - oldX;
     }
 
-    const moveLeft = isActionHeld('left');
-    const moveRight = isActionHeld('right');
+    if (!saveData.runCompleted) {
+        saveData.runTimeMs = (saveData.runTimeMs || 0) + (1000 / 60);
+    }
+    const moveLeft = isActionHeld('left') || virtualInput.left || gpState.left;
+    const moveRight = isActionHeld('right') || virtualInput.right || gpState.right;
 
     if (player.dashTimer > 0) {
         player.dashTimer--; player.vx = player.facing * 15.5; player.vy = 0;
@@ -513,6 +595,16 @@ function update() {
             spawnParticles(seal.x, seal.y, '#f5b041', 26, 5.5);
             if (saveData.seals.length === 15) {
                 unlockAchievement('seal_team');
+                if (!saveData.runCompleted) {
+                    saveData.runCompleted = true;
+                    const finalMs = Math.round(saveData.runTimeMs || 0);
+                    if (finalMs > 0 && (bestTimeMs === 0 || finalMs < bestTimeMs)) {
+                        bestTimeMs = finalMs;
+                        localStorage.setItem('inkbound_best_time', String(bestTimeMs));
+                        showBanner(`NEW BEST TIME: ${formatSpeedrunTime(bestTimeMs)}!`, 260);
+                    }
+                    persistSave();
+                }
                 playSfx('shrine');
                 showCredits = true;
             }
