@@ -1,0 +1,35 @@
+name: Update DOWNLOAD HERE Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'DOWNLOAD-HERE' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Package HTML Hub ZIP
+        run: |
+          zip -r HTML-Hub.zip . -x "*.git*" "*.DS_Store"
+
+      - name: Create or Update Permanent DOWNLOAD-HERE Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git tag -f DOWNLOAD-HERE
+          git push -f origin DOWNLOAD-HERE
+          if gh release view DOWNLOAD-HERE >/dev/null 2>&1; then
+            gh release upload DOWNLOAD-HERE HTML-Hub.zip --clobber
+            gh release edit DOWNLOAD-HERE --title "DOWNLOAD HERE" --notes "Latest build of HTML Hub & INKBOUND (© $(date +'%Y') StriderTheLiar). Download HTML-Hub.zip below to run locally."
+          else
+            gh release create DOWNLOAD-HERE HTML-Hub.zip --title "DOWNLOAD HERE" --notes "Latest build of HTML Hub & INKBOUND (© $(date +'%Y') StriderTheLiar). Download HTML-Hub.zip below to run locally."
+          fi
