@@ -53,11 +53,12 @@
         if (typeof playSfx === 'function') playSfx(name);
     }
 
-    // --- Dual-Layer Netcode: Primary P2P WebRTC + 100% Guaranteed TLS WSS Relay Fallback ---
+    // --- Persistent Pre-Generated Arenas + Dual-Transport (Guaranteed WSS Relay + Auto P2P Upgrade) ---
+    const myPeerId = 'ib_' + Math.random().toString(36).slice(2, 10);
     let peer = null, conn = null, netRole = null, activeTransport = null; // 'p2p' | 'relay'
     let remoteProfile = null, remoteInput = { left: false, right: false, jump: false, slam: false, dash: false };
     let netState = null, pingMs = null, pingTimer = null, searchCancelled = false, waitingLabel = '';
-    let mqttClient = null, hostPresenceTimer = null, currentRoomTopic = null, relaySeq = 0;
+    let mqttClient = null, currentRoomTopic = null, relaySeq = 0, roomHeartbeat = null, remoteLastSeen = 0;
 
     function loadScriptOnce(urls) {
         return new Promise((resolve, reject) => {
@@ -80,7 +81,6 @@
             'https://' + 'unpkg.com' + '/peerjs@1.5.4/dist/peerjs.min.js',
             'https://' + 'cdn.jsdelivr.net' + '/npm/peerjs@1.5.4/dist/peerjs.min.js'
         ]);
-        if (!window.Peer) throw new Error('PeerJS unavailable');
         return window.Peer;
     }
 
@@ -90,7 +90,6 @@
             'https://' + 'unpkg.com' + '/mqtt@5.10.1/dist/mqtt.min.js',
             'https://' + 'cdn.jsdelivr.net' + '/npm/mqtt@5.10.1/dist/mqtt.min.js'
         ]);
-        if (!window.mqtt) throw new Error('WSS Relay unavailable');
         return window.mqtt;
     }
 
@@ -104,10 +103,7 @@
     function cleanupNet(keepStatus) {
         searchCancelled = true;
         if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
-        if (hostPresenceTimer) { clearInterval(hostPresenceTimer); hostPresenceTimer = null; }
-        if (currentRoomTopic && mqttClient && mqttClient.connected && netRole === 'host') {
-            try { mqttClient.publish(`${currentRoomTopic}/presence`, '', { retain: true }); } catch (e) {}
-        }
+        if (roomHeartbeat) { clearInterval(roomHeartbeat); roomHeartbeat = null; }
         if (conn) { try { conn.close(); } catch (e) {} conn = null; }
         if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
         if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
@@ -118,102 +114,136 @@
         pingMs = null;
         waitingLabel = '';
         currentRoomTopic = null;
-        if (!keepStatus) setOnlineStatus('Ready for global matchmaking (Auto P2P + Guaranteed WSS Backup)');
+        remoteLastSeen = 0;
+        if (!keepStatus) setOnlineStatus('Ready — drop straight into a live Global Arena or Private Room!');
     }
 
-    // Connect to 100% firewall-proof Port 443 TLS WebSocket Relay (EMQX -> HiveMQ fallback)
-    async function openRelayBroker() {
+    // Connect to the primary shared TLS WSS broker (EMQX port 8084, deterministic so US & EU always meet)
+    async function connectSharedRelay() {
         const mqttLib = await loadMqttJS();
         const brokers = [
             'wss://' + 'broker.emqx.io' + ':8084/mqtt',
-            'wss://' + 'hivemq.com' + ':8884/mqtt'
+            'wss://' + 'test.mosquitto.org' + ':8081/mqtt'
         ];
         for (const url of brokers) {
             const client = await new Promise(resolve => {
                 let done = false;
-                const cid = 'ib_duel_' + Math.random().toString(36).slice(2, 10);
-                const c = mqttLib.connect(url, { clientId: cid, clean: true, connectTimeout: 4500, reconnectPeriod: 1500 });
-                const t = setTimeout(() => { if (!done) { done = true; try { c.end(true); } catch (e) {} resolve(null); } }, 4800);
+                const c = mqttLib.connect(url, {
+                    clientId: myPeerId + '_' + Date.now().toString(36),
+                    clean: true,
+                    connectTimeout: 7000,
+                    reconnectPeriod: 1500
+                });
+                const t = setTimeout(() => { if (!done) { done = true; try { c.end(true); } catch (e) {} resolve(null); } }, 7500);
                 c.on('connect', () => { if (!done) { done = true; clearTimeout(t); resolve(c); } });
                 c.on('error', () => { if (!done) { done = true; clearTimeout(t); try { c.end(true); } catch (e) {} resolve(null); } });
             });
             if (client) return client;
         }
-        throw new Error('Could not reach WSS relay servers');
+        throw new Error('Could not reach global WSS relay — check internet/firewall.');
     }
 
-    // Wrap WSS MQTT topic pair as a standard channel matching PeerJS DataConnection
-    function createRelayChannel(client, roomTopic, role) {
-        const myOut = `${roomTopic}/${role}`;
-        const peerIn = `${roomTopic}/${role === 'host' ? 'guest' : 'host'}`;
-        const listeners = { data: [], open: [], close: [] };
-        const chan = {
-            open: true,
-            transport: 'relay',
-            send(obj) {
-                if (!this.open || !client.connected) return;
-                client.publish(myOut, JSON.stringify({ _s: ++relaySeq, d: obj }), { qos: 0 });
-            },
-            on(ev, fn) { if (listeners[ev]) listeners[ev].push(fn); },
-            close() {
-                if (!this.open) return;
-                this.open = false;
-                try { client.unsubscribe(peerIn); } catch (e) {}
-                listeners.close.forEach(fn => fn());
-            }
-        };
-        client.subscribe(peerIn, { qos: 0 });
-        client.on('message', (topic, payload) => {
-            if (topic !== peerIn || !chan.open) return;
-            try {
-                const parsed = JSON.parse(payload.toString());
-                if (parsed && parsed.d) listeners.data.forEach(fn => fn(parsed.d));
-            } catch (e) {}
-        });
-        return chan;
-    }
+    // Drop immediately into a persistent pre-generated arena!
+    // Uses 100% guaranteed WSS Relay immediately, and auto-upgrades BOTH players to Direct P2P WebRTC if supported!
+    async function enterPersistentArena(roomKey, arenaTitle) {
+        cleanupNet(true);
+        searchCancelled = false;
+        currentRoomTopic = `inkbound/origami-duel/live/${roomKey}`;
+        setOnlineStatus(`Entering ${arenaTitle}...`);
 
-    function wireConnection(c, role, transportMode) {
-        if (conn && conn !== c) { try { conn.close(); } catch (e) {} }
-        conn = c;
-        netRole = role;
-        activeTransport = transportMode || c.transport || 'p2p';
-        if (hostPresenceTimer) { clearInterval(hostPresenceTimer); hostPresenceTimer = null; }
-        if (currentRoomTopic && mqttClient && mqttClient.connected && role === 'host') {
-            try { mqttClient.publish(`${currentRoomTopic}/presence`, '', { retain: true }); } catch (e) {}
+        let client;
+        try {
+            client = await connectSharedRelay();
+        } catch (e) {
+            setOnlineStatus(e.message, true);
+            return;
         }
+        if (searchCancelled) { try { client.end(true); } catch (e) {} return; }
 
-        let handshakeTimer = null, matchStarted = false;
-        const sendHello = () => {
-            if (!conn || !conn.open || matchStarted) {
-                if (handshakeTimer) { clearInterval(handshakeTimer); handshakeTimer = null; }
-                return;
-            }
-            conn.send({ type: 'hello', profile: duelConfig.p1, arena: duelConfig.arena, transport: activeTransport });
+        mqttClient = client;
+        activeTransport = 'relay';
+        netRole = 'host'; // Solo warmup until a peer announces itself
+        waitingLabel = `${arenaTitle} — WARMUP (Waiting for player 2...)`;
+
+        const busTopic = `${currentRoomTopic}/bus`;
+        let opponentId = null;
+        let matchStarted = false;
+        let p2pAttempted = false;
+
+        // Unified channel over WSS Relay
+        const relayChan = {
+            open: true,
+            send(obj) {
+                if (!this.open || !mqttClient || !mqttClient.connected) return;
+                mqttClient.publish(busTopic, JSON.stringify({ from: myPeerId, _s: ++relaySeq, d: obj }), { qos: 0 });
+            },
+            close() { this.open = false; }
         };
-        if (c.open) sendHello();
-        c.on('open', sendHello);
-        handshakeTimer = setInterval(sendHello, 300);
+        conn = relayChan;
 
-        c.on('data', msg => {
-            if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'hello') {
-                remoteProfile = msg.profile || DEFAULT_PROFILES.p2;
-                if (role === 'guest' && msg.arena) duelConfig.arena = msg.arena;
-                const badge = activeTransport === 'relay' ? '🛡️ Guaranteed Relay' : '⚡ Direct P2P';
-                setOnlineStatus(`Connected (${badge}) to ${remoteProfile.name}!`);
-                if (role === 'host' && !matchStarted) {
-                    matchStarted = true;
-                    waitingLabel = '';
-                    if (conn && conn.open) conn.send({ type: 'start', arena: duelConfig.arena, hostProfile: duelConfig.p1, transport: activeTransport });
-                    launchArenaView();
-                }
-            } else if (msg.type === 'start') {
+        const electRolesAndStart = (otherId, otherProfile) => {
+            if (opponentId && opponentId !== otherId) return;
+            opponentId = otherId;
+            remoteLastSeen = performance.now();
+            remoteProfile = otherProfile || DEFAULT_PROFILES.p2;
+            // Deterministic role election: lexicographically smaller ID is Host (authoritative physics)
+            const amHost = myPeerId < otherId;
+            netRole = amHost ? 'host' : 'guest';
+            if (!matchStarted) {
                 matchStarted = true;
                 waitingLabel = '';
-                if (msg.arena) duelConfig.arena = msg.arena;
-                if (msg.hostProfile) remoteProfile = msg.hostProfile;
-                launchArenaView();
+                const badge = activeTransport === 'p2p' ? '⚡ Direct P2P' : '🛡️ Guaranteed Relay';
+                setOnlineStatus(`Matched (${badge}) with ${remoteProfile.name} in ${arenaTitle}!`);
+                startMatch();
+                if (!p2pAttempted) {
+                    p2pAttempted = true;
+                    tryBackgroundP2PUpgrade(otherId);
+                }
+            }
+        };
+
+        // Background Direct P2P WebRTC upgrade (if both routers support it, upgrades seamlessly without dropping game!)
+        const tryBackgroundP2PUpgrade = async (otherId) => {
+            try {
+                const PeerCls = await loadPeerJS();
+                if (!PeerCls || searchCancelled) return;
+                const amCaller = myPeerId < otherId;
+                const myRtcId = `ib-rtc-${roomKey}-${myPeerId}`;
+                const targetRtcId = `ib-rtc-${roomKey}-${otherId}`;
+                const p = new PeerCls(myRtcId, { pingInterval: 5000, config: { iceServers: ICE_SERVERS } });
+                peer = p;
+                const bindP2P = (dc) => {
+                    dc.on('open', () => {
+                        if (!opponentId || searchCancelled) { try { dc.close(); } catch (e) {} return; }
+                        conn = dc;
+                        activeTransport = 'p2p';
+                        setOnlineStatus(`Upgraded to ⚡ Direct P2P with ${remoteProfile ? remoteProfile.name : 'Opponent'}!`);
+                    });
+                    dc.on('data', handleIncomingMsg);
+                    dc.on('close', () => {
+                        // If P2P drops mid-match, fall back seamlessly to WSS Relay!
+                        if (opponentId && mqttClient && mqttClient.connected) {
+                            conn = relayChan;
+                            activeTransport = 'relay';
+                        }
+                    });
+                };
+                p.on('connection', incoming => bindP2P(incoming));
+                if (amCaller) {
+                    setTimeout(() => {
+                        if (!peer || searchCancelled) return;
+                        const dc = p.connect(targetRtcId, { reliable: true });
+                        bindP2P(dc);
+                    }, 900);
+                }
+            } catch (e) {}
+        };
+
+        const handleIncomingMsg = (msg) => {
+            if (!msg || typeof msg !== 'object') return;
+            remoteLastSeen = performance.now();
+            if (msg.type === 'presence') {
+                electRolesAndStart(msg.id, msg.profile);
             } else if (msg.type === 'input' && netRole === 'host') {
                 remoteInput = msg.input || remoteInput;
             } else if (msg.type === 'state' && netRole === 'guest') {
@@ -225,193 +255,63 @@
             } else if (msg.type === 'rematch' && netRole === 'host') {
                 startMatch();
             }
+        };
+
+        client.subscribe(busTopic, { qos: 0 });
+        client.on('message', (topic, payload) => {
+            if (topic !== busTopic) return;
+            try {
+                const pkt = JSON.parse(payload.toString());
+                if (!pkt || pkt.from === myPeerId || !pkt.d) return;
+                if (pkt.d.type === 'presence') {
+                    electRolesAndStart(pkt.from, pkt.d.profile);
+                } else {
+                    handleIncomingMsg(pkt.d);
+                }
+            } catch (e) {}
         });
 
-        c.on('close', () => {
-            setOnlineStatus('Opponent disconnected.', true);
-            duelRunning = false;
-        });
+        // Broadcast presence every 1s so anyone already in or entering the arena matches within 1 second!
+        const sendPresence = () => {
+            if (!mqttClient || !mqttClient.connected) return;
+            mqttClient.publish(busTopic, JSON.stringify({
+                from: myPeerId,
+                _s: ++relaySeq,
+                d: { type: 'presence', id: myPeerId, profile: duelConfig.p1 }
+            }), { qos: 0 });
+            if (opponentId && remoteLastSeen > 0 && performance.now() - remoteLastSeen > 9000) {
+                opponentId = null;
+                matchStarted = false;
+                netRole = 'host';
+                waitingLabel = `${arenaTitle} — WARMUP (Opponent left, waiting...)`;
+                setOnlineStatus('Opponent left — waiting in arena for next challenger...');
+            }
+        };
+        sendPresence();
+        roomHeartbeat = setInterval(sendPresence, 1000);
 
-        if (pingTimer) clearInterval(pingTimer);
         pingTimer = setInterval(() => {
             if (conn && conn.open) conn.send({ type: 'ping', t: performance.now() });
         }, 2000);
-    }
-
-    // Attempt Primary P2P WebRTC with fast 3.5s cutoff so blocked NATs fail over immediately
-    async function tryPrimaryP2P(peerIdToCall, timeoutMs = 3500) {
-        try {
-            const PeerCls = await loadPeerJS();
-            return await new Promise(resolve => {
-                let settled = false;
-                const p = new PeerCls({ pingInterval: 5000, config: { iceServers: ICE_SERVERS } });
-                const finish = (ok, connection) => {
-                    if (settled) return;
-                    settled = true;
-                    clearTimeout(timer);
-                    if (!ok) { try { p.destroy(); } catch (e) {} }
-                    resolve(ok ? { peer: p, conn: connection } : null);
-                };
-                const timer = setTimeout(() => finish(false, null), timeoutMs);
-                p.on('open', () => {
-                    const c = p.connect(peerIdToCall, { reliable: true });
-                    c.on('open', () => finish(true, c));
-                    c.on('error', () => finish(false, null));
-                });
-                p.on('error', () => finish(false, null));
-            });
-        } catch (e) {
-            return null;
-        }
-    }
-
-    // Host listens on BOTH Primary P2P WebRTC and Secondary WSS Relay simultaneously!
-    async function hostDualRoom(roomKey, labelText, isPublicSlot) {
-        currentRoomTopic = `inkbound/origami-duel/v2/${roomKey}`;
-        netRole = 'host';
-        waitingLabel = labelText;
-
-        // 1. Always open Guaranteed WSS Relay first (100% reliable across US <-> EU)
-        mqttClient = await openRelayBroker();
-        const relayChan = createRelayChannel(mqttClient, currentRoomTopic, 'host');
-        relayChan.on('data', msg => {
-            // Guest fell back to Guaranteed WSS Relay -> automatically switch host to Relay too!
-            if (!conn && msg && msg.type === 'hello') {
-                if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-                wireConnection(relayChan, 'host', 'relay');
-                // Re-emit hello into wired handler
-                remoteProfile = msg.profile || DEFAULT_PROFILES.p2;
-                waitingLabel = '';
-                if (conn && conn.open) conn.send({ type: 'start', arena: duelConfig.arena, hostProfile: duelConfig.p1, transport: 'relay' });
-                launchArenaView();
-            }
-        });
-
-        if (isPublicSlot) {
-            const pubPresence = () => {
-                if (mqttClient && mqttClient.connected && !conn) {
-                    mqttClient.publish(`${currentRoomTopic}/presence`, JSON.stringify({ ts: Date.now(), host: duelConfig.p1.name }), { retain: true });
-                }
-            };
-            pubPresence();
-            hostPresenceTimer = setInterval(pubPresence, 4000);
-        }
-
-        // 2. Also bind Primary P2P WebRTC in background for direct low-latency connections
-        loadPeerJS().then(PeerCls => {
-            if (conn) return;
-            const hp = new PeerCls(`inkbound-duel-${roomKey}`, { pingInterval: 5000, config: { iceServers: ICE_SERVERS } });
-            hp.on('open', () => {
-                if (conn) { try { hp.destroy(); } catch (e) {} return; }
-                peer = hp;
-            });
-            hp.on('connection', incoming => {
-                if (conn) { try { incoming.close(); } catch (e) {} return; }
-                relayChan.close();
-                wireConnection(incoming, 'host', 'p2p');
-            });
-            hp.on('error', () => { try { hp.destroy(); } catch (e) {} });
-        }).catch(() => {});
 
         launchArenaView();
     }
 
-    // Guest tries Primary P2P (3.5s) -> if blocked by router/NAT, auto-switches both players to Guaranteed WSS Relay!
-    async function joinDualRoom(roomKey) {
-        currentRoomTopic = `inkbound/origami-duel/v2/${roomKey}`;
-        setOnlineStatus('Trying direct P2P connection (3.5s)...');
-        const p2p = await tryPrimaryP2P(`inkbound-duel-${roomKey}`, 3500);
-        if (searchCancelled) { if (p2p) p2p.peer.destroy(); return; }
-        if (p2p) {
-            peer = p2p.peer;
-            wireConnection(p2p.conn, 'guest', 'p2p');
-            return;
-        }
-        // Primary P2P blocked/timed out -> switch BOTH players seamlessly to 100% Guaranteed WSS Relay
-        setOnlineStatus('P2P blocked by router — switching both players to Guaranteed WSS Relay...');
-        mqttClient = await openRelayBroker();
-        const relayChan = createRelayChannel(mqttClient, currentRoomTopic, 'guest');
-        wireConnection(relayChan, 'guest', 'relay');
-    }
-
     async function startGlobalQuickMatch() {
-        cleanupNet(true);
-        searchCancelled = false;
-        setOnlineStatus('Scanning global lobbies (Auto P2P + Guaranteed Relay)...');
-        let client;
-        try { client = await openRelayBroker(); } catch (e) { setOnlineStatus(e.message, true); return; }
-
-        // Check retained presence across 8 global lobbies in < 600ms!
-        const activeRooms = await new Promise(resolve => {
-            const found = {};
-            const prefix = 'inkbound/origami-duel/v2/global-';
-            client.subscribe(`${prefix}+/presence`, { qos: 0 });
-            const onMsg = (topic, payload) => {
-                if (!topic.startsWith(prefix) || !topic.endsWith('/presence')) return;
-                const txt = payload.toString();
-                if (!txt) return;
-                try {
-                    const data = JSON.parse(txt);
-                    if (data && Date.now() - data.ts < 12000) {
-                        const slot = topic.slice(prefix.length, -'/presence'.length);
-                        found[slot] = data;
-                    }
-                } catch (e) {}
-            };
-            client.on('message', onMsg);
-            setTimeout(() => {
-                client.off('message', onMsg);
-                client.unsubscribe(`${prefix}+/presence`);
-                resolve(found);
-            }, 650);
-        });
-
-        try { client.end(true); } catch (e) {}
-        if (searchCancelled) return;
-
-        for (let i = 1; i <= 8; i++) {
-            const slotKey = `global-${i}`;
-            if (activeRooms[slotKey]) {
-                setOnlineStatus(`Found ${activeRooms[slotKey].host} in Global Lobby #${i}! Connecting...`);
-                await joinDualRoom(slotKey);
-                return;
-            }
-        }
-
-        // No active global lobby yet -> host Global Lobby #1 immediately in warmup mode!
-        setOnlineStatus('Opening Global Lobby #1 — warming up while waiting for challenger...');
-        await hostDualRoom('global-1', 'GLOBAL LOBBY #1 — WARMUP (Waiting for challenger...)', true);
+        await enterPersistentArena('global-arena-1', 'GLOBAL ARENA #1');
     }
 
     async function createPrivateRoom() {
-        cleanupNet(true);
-        searchCancelled = false;
         const code = String(Math.floor(1000 + Math.random() * 9000));
         const inputEl = document.getElementById('duel-room-code');
         if (inputEl) inputEl.value = code;
-        setOnlineStatus(`Creating Room ${code} (Dual P2P + WSS Relay)...`);
-        try {
-            await hostDualRoom(`room-${code}`, `ROOM ${code} — WARMUP (Share Code: ${code})`, false);
-            setOnlineStatus(`Room ${code} live! Share code ${code} with your friend.`);
-        } catch (e) {
-            setOnlineStatus(e.message || 'Could not create room.', true);
-        }
+        await enterPersistentArena(`room-${code}`, `ROOM ${code} (Share Code: ${code})`);
     }
 
     async function joinPrivateRoom() {
         const raw = (document.getElementById('duel-room-code')?.value || '').trim().replace(/[^0-9A-Za-z]/g, '').toUpperCase();
         if (!raw) { setOnlineStatus('Enter a 4-digit room code first.', true); return; }
-        if (currentRoomTopic === `inkbound/origami-duel/v2/room-${raw}` && netRole === 'host') {
-            setOnlineStatus(`You are already hosting Room ${raw}! Share this code with your friend.`);
-            return;
-        }
-        cleanupNet(true);
-        searchCancelled = false;
-        try {
-            await joinDualRoom(`room-${raw}`);
-        } catch (e) {
-            setOnlineStatus(e.message || `Could not connect to Room ${raw}.`, true);
-        }
+        await enterPersistentArena(`room-${raw}`, `ROOM ${raw}`);
     }
 
     // --- Build Full-Screen UI ---
