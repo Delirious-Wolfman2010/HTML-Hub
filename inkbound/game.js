@@ -726,6 +726,7 @@ function update() {
                     if (finalMs > 0 && (bestTimeMs === 0 || finalMs < bestTimeMs)) {
                         bestTimeMs = finalMs;
                         localStorage.setItem('inkbound_best_time', String(bestTimeMs));
+                        if (typeof renderAchievementsUI === 'function') renderAchievementsUI();
                         showBanner(`NEW BEST TIME: ${formatSpeedrunTime(bestTimeMs)}!`, 260);
                     }
                     persistSave();

@@ -463,6 +463,36 @@ function renderAchievementsUI() {
         dEl.textContent = (!isUnlocked && a.secret) ? '???' : pair[1];
         card.appendChild(tEl); card.appendChild(dEl); grid.appendChild(card);
     });
+    const statsBox = document.getElementById('lifetime-stats-card');
+    if (statsBox) {
+        const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[currentLang]) || EXTRA_I18N.en;
+        const st = ex.stats || { title: 'Lifetime Stats', jumps: 'Jumps', kills: 'Kills', rematches: 'Shogun Rematches', bestTime: 'Best Speedrun' };
+        const ls = (typeof lifetimeStats !== 'undefined' && lifetimeStats) ? lifetimeStats : { jumps: 0, kills: 0, shogunRespawns: 0 };
+        const bestStr = (typeof bestTimeMs !== 'undefined' && bestTimeMs > 0 && typeof formatSpeedrunTime === 'function')
+            ? formatSpeedrunTime(bestTimeMs)
+            : '--:--.--';
+        statsBox.innerHTML = `
+            <div class="lifetime-stats-title">${st.title}</div>
+            <div class="lifetime-stats-grid">
+                <div class="lifetime-stat-item">
+                    <div class="lifetime-stat-val">${(ls.jumps || 0).toLocaleString()}</div>
+                    <div class="lifetime-stat-lbl">${st.jumps}</div>
+                </div>
+                <div class="lifetime-stat-item">
+                    <div class="lifetime-stat-val">${(ls.kills || 0).toLocaleString()}</div>
+                    <div class="lifetime-stat-lbl">${st.kills}</div>
+                </div>
+                <div class="lifetime-stat-item">
+                    <div class="lifetime-stat-val">${(ls.shogunRespawns || 0).toLocaleString()}</div>
+                    <div class="lifetime-stat-lbl">${st.rematches}</div>
+                </div>
+                <div class="lifetime-stat-item">
+                    <div class="lifetime-stat-val">${bestStr}</div>
+                    <div class="lifetime-stat-lbl">${st.bestTime}</div>
+                </div>
+            </div>
+        `;
+    }
 }
 
 document.getElementById('btn-achievements').onclick = () => { playSfx('fold'); renderAchievementsUI(); achModal.classList.remove('hidden'); };

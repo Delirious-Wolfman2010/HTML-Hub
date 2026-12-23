@@ -260,6 +260,7 @@ const EXTRA_I18N = {
         resetKeys: "Reset Defaults", done: "Done", close: "Close",
         achUnlocked: "ACHIEVEMENT UNLOCKED", pressKey: "Press a key...",
         crownBadge: "👑 100% ORIGAMI GRAND MASTER",
+        stats: { title: "Lifetime Stats", jumps: "Jumps", kills: "Kills", rematches: "Shogun Rematches", bestTime: "Best Speedrun" },
         hud: { move: "Move", jump: "Jump/Glide", slam: "Slam", dash: "Dash", shrine: "Shrine", music: "Music", menu: "Menu" },
         actions: { left: "Move Left", right: "Move Right", jump: "Jump / Glide", slam: "Downward Slam", dash: "Gale-Dash", respawn: "Respawn at Shrine", music: "Toggle Soundtrack" },
         ach: {
@@ -291,6 +292,7 @@ const EXTRA_I18N = {
         resetKeys: "Réinitialiser", done: "Terminé", close: "Fermer",
         achUnlocked: "SUCCÈS DÉBLOQUÉ", pressKey: "Appuyez sur une touche...",
         crownBadge: "👑 GRAND MAÎTRE ORIGAMI 100%",
+        stats: { title: "Statistiques cumulées", jumps: "Sauts", kills: "Éliminations", rematches: "Revanches du Shogun", bestTime: "Meilleur chrono" },
         hud: { move: "Bouger", jump: "Saut/Planer", slam: "Frappe", dash: "Ruée", shrine: "Sanctuaire", music: "Musique", menu: "Menu" },
         actions: { left: "Aller à Gauche", right: "Aller à Droite", jump: "Sauter / Planer", slam: "Frappe au Sol", dash: "Ruée d’Origami", respawn: "Retour au Sanctuaire", music: "Activer/Couper Musique" },
         ach: {
@@ -322,6 +324,7 @@ const EXTRA_I18N = {
         resetKeys: "Ripristina", done: "Fatto", close: "Chiudi",
         achUnlocked: "OBIETTIVO SBLOCCATO", pressKey: "Premi un tasto...",
         crownBadge: "👑 GRAN MAESTRO ORIGAMI 100%",
+        stats: { title: "Statistiche totali", jumps: "Salti", kills: "Sconfitti", rematches: "Rivincite Shogun", bestTime: "Miglior tempo" },
         hud: { move: "Muovi", jump: "Salto/Plana", slam: "Schianto", dash: "Scatto", shrine: "Santuario", music: "Musica", menu: "Menu" },
         actions: { left: "Muovi a Sinistra", right: "Muovi a Destra", jump: "Salta / Plana", slam: "Schianto a Terra", dash: "Scatto d’Origami", respawn: "Torna al Santuario", music: "Attiva/Disattiva Musica" },
         ach: {
@@ -353,6 +356,7 @@ const EXTRA_I18N = {
         resetKeys: "Standaardwaarden", done: "Klaar", close: "Sluiten",
         achUnlocked: "PRESTATIE ONTGRENDELD", pressKey: "Druk op een toets...",
         crownBadge: "👑 100% ORIGAMI GROOTMEESTER",
+        stats: { title: "Totale statistieken", jumps: "Sprongen", kills: "Verslagen", rematches: "Shogun-herkansingen", bestTime: "Beste tijd" },
         hud: { move: "Beweeg", jump: "Spring/Zweef", slam: "Klap", dash: "Sprint", shrine: "Altaar", music: "Muziek", menu: "Menu" },
         actions: { left: "Naar Links", right: "Naar Rechts", jump: "Springen / Zweven", slam: "Neerwaartse Klap", dash: "Origami-Sprint", respawn: "Terug naar Altaar", music: "Muziek Aan/Uit" },
         ach: {
@@ -384,6 +388,7 @@ const EXTRA_I18N = {
         resetKeys: "Zurücksetzen", done: "Fertig", close: "Schließen",
         achUnlocked: "ERFOLG FREIGESCHALTET", pressKey: "Taste drücken...",
         crownBadge: "👑 100% ORIGAMI-GROSSMEISTER",
+        stats: { title: "Gesamtstatistik", jumps: "Sprünge", kills: "Besiegte Gegner", rematches: "Shogun-Rückkämpfe", bestTime: "Beste Speedrun-Zeit" },
         hud: { move: "Bewegen", jump: "Sprung/Gleiten", slam: "Stampfer", dash: "Spurt", shrine: "Schrein", music: "Musik", menu: "Menü" },
         actions: { left: "Nach Links", right: "Nach Rechts", jump: "Springen / Gleiten", slam: "Sturzstampfer", dash: "Origami-Spurt", respawn: "Zum Schrein", music: "Musik An/Aus" },
         ach: {
@@ -415,6 +420,7 @@ const EXTRA_I18N = {
         resetKeys: "Restablecer", done: "Listo", close: "Cerrar",
         achUnlocked: "LOGRO DESBLOQUEADO", pressKey: "Pulsa una tecla...",
         crownBadge: "👑 GRAN MAESTRO ORIGAMI 100%",
+        stats: { title: "Estadísticas acumuladas", jumps: "Saltos", kills: "Eliminados", rematches: "Revanchas Shogun", bestTime: "Mejor tiempo" },
         hud: { move: "Mover", jump: "Saltar/Planear", slam: "Golpe", dash: "Impulso", shrine: "Santuario", music: "Música", menu: "Menú" },
         actions: { left: "Mover Izquierda", right: "Mover Derecha", jump: "Saltar / Planear", slam: "Golpe al Suelo", dash: "Impulso Origami", respawn: "Volver al Santuario", music: "Alternar Música" },
         ach: {
@@ -446,6 +452,7 @@ const EXTRA_I18N = {
         resetKeys: "Сбросить", done: "Готово", close: "Закрыть",
         achUnlocked: "ДОСТИЖЕНИЕ ОТКРЫТО", pressKey: "Нажмите клавишу...",
         crownBadge: "👑 ВЕЛИКИЙ МАСТЕР ОРИГАМИ 100%",
+        stats: { title: "Общая статистика", jumps: "Прыжки", kills: "Победы", rematches: "Реванши Сёгуна", bestTime: "Лучшее время" },
         hud: { move: "Движ.", jump: "Прыжок/Полёт", slam: "Удар", dash: "Рывок", shrine: "Святилище", music: "Музыка", menu: "Меню" },
         actions: { left: "Влево", right: "Вправо", jump: "Прыжок / Планирование", slam: "Удар Вниз", dash: "Рывок Оригами", respawn: "К Святилищу", music: "Вкл/Выкл Музыку" },
         ach: {
@@ -477,6 +484,7 @@ const EXTRA_I18N = {
         resetKeys: "Restaurar Padrão", done: "Concluído", close: "Fechar",
         achUnlocked: "CONQUISTA DESBLOQUEADA", pressKey: "Pressione uma tecla...",
         crownBadge: "👑 GRÃO-MESTRE ORIGAMI 100%",
+        stats: { title: "Estatísticas totais", jumps: "Saltos", kills: "Derrotados", rematches: "Revanches Shogun", bestTime: "Melhor tempo" },
         hud: { move: "Mover", jump: "Pulo/Planar", slam: "Impacto", dash: "Impulso", shrine: "Santuário", music: "Música", menu: "Menu" },
         actions: { left: "Mover para Esquerda", right: "Mover para Direita", jump: "Pular / Planar", slam: "Impacto no Chão", dash: "Impulso de Origami", respawn: "Voltar ao Santuário", music: "Alternar Música" },
         ach: {
@@ -508,6 +516,7 @@ const EXTRA_I18N = {
         resetKeys: "初期設定に戻す", done: "完了", close: "閉じる",
         achUnlocked: "実績解除", pressKey: "キーを押してください...",
         crownBadge: "👑 100% 折り紙グランドマスター",
+        stats: { title: "通算記録", jumps: "ジャンプ回数", kills: "撃破数", rematches: "将軍再戦回数", bestTime: "最速クリア記録" },
         hud: { move: "移動", jump: "ジャンプ/滑空", slam: "急降下", dash: "疾風", shrine: "祠へ", music: "音楽", menu: "メニュー" },
         actions: { left: "左へ移動", right: "右へ移動", jump: "ジャンプ / 滑空", slam: "急降下スタンプ", dash: "折り紙疾風駆け", respawn: "祠へ戻る", music: "BGMオン/オフ" },
         ach: {
@@ -539,6 +548,7 @@ const EXTRA_I18N = {
         resetKeys: "恢复默认", done: "完成", close: "关闭",
         achUnlocked: "成就已解锁", pressKey: "请按任意键...",
         crownBadge: "👑 100% 折纸大宗师",
+        stats: { title: "累计统计", jumps: "跳跃次数", kills: "击败敌人", rematches: "将军再战次数", bestTime: "最佳速通时间" },
         hud: { move: "移动", jump: "跳跃/滑翔", slam: "下砸", dash: "疾风冲刺", shrine: "神社", music: "音乐", menu: "菜单" },
         actions: { left: "向左移动", right: "向右移动", jump: "跳跃 / 滑翔", slam: "千斤下砸", dash: "折纸疾风冲刺", respawn: "返回神社", music: "开关背景音乐" },
         ach: {
@@ -570,6 +580,7 @@ const EXTRA_I18N = {
         resetKeys: "기본값 초기화", done: "완료", close: "닫기",
         achUnlocked: "업적 달성", pressKey: "키를 누르세요...",
         crownBadge: "👑 100% 종이접기 그랜드 마스터",
+        stats: { title: "누적 통계", jumps: "점프 횟수", kills: "처치 수", rematches: "쇼군 재대결", bestTime: "최고 스피드런 기록" },
         hud: { move: "이동", jump: "점프/활강", slam: "찍기", dash: "질풍", shrine: "신단", music: "음악", menu: "메뉴" },
         actions: { left: "왼쪽 이동", right: "오른쪽 이동", jump: "점프 / 활강", slam: "내려찍기", dash: "종이 질풍 돌진", respawn: "신단으로 복귀", music: "배경음악 켜기/끄기" },
         ach: {
@@ -601,6 +612,7 @@ const EXTRA_I18N = {
         resetKeys: "Varsayılana Dön", done: "Tamam", close: "Kapat",
         achUnlocked: "BAŞARIM AÇILDI", pressKey: "Bir tuşa basın...",
         crownBadge: "👑 %100 ORİGAMİ BÜYÜK USTASI",
+        stats: { title: "Toplam İstatistikler", jumps: "Zıplama", kills: "Yenilen Düşman", rematches: "Şogun Rövanşı", bestTime: "En İyi Süre" },
         hud: { move: "Hareket", jump: "Zıpla/Süzül", slam: "Çarpma", dash: "Atılma", shrine: "Tapınak", music: "Müzik", menu: "Menü" },
         actions: { left: "Sola Git", right: "Sağa Git", jump: "Zıpla / Süzül", slam: "Yere Çarpma", dash: "Origami Atılımı", respawn: "Tapınağa Dön", music: "Müziği Aç/Kapat" },
         ach: {
