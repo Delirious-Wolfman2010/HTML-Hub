@@ -1,0 +1,102 @@
+function draw() {
+    const w = canvas.width, h = canvas.height;
+    const inCelestial = player.x >= 10880;
+    const inDepths = !inCelestial && ((player.x >= 4450 && player.x < 6350) || player.y > 540);
+    const inCitadel = !inCelestial && player.x >= 8350;
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    if (inCelestial) { skyGrad.addColorStop(0, '#fdf6e4'); skyGrad.addColorStop(1, '#f4d9a6'); }
+    else if (inCitadel) { skyGrad.addColorStop(0, '#260e11'); skyGrad.addColorStop(1, '#471a1c'); }
+    else if (inDepths) { skyGrad.addColorStop(0, '#141211'); skyGrad.addColorStop(1, '#241e1b'); }
+    else { skyGrad.addColorStop(0, '#f5ecd9'); skyGrad.addColorStop(1, '#e5d3b3'); }
+    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = inCelestial ? 'rgba(245,176,65,0.92)' : inCitadel ? 'rgba(245,176,65,0.88)' : inDepths ? 'rgba(245,176,65,0.14)' : 'rgba(184,51,42,0.8)';
+    ctx.beginPath(); ctx.arc(w * 0.72 - camera.x * 0.02, h * 0.23 - camera.y * 0.015, 76, 0, Math.PI * 2); ctx.fill();
+
+    drawParallaxPeaks(0.04, h * 0.62, 260, inCitadel ? 'rgba(85,30,30,0.35)' : inDepths ? 'rgba(55,48,44,0.4)' : 'rgba(190,176,154,0.38)', 1.1, 290);
+    drawParallaxPeaks(0.10, h * 0.71, 185, inCitadel ? 'rgba(68,24,24,0.55)' : inDepths ? 'rgba(44,38,35,0.6)' : 'rgba(166,152,132,0.45)', 2.7, 210);
+    drawParallaxPeaks(0.18, h * 0.80, 145, inCitadel ? 'rgba(52,18,18,0.75)' : inDepths ? 'rgba(34,29,27,0.78)' : 'rgba(142,126,106,0.48)', 4.3, 155);
+    drawParallaxPeaks(0.28, h * 0.89, 95, inCitadel ? 'rgba(36,12,13,0.9)' : inDepths ? 'rgba(26,22,20,0.9)' : 'rgba(118,102,84,0.45)', 6.9, 115);
+
+    ctx.save(); ctx.translate(-camera.x, -camera.y);
+    const time = Date.now() * 0.004;
+
+    for (const u of updrafts) {
+        ctx.strokeStyle = 'rgba(43, 138, 120, 0.35)'; ctx.lineWidth = 3;
+        for (let i = 0; i < 4; i++) {
+            const wx = u.x + 22 + i * 28, offset = ((time * 120 + i * 90) % u.h);
+            ctx.beginPath(); ctx.moveTo(wx + Math.sin(time + i) * 8, u.y + u.h - offset);
+            ctx.lineTo(wx - Math.sin(time + i) * 8, u.y + u.h - offset - 45); ctx.stroke();
+        }
+    }
+
+    const unlockedCelestial = saveData.seals.length >= 15;
+    for (const p of [...platforms.filter(p => !p.celestial || unlockedCelestial), ...movingPlatforms]) {
+        if (p.id && saveData.brokenFloors.includes(p.id)) continue;
+        ctx.lineWidth = 2.5;
+        if (p.style === 'parchment') {
+            ctx.fillStyle = '#fdf8ee'; ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = p.celestial ? '#f5b041' : '#6b8e4e'; ctx.fillRect(p.x, p.y, p.w, 8);
+            ctx.strokeStyle = '#3b3026'; ctx.strokeRect(p.x, p.y, p.w, p.h);
+        } else if (p.style === 'bamboo') {
+            ctx.fillStyle = p.celestial ? '#f5b041' : '#c89d54'; ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = '#4a3519'; ctx.strokeRect(p.x, p.y, p.w, p.h);
+            for (let bx = p.x + 40; bx < p.x + p.w - 20; bx += 65) {
+                ctx.beginPath(); ctx.moveTo(bx, p.y); ctx.lineTo(bx, p.y + p.h); ctx.stroke();
+            }
+        } else if (p.style === 'inkstone') {
+            ctx.fillStyle = '#2c2725'; ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = '#6e6259'; ctx.strokeRect(p.x, p.y, p.w, p.h);
+        } else if (p.style === 'crimson') {
+            ctx.fillStyle = '#5c1916'; ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = '#d49b35'; ctx.fillRect(p.x, p.y, p.w, 6);
+            ctx.strokeStyle = '#1f0807'; ctx.strokeRect(p.x, p.y, p.w, p.h);
+        } else if (p.style === 'cracked') {
+            ctx.fillStyle = '#4a3f3a'; ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = '#b8332a'; ctx.strokeRect(p.x, p.y, p.w, p.h);
+            ctx.beginPath(); ctx.moveTo(p.x + 25, p.y); ctx.lineTo(p.x + 55, p.y + 15);
+            ctx.lineTo(p.x + 85, p.y + 6); ctx.lineTo(p.x + 125, p.y + p.h); ctx.stroke();
+        }
+    }
+
+    for (const s of shrines) {
+        if (s.id === 9 && !unlockedCelestial) continue;
+        const isLit = saveData.activeShrine === s.id;
+        ctx.fillStyle = '#3b2b20'; ctx.fillRect(s.x - 4, s.y - 45, 8, 45); ctx.fillRect(s.x - 16, s.y - 6, 32, 6);
+        ctx.save(); ctx.translate(s.x, s.y - 52 + Math.sin(time * 1.5 + s.id) * 3);
+        if (isLit) { ctx.shadowColor = '#f5b041'; ctx.shadowBlur = 18; }
+        ctx.fillStyle = isLit ? '#f5b041' : '#8c7d70';
+        ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(14, 0); ctx.lineTo(0, 18); ctx.lineTo(-14, 0); ctx.closePath();
+        ctx.fill(); ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    }
+
+    for (const sc of scrolls) {
+        if ((sc.id === 'glide' && saveData.canGlide) || (sc.id === 'slam' && saveData.canSlam) || (sc.id === 'dash' && saveData.canDash)) continue;
+        ctx.save(); ctx.translate(sc.x, sc.y + Math.sin(time * 2) * 6);
+        ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = sc.color; ctx.lineWidth = 3;
+        ctx.fillRect(-16, -12, 32, 24); ctx.strokeRect(-16, -12, 32, 24);
+        ctx.fillStyle = sc.color; ctx.fillRect(-19, -15, 5, 30); ctx.fillRect(14, -15, 5, 30); ctx.restore();
+    }
+
+    for (const seal of goldSeals) {
+        if (seal.id === 15 && boss.hp > 0) continue;
+        if (saveData.seals.includes(seal.id)) continue;
+        ctx.save(); ctx.translate(seal.x, seal.y + Math.sin(time * 2 + seal.id) * 5);
+        ctx.scale(Math.max(0.25, Math.abs(Math.cos(time * 2.2 + seal.id))), 1);
+        ctx.fillStyle = '#f5b041'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+    }
+
+    drawEnemiesAndBoss(time);
+    for (const npc of npcs) drawOrigamiNPC(npc, time);
+    if (player.invuln === 0 || Math.floor(player.invuln / 4) % 2 === 0) drawPlayer(time);
+
+    for (const pt of particles) {
+        ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot); ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.moveTo(0, -pt.size); ctx.lineTo(pt.size, pt.size); ctx.lineTo(-pt.size, pt.size);
+        ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    ctx.restore();
+    drawHudAndMinimap(w, h, inDepths, inCitadel);
+}

@@ -1,0 +1,29 @@
+name: Update Copyright Year & Docs
+
+on:
+  schedule:
+    - cron: '0 0 1 1 *'
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  update-year:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync current year across LICENSE, README, CHANGELOG, and game files
+        run: |
+          YEAR=$(date +'%Y')
+          sed -i -E "s/Copyright \(c\) [0-9]{4} StriderTheLiar/Copyright (c) $YEAR StriderTheLiar/g" LICENSE
+          sed -i -E "s/© [0-9]{4} StriderTheLiar/© $YEAR StriderTheLiar/g" README.md inkbound/index.html inkbound/i18n.js
+      - name: Commit updated files if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add LICENSE README.md CHANGELOG.md .gitignore inkbound/index.html inkbound/i18n.js
+          git diff --staged --quiet || git commit -m "chore: update copyright year to $(date +'%Y')"
+          git push

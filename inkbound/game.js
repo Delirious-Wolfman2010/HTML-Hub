@@ -1,0 +1,334 @@
+let currentLang = localStorage.getItem('inkbound_lang') || 'en';
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay');
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize);
+resize();
+
+function applyLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('inkbound_lang', lang);
+    const t = I18N[lang];
+    document.getElementById('ui-subtitle').textContent = t.subtitle;
+    document.getElementById('btn-play').textContent = t.play;
+    document.getElementById('btn-reset').textContent = t.reset;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
+});
+
+const DEFAULT_SAVE = { spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [] };
+let saveData = JSON.parse(localStorage.getItem('inkbound_save') || 'null') || structuredClone(DEFAULT_SAVE);
+function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
+
+let enemies = structuredClone(initialEnemies);
+let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 : 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
+
+const player = {
+    x: saveData.spawnX, y: saveData.spawnY, vx: 0, vy: 0, w: 30, h: 42,
+    hp: 3, maxHp: 3, invuln: 0, facing: 1, flipScale: 1, squashX: 1, squashY: 1,
+    grounded: false, coyoteTimer: 0, gliding: false, slamming: false, dashTimer: 0, dashCooldown: 0, runCycle: 0
+};
+
+let particles = [], bannerText = '', bannerTimer = 0, currentRegion = '', isPlaying = false, showCredits = false, creditsScroll = 0;
+let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
+const keys = {};
+
+function showBanner(text, duration = 200) { bannerText = text; bannerTimer = duration; }
+
+function spawnParticles(x, y, color, count = 10, speed = 4) {
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2, spd = Math.random() * speed + 1;
+        particles.push({
+            x, y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd - 1.5,
+            size: Math.random() * 6 + 3, rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.25, life: 35 + Math.random() * 20, color
+        });
+    }
+}
+
+function respawnAtShrine() {
+    playSfx('fold');
+    player.x = saveData.spawnX; player.y = saveData.spawnY - 20;
+    player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.invuln = 40;
+    player.gliding = false; player.slamming = false; player.dashTimer = 0;
+    enemies = structuredClone(initialEnemies);
+    if (!saveData.bossDefeated) boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
+    spawnParticles(player.x, player.y, '#fdf8ee', 18, 5);
+}
+
+function damagePlayer(knockDir) {
+    if (player.invuln > 0 || player.dashTimer > 0) return;
+    player.hp--; player.invuln = 65; player.vy = -9; player.vx = knockDir * 7;
+    player.gliding = false; player.slamming = false;
+    playSfx('hurt');
+    spawnParticles(player.x, player.y, '#b8332a', 14, 4);
+    if (player.hp <= 0) respawnAtShrine();
+}
+
+window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (!isPlaying) return;
+    if (showCredits) {
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+            showCredits = false; playSfx('shrine');
+            showBanner(I18N[currentLang].regions.celestial, 240);
+        }
+        return;
+    }
+    if (e.code === 'KeyM') { isPlaying = false; overlay.classList.remove('hidden'); return; }
+    if (e.code === 'KeyR') { respawnAtShrine(); return; }
+    if (e.code === 'KeyB') { toggleMusic(); return; }
+
+    // Dash on E or F (no Shift conflict with hub!)
+    if ((e.code === 'KeyE' || e.code === 'KeyF') && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
+        player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
+        player.vy = 0; player.vx = player.facing * 16;
+        player.squashX = 1.45; player.squashY = 0.68;
+        playSfx('dash');
+        spawnParticles(player.x, player.y, '#d49b35', 14, 4);
+    }
+
+    if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+        const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
+        if (player.coyoteTimer > 0 || inCelestial) {
+            player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0;
+            player.squashX = 0.72; player.squashY = 1.32;
+            playSfx('jump');
+            spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
+        } else if (saveData.canGlide && !player.slamming && player.dashTimer <= 0 && player.vy > -2 && !player.gliding) {
+            player.gliding = true; playSfx('fold');
+            spawnParticles(player.x, player.y, '#ffffff', 8, 2.5);
+        }
+    }
+    if ((e.code === 'KeyS' || e.code === 'ArrowDown') && !player.grounded && saveData.canSlam && !player.slamming) {
+        player.slamming = true; player.gliding = false; player.dashTimer = 0; player.vx = 0; player.vy = 21;
+        player.squashX = 1.25; player.squashY = 0.75; playSfx('fold');
+    }
+});
+
+window.addEventListener('keyup', e => {
+    keys[e.code] = false;
+    if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+        if (player.vy < -5.5) player.vy *= 0.55;
+        if (player.gliding) { player.gliding = false; playSfx('fold'); }
+    }
+});
+
+function rectIntersect(x1, y1, w1, h1, x2, y2, w2, h2) {
+    return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
+}
+
+function update() {
+    if (!isPlaying) return;
+    if (showCredits) {
+        creditsScroll += 0.9;
+        if (Math.random() < 0.35) {
+            spawnParticles(player.x + (Math.random() - 0.5) * 600, player.y - 260, Math.random() < 0.5 ? '#f5b041' : '#b8332a', 3, 4);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.08; pt.rot += pt.vRot; pt.life--;
+            if (pt.life <= 0) particles.splice(i, 1);
+        }
+        return;
+    }
+
+    if (player.invuln > 0) player.invuln--;
+    if (player.dashCooldown > 0) player.dashCooldown--;
+
+    for (const mp of movingPlatforms) {
+        const oldX = mp.x; mp.x += mp.speed * mp.dir;
+        if (mp.x >= mp.endX) { mp.x = mp.endX; mp.dir = -1; }
+        if (mp.x <= mp.startX) { mp.x = mp.startX; mp.dir = 1; }
+        mp.dx = mp.x - oldX;
+    }
+
+    const moveLeft = keys['KeyA'] || keys['ArrowLeft'];
+    const moveRight = keys['KeyD'] || keys['ArrowRight'];
+
+    if (player.dashTimer > 0) {
+        player.dashTimer--; player.vx = player.facing * 15.5; player.vy = 0;
+        if (Math.random() < 0.6) spawnParticles(player.x, player.y, '#fffaf0', 1, 2);
+    } else if (!player.slamming) {
+        const accel = player.gliding ? 0.48 : 0.88;
+        const maxSpd = player.gliding ? 7.0 : 5.8;
+        if (moveLeft) {
+            player.vx = Math.max(player.vx - accel, -maxSpd);
+            if (player.facing !== -1) { player.facing = -1; playSfx('fold'); }
+        } else if (moveRight) {
+            player.vx = Math.min(player.vx + accel, maxSpd);
+            if (player.facing !== 1) { player.facing = 1; playSfx('fold'); }
+        } else player.vx *= player.grounded ? 0.78 : 0.92;
+    }
+
+    player.flipScale += (player.facing - player.flipScale) * 0.28;
+    player.squashX += (1 - player.squashX) * 0.18;
+    player.squashY += (1 - player.squashY) * 0.18;
+
+    if (player.dashTimer <= 0) {
+        if (player.gliding) {
+            player.vy = Math.min(player.vy + 0.18, 1.7);
+            for (const u of updrafts) {
+                if (player.x > u.x && player.x < u.x + u.w && player.y > u.y && player.y < u.y + u.h) player.vy = -8.2;
+            }
+        } else player.vy = Math.min(player.vy + 0.62, 22);
+    }
+
+    const unlockedCelestial = saveData.seals.length >= 15;
+    const allPlatforms = [...platforms.filter(p => !p.celestial || unlockedCelestial), ...movingPlatforms];
+    player.x += player.vx;
+    for (const p of allPlatforms) {
+        if (p.id && saveData.brokenFloors.includes(p.id)) continue;
+        if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, p.x, p.y, p.w, p.h)) {
+            if (player.vx > 0) player.x = p.x - player.w / 2;
+            else if (player.vx < 0) player.x = p.x + p.w + player.w / 2;
+            player.vx = 0; player.dashTimer = 0;
+        }
+    }
+
+    const wasGrounded = player.grounded;
+    player.grounded = false;
+    player.y += player.vy;
+
+    for (const p of allPlatforms) {
+        if (p.id && saveData.brokenFloors.includes(p.id)) continue;
+        if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, p.x, p.y, p.w, p.h)) {
+            if (player.vy > 0) {
+                if (player.slamming && p.style === 'cracked') {
+                    saveData.brokenFloors.push(p.id); persistSave(); playSfx('slam');
+                    spawnParticles(p.x + p.w / 2, p.y + 10, '#2b2623', 28, 7); continue;
+                }
+                player.y = p.y - player.h / 2;
+                if (p.dx) player.x += p.dx;
+                if (!wasGrounded) {
+                    player.squashX = player.slamming ? 1.45 : 1.25;
+                    player.squashY = player.slamming ? 0.6 : 0.78;
+                    if (player.slamming) playSfx('slam');
+                    spawnParticles(player.x, p.y, '#dfd2b8', player.slamming ? 16 : 6, 3.5);
+                }
+                player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
+            } else if (player.vy < 0) {
+                player.y = p.y + p.h + player.h / 2; player.vy = 0;
+            }
+        }
+    }
+
+    if (player.grounded) {
+        player.coyoteTimer = 8;
+        if (Math.abs(player.vx) > 0.6) {
+            player.runCycle += 0.25;
+            if (Math.random() < 0.25) spawnParticles(player.x, player.y + player.h / 2, '#e6d8be', 1, 1.5);
+        } else player.runCycle = 0;
+    } else player.coyoteTimer = Math.max(0, player.coyoteTimer - 1);
+
+    for (const en of enemies) {
+        if (!en.alive) { if (en.flatTimer > 0) en.flatTimer--; continue; }
+        en.x += en.vx;
+        if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
+        if (Math.hypot(player.x - en.x, player.y - en.y) < 32) {
+            if (en.type !== 'spiky' && player.vy > 0 && player.y < en.y - 8) {
+                en.alive = false; en.flatTimer = 45; player.vy = -12.5;
+                player.slamming = false; player.gliding = false;
+                player.squashX = 0.75; player.squashY = 1.3; playSfx('stomp');
+                spawnParticles(en.x, en.y, '#1f1914', 18, 5);
+            } else damagePlayer(player.x < en.x ? -1 : 1);
+        }
+    }
+
+    if (boss.hp > 0 && player.x > 9850) {
+        if (boss.hurtTimer > 0) boss.hurtTimer--;
+        boss.x += boss.vx;
+        if (boss.x < 10120) { boss.x = 10120; boss.vx = Math.abs(boss.vx); }
+        if (boss.x > 10760) { boss.x = 10760; boss.vx = -Math.abs(boss.vx); }
+        boss.facing = boss.vx >= 0 ? 1 : -1;
+
+        boss.attackTimer--;
+        if (boss.attackTimer <= 0) {
+            boss.attackTimer = 110; boss.vy = -11;
+            boss.vx = (player.x < boss.x ? -1 : 1) * (3.2 + (5 - boss.hp) * 0.45);
+            playSfx('slam');
+        }
+        boss.vy += 0.55; boss.y += boss.vy;
+        if (boss.y >= -255) { boss.y = -255; boss.vy = 0; }
+
+        if (Math.hypot(player.x - boss.x, player.y - boss.y) < 54) {
+            if (player.vy > 0 && player.y < boss.y - 20 && boss.hurtTimer <= 0) {
+                boss.hp--; boss.hurtTimer = 45; player.vy = -14;
+                player.slamming = false; player.gliding = false;
+                playSfx('stomp');
+                spawnParticles(boss.x, boss.y - 30, '#f5b041', 24, 6);
+                if (boss.hp <= 0) {
+                    saveData.bossDefeated = true; persistSave(); playSfx('shrine');
+                    spawnParticles(boss.x, boss.y, '#b8332a', 45, 8);
+                    showBanner(I18N[currentLang].bossDefeated, 260);
+                }
+            } else if (boss.hurtTimer <= 0) damagePlayer(player.x < boss.x ? -1 : 1);
+        }
+    }
+
+    if (player.y > 1150) respawnAtShrine();
+
+    let newRegion = 'meadows';
+    if (player.x >= 10880) newRegion = 'celestial';
+    else if (player.x >= 8350) newRegion = 'citadel';
+    else if (player.x >= 6350 && player.y < 220) newRegion = 'cloud';
+    else if (player.x >= 4450) newRegion = 'inkwell';
+    else if (player.x >= 2050) newRegion = 'bamboo';
+    if (newRegion !== currentRegion) { currentRegion = newRegion; showBanner(I18N[currentLang].regions[newRegion], 180); }
+
+    for (const s of shrines) {
+        if (Math.hypot(player.x - s.x, player.y - (s.y - 30)) < 48 && saveData.activeShrine !== s.id) {
+            saveData.activeShrine = s.id; saveData.spawnX = s.x; saveData.spawnY = s.y - 30;
+            player.hp = player.maxHp; persistSave(); playSfx('shrine');
+            spawnParticles(s.x, s.y - 35, '#f2b705', 22, 5);
+            showBanner(I18N[currentLang].saved, 140);
+        }
+    }
+
+    for (const sc of scrolls) {
+        if (Math.hypot(player.x - sc.x, player.y - sc.y) < 42) {
+            if (sc.id === 'glide' && !saveData.canGlide) {
+                saveData.canGlide = true; persistSave(); playSfx('shrine');
+                spawnParticles(sc.x, sc.y, '#2b8a78', 25, 5); showBanner(I18N[currentLang].abilities.glide, 280);
+            } else if (sc.id === 'slam' && !saveData.canSlam) {
+                saveData.canSlam = true; persistSave(); playSfx('shrine');
+                spawnParticles(sc.x, sc.y, '#b8332a', 25, 5); showBanner(I18N[currentLang].abilities.slam, 280);
+            } else if (sc.id === 'dash' && !saveData.canDash) {
+                saveData.canDash = true; persistSave(); playSfx('shrine');
+                spawnParticles(sc.x, sc.y, '#d49b35', 25, 5); showBanner(I18N[currentLang].abilities.dash, 280);
+            }
+        }
+    }
+
+    for (const seal of goldSeals) {
+        if (seal.id === 15 && boss.hp > 0) continue;
+        if (!saveData.seals.includes(seal.id) && Math.hypot(player.x - seal.x, player.y - seal.y) < 38) {
+            saveData.seals.push(seal.id); persistSave(); playSfx('seal');
+            spawnParticles(seal.x, seal.y, '#f5b041', 26, 5.5);
+            if (saveData.seals.length === 15) {
+                playSfx('shrine');
+                showCredits = true;
+                creditsScroll = 0;
+            }
+        }
+    }
+
+    for (const npc of npcs) {
+        const near = Math.hypot(player.x - npc.x, player.y - (npc.y - 25)) < 155;
+        if (near && !npc.talked) { npc.talked = true; playSfx('npc'); }
+        else if (!near) npc.talked = false;
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.rot += pt.vRot; pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+    }
+    if (bannerTimer > 0) bannerTimer--;
+
+    camera.x += (player.x - canvas.width / 2 - camera.x) * 0.1;
+    camera.y += (player.y - canvas.height * 0.56 - camera.y) * 0.1;
+}

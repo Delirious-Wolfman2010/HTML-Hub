@@ -1,0 +1,172 @@
+function drawPlayer(time) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.scale(player.flipScale * player.squashX, player.squashY);
+
+    if (player.gliding) {
+        // Multi-faceted Origami Paper Plane
+        ctx.rotate(player.vy * 0.06);
+        ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2;
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-22, -15); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e6d8be';
+        ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-12, 0); ctx.lineTo(-22, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#b8332a';
+        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill();
+    } else if (player.slamming) {
+        // Heavy Folded Origami Boulder
+        ctx.fillStyle = '#d8cbb3'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(22, -4); ctx.lineTo(14, 21); ctx.lineTo(-14, 21); ctx.lineTo(-22, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#b8332a';
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(8, -4); ctx.lineTo(0, 21); ctx.lineTo(-8, -4); ctx.closePath(); ctx.fill();
+    } else {
+        const bob = Math.abs(Math.sin(player.runCycle)) * 4;
+        ctx.translate(0, -bob);
+
+        // Fluttering Crimson Origami Scarf
+        const wave = Math.sin(time * 6 + player.runCycle) * 5;
+        ctx.fillStyle = '#b8332a'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-24, -10 + wave); ctx.lineTo(-18, -1 + wave * 0.5); ctx.lineTo(-25, 6 + wave); ctx.lineTo(-6, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Back Shaded Robe Facet
+        ctx.fillStyle = '#e5d7be'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-2, -10); ctx.lineTo(-15, 20); ctx.lineTo(2, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Front Crisp Parchment Robe Facet
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(15, 20); ctx.lineTo(-3, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Folded Origami Samurai/Traveler Hood
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(15, -8); ctx.lineTo(0, -2); ctx.lineTo(-14, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d49b35';
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(5, -13); ctx.lineTo(0, -10); ctx.lineTo(-5, -13); ctx.closePath(); ctx.fill();
+
+        // Expressive Eye
+        ctx.fillStyle = '#1f1914';
+        ctx.beginPath(); ctx.arc(7, -10, 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+}
+
+function drawOrigamiNPC(npc, time) {
+    const bob = Math.sin(time * 2.5 + npc.x) * 3;
+    ctx.save();
+    ctx.translate(npc.x, npc.y - 22 + bob);
+    ctx.scale(npc.dir, 1);
+
+    if (npc.type === 'crane') {
+        // Detailed Multi-Faceted Origami Crane (Tail, Body, Far Wing, Near Wing, Neck & Beak)
+        ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.8;
+        // Far Wing
+        ctx.fillStyle = '#e6d8be';
+        ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-14, -22 + bob); ctx.lineTo(6, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Tail & Neck
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(-22, -16); ctx.lineTo(-10, 10); ctx.lineTo(8, 10); ctx.lineTo(18, -14); ctx.lineTo(25, -10); ctx.lineTo(15, -4); ctx.lineTo(6, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Crimson Folded Body Diamond
+        ctx.fillStyle = '#b8332a';
+        ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(0, -5); ctx.lineTo(10, 4); ctx.lineTo(0, 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Near Wing
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.moveTo(-4, 2); ctx.lineTo(-10, -18 - bob); ctx.lineTo(8, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+        // Detailed Folded Origami Frog
+        ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.8;
+        // Folded Hind Legs
+        ctx.fillStyle = '#4e6e36';
+        ctx.beginPath(); ctx.moveTo(-10, 8); ctx.lineTo(-20, 18); ctx.lineTo(-6, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Main Origami Diamond Body
+        ctx.fillStyle = '#6b8e4e';
+        ctx.beginPath(); ctx.moveTo(-14, 14); ctx.lineTo(-6, -8); ctx.lineTo(12, -6); ctx.lineTo(18, 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Origami Crease Lines
+        ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(4, 14); ctx.lineTo(12, -6); ctx.stroke();
+        // Eye
+        ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(8, -6, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f1914'; ctx.beginPath(); ctx.arc(9, -6, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    if (Math.hypot(player.x - npc.x, player.y - (npc.y - 25)) < 155) {
+        const msg = I18N[currentLang].npcs[npc.key];
+        ctx.save(); ctx.font = 'bold 14px system-ui, sans-serif';
+        const lines = wrapText(ctx, msg, 250), boxW = 280, boxH = lines.length * 20 + 22;
+        const bx = npc.x - boxW / 2, by = npc.y - 74 - boxH;
+        ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 10); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(npc.x - 8, by + boxH); ctx.lineTo(npc.x, by + boxH + 10); ctx.lineTo(npc.x + 8, by + boxH); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2b2118'; ctx.textAlign = 'center';
+        lines.forEach((line, idx) => ctx.fillText(line, npc.x, by + 22 + idx * 20));
+        ctx.restore();
+    }
+}
+
+function drawEnemiesAndBoss(time) {
+    for (const en of enemies) {
+        if (!en.alive && en.flatTimer <= 0) continue;
+        ctx.save();
+        ctx.translate(en.x, en.y);
+        if (!en.alive) ctx.scale(1.6, 0.18);
+        else ctx.scale(en.vx >= 0 ? 1 : -1, 1); // Faces movement direction!
+
+        if (en.type === 'blot' || en.type === 'spiky') {
+            ctx.fillStyle = '#1f1914'; ctx.strokeStyle = en.type === 'spiky' ? '#b8332a' : '#5c4b3b'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(-20, 16); ctx.lineTo(-16, -6); ctx.lineTo(0, -18); ctx.lineTo(16, -6); ctx.lineTo(20, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+            if (en.type === 'spiky') {
+                // Folded Crimson Spikes on Top
+                ctx.fillStyle = '#b8332a';
+                for (let sx = -10; sx <= 10; sx += 10) {
+                    ctx.beginPath(); ctx.moveTo(sx - 5, -12); ctx.lineTo(sx, -25); ctx.lineTo(sx + 5, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+            }
+            ctx.fillStyle = '#f5b041'; ctx.fillRect(2, -4, 5, 5); ctx.fillRect(-7, -4, 5, 5);
+        } else {
+            // Rotating Origami Paper Wasp
+            const flap = Math.sin(time * 10) * 10;
+            ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2;
+            // Back Wing
+            ctx.fillStyle = '#e6d8be';
+            ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-14, -24 + flap * 0.7); ctx.lineTo(6, -18 + flap * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Crimson Folded Wasp Body & Stinger
+            ctx.fillStyle = '#b8332a';
+            ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(4, -11); ctx.lineTo(-22, 0); ctx.lineTo(4, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#d49b35';
+            ctx.beginPath(); ctx.moveTo(6, -9); ctx.lineTo(0, 0); ctx.lineTo(6, 9); ctx.stroke();
+            // Front Wing
+            ctx.fillStyle = '#fffaf0';
+            ctx.beginPath(); ctx.moveTo(2, -3); ctx.lineTo(-10, -22 + flap); ctx.lineTo(10, -16 + flap); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Eye
+            ctx.fillStyle = '#f5b041'; ctx.beginPath(); ctx.arc(11, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    // Draw Crimson Citadel Boss: THE INK SHOGUN
+    if (boss.hp > 0) {
+        ctx.save();
+        ctx.translate(boss.x, boss.y);
+        ctx.scale(boss.facing, 1);
+        if (boss.hurtTimer > 0 && Math.floor(boss.hurtTimer / 3) % 2 === 0) ctx.globalAlpha = 0.5;
+
+        // Towering Layered Origami Armor
+        ctx.strokeStyle = '#1f0807'; ctx.lineWidth = 3;
+        ctx.fillStyle = '#1f1914';
+        ctx.beginPath(); ctx.moveTo(-42, 45); ctx.lineTo(-30, -25); ctx.lineTo(30, -25); ctx.lineTo(42, 45); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Crimson Shoulder Plates
+        ctx.fillStyle = '#b8332a';
+        ctx.beginPath(); ctx.moveTo(-48, -10); ctx.lineTo(-25, -32); ctx.lineTo(-15, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(48, -10); ctx.lineTo(25, -32); ctx.lineTo(15, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Folded Kabuto Samurai Helmet & Gold Crescent Crest
+        ctx.fillStyle = '#2c2725';
+        ctx.beginPath(); ctx.moveTo(-26, -24); ctx.lineTo(0, -52); ctx.lineTo(26, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5b041';
+        ctx.beginPath(); ctx.moveTo(-22, -46); ctx.lineTo(0, -34); ctx.lineTo(22, -46); ctx.lineTo(0, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Glowing Eyes
+        ctx.fillStyle = '#f5b041';
+        ctx.fillRect(6, -22, 8, 5); ctx.fillRect(-14, -22, 8, 5);
+        ctx.restore();
+    }
+}

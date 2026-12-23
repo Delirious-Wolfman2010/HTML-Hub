@@ -1,0 +1,54 @@
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body, html {
+    width: 100vw; height: 100vh; overflow: hidden;
+    background: #14110f; font-family: "Georgia", "Palatino", serif;
+}
+canvas { display: block; width: 100vw; height: 100vh; }
+#overlay {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, rgba(246, 238, 222, 0.96), rgba(224, 208, 178, 0.98));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 10; color: #2b2118; transition: opacity 0.35s ease;
+}
+#overlay.hidden { opacity: 0; pointer-events: none; }
+.title-stamp {
+    border: 4px solid #b8332a; padding: 16px 42px; border-radius: 8px;
+    margin-bottom: 14px; box-shadow: 0 8px 24px rgba(43, 33, 24, 0.15);
+    background: rgba(255, 250, 240, 0.75);
+}
+h1 { font-size: 4rem; letter-spacing: 8px; color: #1f1914; text-shadow: 2px 2px 0 rgba(184, 51, 42, 0.25); }
+.subtitle { font-size: 1.1rem; color: #5c4b3b; margin-bottom: 28px; font-style: italic; }
+.lang-bar { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; justify-content: center; }
+.lang-btn {
+    padding: 8px 16px; border: 2px solid #8c7660; background: #fdf8ee; color: #2b2118;
+    border-radius: 6px; cursor: pointer; font-weight: bold; font-family: system-ui, sans-serif;
+    transition: all 0.15s ease;
+}
+.lang-btn:hover { transform: translateY(-2px); border-color: #b8332a; }
+.lang-btn.active { background: #b8332a; color: #fffaf0; border-color: #8a2019; }
+.menu-actions { display: flex; gap: 14px; }
+.btn-main {
+    padding: 14px 34px; font-size: 1.2rem; font-weight: bold; border: 2px solid #2b2118;
+    background: #2b2118; color: #f6eede; border-radius: 8px; cursor: pointer;
+    box-shadow: 0 6px 0 #00000033; transition: transform 0.12s ease, background 0.15s ease;
+}
+.btn-main:hover { background: #b8332a; border-color: #b8332a; transform: translateY(-2px); }
+.btn-secondary {
+    padding: 14px 24px; font-size: 1rem; font-weight: bold; border: 2px solid #8c7660;
+    background: transparent; color: #5c4b3b; border-radius: 8px; cursor: pointer;
+}
+.btn-secondary:hover { border-color: #b8332a; color: #b8332a; }
+
+.copyright-tag { margin-top: 18px; font-size: 12px; color: #7a6855; letter-spacing: 0.5px; }
+#name-modal {
+    position: fixed; inset: 0; background: rgba(24, 18, 14, 0.78);
+    display: flex; align-items: center; justify-content: center; z-index: 20;
+}
+#name-modal.hidden { display: none; }
+.name-panel h2 { font-size: 26px; color: #b8332a; margin-bottom: 18px; }
+#hero-name-input {
+    width: 100%; padding: 12px 14px; font-size: 18px; font-family: Georgia, serif;
+    border: 2px solid #2b2118; border-radius: 6px; background: #fffdf9; color: #2b2118;
+    text-align: center; margin-bottom: 18px; outline: none;
+}
+#hero-name-input:focus { border-color: #b8332a; }
