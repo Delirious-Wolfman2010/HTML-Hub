@@ -195,6 +195,8 @@ function loop(now = performance.now()) {
     const frameDelta = Math.min(now - lastFrameTime, 100);
     lastFrameTime = now;
 
+    if (!isPlaying && typeof pollGamepadInput === 'function') pollGamepadInput();
+
     // Fixed 60Hz physics accumulator so game speed never slows down or speeds up
     physicsAccum += frameDelta;
     let steps = 0;
@@ -321,6 +323,7 @@ const ACTION_LABELS = {
     slam: 'Downward Slam', dash: 'Gale-Dash', respawn: 'Respawn at Shrine', music: 'Toggle Soundtrack'
 };
 var listeningAction = null;
+var listeningGamepadAction = null;
 
 function formatKeyCode(c) {
     return c.replace('Key', '').replace('Arrow', '');
@@ -329,21 +332,65 @@ function formatKeyCode(c) {
 function renderKeybindsUI() {
     const box = document.getElementById('keybinds-list');
     box.innerHTML = '';
+    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(p => p && p.connected) : [];
+    const statusBanner = document.createElement('div');
+    statusBanner.className = 'gp-status-bar';
+    statusBanner.textContent = pads.length > 0
+        ? `🎮 Controller Connected: ${pads[0].id.slice(0, 42)}`
+        : '🎮 Gamepad Ready (Connect any Xbox / PlayStation / Switch controller & click a 🎮 button to rebind)';
+    box.appendChild(statusBanner);
+
     Object.keys(ACTION_LABELS).forEach(act => {
         const row = document.createElement('div');
         row.className = 'kb-row';
         const label = document.createElement('span');
+        label.className = 'kb-action-label';
         const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[currentLang]) || EXTRA_I18N.en;
         label.textContent = ex.actions[act] || ACTION_LABELS[act];
+
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'kb-btn-group';
+
         const btn = document.createElement('button');
         btn.className = 'kb-btn' + (listeningAction === act ? ' listening' : '');
+        btn.title = 'Click to rebind Keyboard key';
         btn.textContent = listeningAction === act ? ex.pressKey : (keybinds[act] || []).map(formatKeyCode).join(' / ');
-        btn.onclick = () => { playSfx('fold'); listeningAction = act; renderKeybindsUI(); };
-        row.appendChild(label); row.appendChild(btn); box.appendChild(row);
+        btn.onclick = () => {
+            playSfx('fold');
+            listeningGamepadAction = null;
+            listeningAction = act;
+            renderKeybindsUI();
+        };
+
+        const gpBtn = document.createElement('button');
+        gpBtn.className = 'kb-btn gp-btn' + (listeningGamepadAction === act ? ' listening' : '');
+        gpBtn.title = 'Click to rebind Gamepad button';
+        gpBtn.textContent = listeningGamepadAction === act
+            ? '🎮 Press Button...'
+            : '🎮 ' + (gpBinds[act] || []).map(formatGamepadBtn).join(' / ');
+        gpBtn.onclick = () => {
+            playSfx('fold');
+            listeningAction = null;
+            listeningGamepadAction = act;
+            renderKeybindsUI();
+        };
+
+        btnGroup.appendChild(btn);
+        btnGroup.appendChild(gpBtn);
+        row.appendChild(label);
+        row.appendChild(btnGroup);
+        box.appendChild(row);
     });
 }
 
 window.addEventListener('keydown', e => {
+    if (listeningGamepadAction && e.code === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        listeningGamepadAction = null;
+        playSfx('fold');
+        renderKeybindsUI();
+        return;
+    }
     if (!listeningAction) return;
     e.preventDefault(); e.stopPropagation();
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') return;
@@ -356,13 +403,23 @@ window.addEventListener('keydown', e => {
     renderKeybindsUI();
 }, true);
 
-document.getElementById('btn-options').onclick = () => { playSfx('fold'); listeningAction = null; renderKeybindsUI(); optionsModal.classList.remove('hidden'); };
-document.getElementById('btn-close-options').onclick = () => { playSfx('fold'); listeningAction = null; optionsModal.classList.add('hidden'); };
+window.addEventListener('gamepadconnected', () => {
+    if (!optionsModal.classList.contains('hidden')) renderKeybindsUI();
+});
+window.addEventListener('gamepaddisconnected', () => {
+    if (!optionsModal.classList.contains('hidden')) renderKeybindsUI();
+});
+
+document.getElementById('btn-options').onclick = () => { playSfx('fold'); listeningAction = null; listeningGamepadAction = null; renderKeybindsUI(); optionsModal.classList.remove('hidden'); };
+document.getElementById('btn-close-options').onclick = () => { playSfx('fold'); listeningAction = null; listeningGamepadAction = null; optionsModal.classList.add('hidden'); };
 document.getElementById('btn-reset-keys').onclick = () => {
     playSfx('fold');
     keybinds = cloneObj(DEFAULT_KEYBINDS);
+    gpBinds = cloneObj(DEFAULT_GP_BINDS);
     saveKeybinds();
+    saveGpBinds();
     listeningAction = null;
+    listeningGamepadAction = null;
     renderKeybindsUI();
 };
 

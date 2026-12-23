@@ -58,6 +58,41 @@ const DEFAULT_KEYBINDS = {
 };
 let keybinds = Object.assign(cloneObj(DEFAULT_KEYBINDS), JSON.parse(localStorage.getItem('inkbound_keybinds') || '{}'));
 function saveKeybinds() { localStorage.setItem('inkbound_keybinds', JSON.stringify(keybinds)); }
+
+const DEFAULT_GP_BINDS = {
+    left: [14],
+    right: [15],
+    jump: [0],
+    slam: [2, 6],
+    dash: [1, 7],
+    respawn: [3],
+    music: [8]
+};
+let gpBinds = Object.assign(cloneObj(DEFAULT_GP_BINDS), JSON.parse(localStorage.getItem('inkbound_gp_binds') || '{}'));
+function saveGpBinds() { localStorage.setItem('inkbound_gp_binds', JSON.stringify(gpBinds)); }
+
+const GP_BTN_NAMES = {
+    0: 'A / Cross',
+    1: 'B / Circle',
+    2: 'X / Square',
+    3: 'Y / Triangle',
+    4: 'LB / L1',
+    5: 'RB / R1',
+    6: 'LT / L2',
+    7: 'RT / R2',
+    8: 'Select / Share',
+    9: 'Start / Options',
+    10: 'L3',
+    11: 'R3',
+    12: 'D-Pad Up',
+    13: 'D-Pad Down',
+    14: 'D-Pad Left',
+    15: 'D-Pad Right',
+    16: 'Home'
+};
+function formatGamepadBtn(idx) {
+    return GP_BTN_NAMES[idx] || `Btn ${idx}`;
+}
 function isActionKey(action, code) { return (keybinds[action] || []).includes(code); }
 function isActionHeld(action) { return (keybinds[action] || []).some(c => keys[c]); }
 
@@ -239,7 +274,12 @@ function triggerSlamAction() {
 }
 
 const virtualInput = { left: false, right: false };
-const gpState = { left: false, right: false, jump: false, dash: false, slam: false, respawn: false, menu: false };
+const gpState = { left: false, right: false, jump: false, dash: false, slam: false, respawn: false, music: false, menu: false, prevButtons: [] };
+
+function isGpActionHeld(action, pad) {
+    const list = gpBinds[action] || [];
+    return list.some(idx => !!(pad.buttons[idx] && pad.buttons[idx].pressed));
+}
 
 function pollGamepadInput() {
     if (!navigator.getGamepads) return;
@@ -252,6 +292,26 @@ function pollGamepadInput() {
         gpState.left = false; gpState.right = false;
         return;
     }
+
+    // If Options & Keybinds modal is listening for a Gamepad button press, capture it cleanly
+    if (typeof listeningGamepadAction !== 'undefined' && listeningGamepadAction) {
+        for (let i = 0; i < pad.buttons.length; i++) {
+            const pressed = !!(pad.buttons[i] && pad.buttons[i].pressed);
+            const wasPressed = !!gpState.prevButtons[i];
+            if (pressed && !wasPressed) {
+                gpBinds[listeningGamepadAction] = [i];
+                saveGpBinds();
+                listeningGamepadAction = null;
+                playSfx('seal');
+                if (typeof renderKeybindsUI === 'function') renderKeybindsUI();
+                break;
+            }
+        }
+        gpState.prevButtons = pad.buttons.map(b => !!(b && b.pressed));
+        return;
+    }
+    gpState.prevButtons = pad.buttons.map(b => !!(b && b.pressed));
+
     const axX = pad.axes[0] || 0;
     const axY = pad.axes[1] || 0;
     const btn = idx => !!(pad.buttons[idx] && pad.buttons[idx].pressed);
@@ -267,7 +327,7 @@ function pollGamepadInput() {
     }
     gpState.menu = menuNow;
 
-    const jumpNow = btn(0);
+    const jumpNow = isGpActionHeld('jump', pad);
     if (jumpNow && !gpState.jump) {
         if (showCredits) {
             showCredits = false; playSfx('shrine');
@@ -282,20 +342,24 @@ function pollGamepadInput() {
 
     if (!isPlaying || showCredits) return;
 
-    gpState.left = axX < -0.28 || btn(14);
-    gpState.right = axX > 0.28 || btn(15);
+    gpState.left = axX < -0.28 || isGpActionHeld('left', pad);
+    gpState.right = axX > 0.28 || isGpActionHeld('right', pad);
 
-    const dashNow = btn(1) || btn(5) || btn(7);
+    const dashNow = isGpActionHeld('dash', pad);
     if (dashNow && !gpState.dash) triggerDashAction();
     gpState.dash = dashNow;
 
-    const slamNow = btn(2) || btn(4) || btn(6) || (axY > 0.65 && !player.grounded);
+    const slamNow = isGpActionHeld('slam', pad) || (axY > 0.65 && !player.grounded);
     if (slamNow && !gpState.slam) triggerSlamAction();
     gpState.slam = slamNow;
 
-    const respawnNow = btn(3);
+    const respawnNow = isGpActionHeld('respawn', pad);
     if (respawnNow && !gpState.respawn) respawnAtShrine(true);
     gpState.respawn = respawnNow;
+
+    const musicNow = isGpActionHeld('music', pad);
+    if (musicNow && !gpState.music) toggleMusic();
+    gpState.music = musicNow;
 }
 
 window.addEventListener('keyup', e => {

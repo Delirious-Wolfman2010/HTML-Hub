@@ -224,3 +224,38 @@ h1 { font-size: 4rem; letter-spacing: 8px; color: #1f1914; text-shadow: 2px 2px 
     transform: scale(0.92);
     filter: brightness(0.9);
 }
+
+
+/* Gamepad Keybind Integration */
+.gp-status-bar {
+    background: #efe5d1;
+    border: 1.5px solid #b59f82;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #3b3026;
+    text-align: center;
+}
+.kb-action-label {
+    font-weight: 600;
+    color: #1f1914;
+}
+.kb-btn-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.gp-btn {
+    background: #dfece8;
+    border-color: #2b8a78;
+    color: #163d35;
+    min-width: 132px;
+}
+.gp-btn.listening {
+    background: #b8332a;
+    color: #fffaf0;
+    border-color: #8a2019;
+}
