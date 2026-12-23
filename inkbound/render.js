@@ -226,14 +226,13 @@ function draw() {
             ctx.fill(); ctx.stroke();
             ctx.restore();
         } else {
-            // Completely seamless solid parchment facade so the secret wall is 100% invisible outside!
+            // Cover the ENTIRE 680x420 block cleanly so zero internal floor/ceiling lines are visible!
             ctx.fillStyle = '#fdf8ee';
-            ctx.fillRect(12020, -336, 680, 157);
+            ctx.fillRect(12020, -470, 680, 420);
+            ctx.fillStyle = '#f5b041';
+            ctx.fillRect(12020, -470, 680, 7);
             ctx.strokeStyle = '#3b3026'; ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(12020, -336); ctx.lineTo(12020, -179);
-            ctx.moveTo(12700, -336); ctx.lineTo(12700, -179);
-            ctx.stroke();
+            ctx.strokeRect(12020, -470, 680, 420);
         }
         ctx.restore();
     }
