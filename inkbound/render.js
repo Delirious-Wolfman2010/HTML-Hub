@@ -4,11 +4,16 @@ function draw() {
     const inDepths = !inCelestial && ((player.x >= 4450 && player.x < 6350) || player.y > 540);
     const inCitadel = !inCelestial && player.x >= 8350;
 
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    if (inCelestial) { skyGrad.addColorStop(0, '#fdf6e4'); skyGrad.addColorStop(1, '#f4d9a6'); }
-    else if (inCitadel) { skyGrad.addColorStop(0, '#260e11'); skyGrad.addColorStop(1, '#471a1c'); }
-    else if (inDepths) { skyGrad.addColorStop(0, '#141211'); skyGrad.addColorStop(1, '#241e1b'); }
-    else { skyGrad.addColorStop(0, '#f5ecd9'); skyGrad.addColorStop(1, '#e5d3b3'); }
+    const skyKey = (inCelestial ? 'cel' : inCitadel ? 'cit' : inDepths ? 'dep' : 'day') + '_' + h;
+    if (draw._skyKey !== skyKey) {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        if (inCelestial) { g.addColorStop(0, '#fdf6e4'); g.addColorStop(1, '#f4d9a6'); }
+        else if (inCitadel) { g.addColorStop(0, '#260e11'); g.addColorStop(1, '#471a1c'); }
+        else if (inDepths) { g.addColorStop(0, '#141211'); g.addColorStop(1, '#241e1b'); }
+        else { g.addColorStop(0, '#f5ecd9'); g.addColorStop(1, '#e5d3b3'); }
+        draw._skyKey = skyKey; draw._skyGrad = g;
+    }
+    const skyGrad = draw._skyGrad;
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
 
     ctx.fillStyle = inCelestial ? 'rgba(245,176,65,0.92)' : inCitadel ? 'rgba(245,176,65,0.88)' : inDepths ? 'rgba(245,176,65,0.14)' : 'rgba(184,51,42,0.8)';
@@ -24,7 +29,9 @@ function draw() {
     ctx.translate(-camera.x + sx, -camera.y + sy);
     const time = Date.now() * 0.004;
 
+    const viewL = camera.x - 180, viewR = camera.x + w + 180;
     for (const u of updrafts) {
+        if (u.x + u.w < viewL || u.x > viewR) continue;
         ctx.strokeStyle = 'rgba(43, 138, 120, 0.35)'; ctx.lineWidth = 3;
         for (let i = 0; i < 4; i++) {
             const wx = u.x + 22 + i * 28, offset = ((time * 120 + i * 90) % u.h);
@@ -34,7 +41,10 @@ function draw() {
     }
 
     const unlockedCelestial = saveData.seals.length >= 15;
-    for (const p of [...platforms.filter(p => !p.celestial || unlockedCelestial), ...movingPlatforms]) {
+    for (let pi = 0; pi < platforms.length + movingPlatforms.length; pi++) {
+        const p = pi < platforms.length ? platforms[pi] : movingPlatforms[pi - platforms.length];
+        if (p.celestial && !unlockedCelestial) continue;
+        if (p.x + p.w < viewL || p.x > viewR) continue;
         if (p.id && saveData.brokenFloors.includes(p.id)) continue;
         ctx.lineWidth = 2.5;
         if (p.style === 'parchment') {
@@ -67,7 +77,7 @@ function draw() {
         const isLit = saveData.activeShrine === s.id;
         ctx.fillStyle = '#3b2b20'; ctx.fillRect(s.x - 4, s.y - 45, 8, 45); ctx.fillRect(s.x - 16, s.y - 6, 32, 6);
         ctx.save(); ctx.translate(s.x, s.y - 52 + Math.sin(time * 1.5 + s.id) * 3);
-        if (isLit) { ctx.shadowColor = '#f5b041'; ctx.shadowBlur = 18; }
+        if (isLit) { ctx.fillStyle = 'rgba(245, 176, 65, 0.26)'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); }
         ctx.fillStyle = isLit ? '#f5b041' : '#8c7d70';
         ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(14, 0); ctx.lineTo(0, 18); ctx.lineTo(-14, 0); ctx.closePath();
         ctx.fill(); ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
