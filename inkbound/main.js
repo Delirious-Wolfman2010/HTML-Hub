@@ -192,21 +192,13 @@ function loop(now = performance.now()) {
         steps++;
     }
 
-    // Skip unnecessary renders if over 120 FPS cap or if previous render exceeded VSync budget
+    // Skip unnecessary renders if over 120 FPS cap or when static menu overlay is covering the canvas
     const sinceLastDraw = now - lastDrawTime;
     if (sinceLastDraw < (1000 / MAX_FPS) - 0.5) return;
-    if (skipBudget > 0) {
-        skipBudget--;
-        return;
-    }
+    if (!isPlaying && !showCredits && sinceLastDraw < 66) return;
 
-    const drawStart = performance.now();
     draw();
-    lastDrawDuration = performance.now() - drawStart;
     lastDrawTime = now;
-
-    // If a heavy frame took >14ms, skip 1 redundant render frame instead of stalling VSync
-    if (lastDrawDuration > 14.5) skipBudget = 1;
 
     fpsFrames++;
     if (now - fpsLastSample >= 500) {

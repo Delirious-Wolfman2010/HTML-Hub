@@ -1,6 +1,6 @@
 let currentLang = localStorage.getItem('inkbound_lang') || 'en';
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
 const overlay = document.getElementById('overlay');
 
 function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
