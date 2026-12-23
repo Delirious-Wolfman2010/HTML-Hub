@@ -1,5 +1,6 @@
 const I18N = {
     en: {
+        confirmReset: "Confirm Reset?",
         subtitle: "A Folded Paper Adventure",
         play: "Play / Continue", reset: "New Save",
         defaultHero: "Crane", namePrompt: "Name Your Origami Traveler", namePlaceholder: "Enter name...", startJourney: "Begin Journey",
@@ -20,6 +21,7 @@ const I18N = {
         creditsLines: ["Crafted in Folded Paper & Sumi Ink", "Thank you for playing!", "All 15 Gold Seals & Ancient Scrolls await the boldest travelers.", "Press R or Menu to continue exploring."]
     },
     es: {
+        confirmReset: "¿Confirmar Reinicio?",
         subtitle: "Una Aventura de Papel Plegado",
         play: "Jugar / Continuar", reset: "Nueva Partida",
         defaultHero: "Grulla", namePrompt: "Nombra a tu Viajero Origami", namePlaceholder: "Escribe un nombre...", startJourney: "Comenzar Viaje",
@@ -40,6 +42,7 @@ const I18N = {
         creditsLines: ["Creado en Papel Plegado y Tinta Sumi", "¡Gracias por jugar!", "Los 15 Sellos de Oro y pergaminos esperan a los viajeros más valientes.", "Pulsa R o Menú para seguir explorando."]
     },
     de: {
+        confirmReset: "Zurücksetzen bestätigen?",
         subtitle: "Ein Gefaltetes Papier-Abenteuer",
         play: "Spielen / Fortsetzen", reset: "Neuer Spielstand",
         defaultHero: "Kranich", namePrompt: "Benenne deinen Origami-Reisenden", namePlaceholder: "Namen eingeben...", startJourney: "Reise beginnen",
@@ -60,6 +63,7 @@ const I18N = {
         creditsLines: ["Erschaffen aus Gefaltetem Papier & Sumi-Tusche", "Danke fürs Spielen!", "Alle 15 Goldsiegel & Schriftrollen warten auf mutige Reisende.", "Drücke R oder Menü, um weiter zu erkunden."]
     },
     nl: {
+        confirmReset: "Reset Bevestigen?",
         subtitle: "Een Gevouwen Papieren Avontuur",
         play: "Spelen / Doorgaan", reset: "Nieuw Spel",
         defaultHero: "Kraanvogel", namePrompt: "Noem je Origami-Reiziger", namePlaceholder: "Voer naam in...", startJourney: "Reis Beginnen",
@@ -80,6 +84,7 @@ const I18N = {
         creditsLines: ["Gemaakt van Gevouwen Papier & Sumi-Inkt", "Bedankt voor het spelen!", "Alle 15 Gouden Zegels & Rollen wachten op dappere reizigers.", "Druk op R of Menu om verder te verkennen."]
     },
     pt: {
+        confirmReset: "Confirmar Reinício?",
         subtitle: "Uma Aventura de Papel Dobrado",
         play: "Jogar / Continuar", reset: "Novo Jogo",
         defaultHero: "Grou", namePrompt: "Nomeie seu Viajante Origami", namePlaceholder: "Digite um nome...", startJourney: "Iniciar Jornada",
@@ -100,6 +105,7 @@ const I18N = {
         creditsLines: ["Feito em Papel Dobrado e Tinta Sumi", "Obrigado por jogar!", "Todos os 15 Selos de Ouro aguardam os viajantes mais corajosos.", "Pressione R ou Menu para continuar explorando."]
     },
     fr: {
+        confirmReset: "Confirmer la Réinitialisation ?",
         subtitle: "Une Aventure de Papier Plié",
         play: "Jouer / Continuer", reset: "Nouvelle Partie",
         defaultHero: "Grue", namePrompt: "Nommez votre Voyageur Origami", namePlaceholder: "Entrez un nom...", startJourney: "Commencer le Voyage",
@@ -120,6 +126,7 @@ const I18N = {
         creditsLines: ["Façonné en Papier Plié et Encre Sumi", "Merci d’avoir joué !", "Les 15 Sceaux d’Or et parchemins attendent les voyageurs audacieux.", "Appuyez sur R ou Menu pour continuer l’exploration."]
     },
     it: {
+        confirmReset: "Confermi il Reset?",
         subtitle: "Un’Avventura di Carta Piegata",
         play: "Gioca / Continua", reset: "Nuova Partita",
         defaultHero: "Gru", namePrompt: "Dai un Nome al Viaggiatore Origami", namePlaceholder: "Inserisci nome...", startJourney: "Inizia il Viaggio",
@@ -140,6 +147,7 @@ const I18N = {
         creditsLines: ["Creato in Carta Piegata e Inchiostro Sumi", "Grazie per aver giocato!", "Tutti i 15 Sigilli d’Oro attendono i viaggiatori più audaci.", "Premi R o Menu per continuare a esplorare."]
     },
     tr: {
+        confirmReset: "Sıfırlamayı Onayla?",
         subtitle: "Katlanmış Kağıt Macerası",
         play: "Oyna / Devam Et", reset: "Yeni Kayıt",
         defaultHero: "Turna", namePrompt: "Origami Gezginine İsim Ver", namePlaceholder: "İsim girin...", startJourney: "Yolculuğa Başla",
@@ -160,6 +168,7 @@ const I18N = {
         creditsLines: ["Katlanmış Kağıt ve Sumi Mürekkebiyle Hazırlandı", "Oynadığınız için teşekkürler!", "15 Altın Mühür ve kadim parşömenler cesur gezginleri bekliyor.", "Keşfetmeye devam etmek için R veya Menü tuşuna basın."]
     },
     ru: {
+        confirmReset: "Подтвердить Сброс?",
         subtitle: "Приключение в Мире Оригами",
         play: "Играть / Продолжить", reset: "Новая Игра",
         defaultHero: "Журавлик", namePrompt: "Назовите Путешественника Оригами", namePlaceholder: "Введите имя...", startJourney: "Начать Путь",
@@ -180,6 +189,7 @@ const I18N = {
         creditsLines: ["Создано из Сложенной Бумаги и Туши Суми", "Спасибо за игру!", "Все 15 Золотых Печатей ждут самых смелых путешественников.", "Нажмите R или Меню, чтобы продолжить исследование."]
     },
     ko: {
+        confirmReset: "초기화할까요?",
         subtitle: "접힌 종이 속의 모험",
         play: "플레이 / 계속하기", reset: "새로 저장",
         defaultHero: "종이학", namePrompt: "종이접기 여행자의 이름", namePlaceholder: "이름 입력...", startJourney: "모험 시작",
@@ -200,6 +210,7 @@ const I18N = {
         creditsLines: ["접힌 종이와 먹물로 빚어낸 세계", "플레이해 주셔서 감사합니다!", "15개의 황금 인장과 고대 두루마리가 용감한 여행자를 기다립니다.", "계속 탐험하려면 R 또는 메뉴를 누르세요."]
     },
     ja: {
+        confirmReset: "本当にリセットしますか？",
         subtitle: "折り紙と墨の冒険譚",
         play: "プレイ / 続きから", reset: "最初から",
         defaultHero: "折り鶴", namePrompt: "折り紙の旅人の名前", namePlaceholder: "名前を入力...", startJourney: "旅を始める",
@@ -220,6 +231,7 @@ const I18N = {
         creditsLines: ["折り紙と墨絵で紡ぐ物語", "遊んでくれてありがとう！", "15個の金の印章と古代の巻物が冒険者を待っています。", "Rキーまたはメニューで探索を続けられます。"]
     },
     zh: {
+        confirmReset: "确认重置存档？",
         subtitle: "折纸与水墨的奇幻冒险",
         play: "开始 / 继续游戏", reset: "新存档",
         defaultHero: "纸鹤", namePrompt: "为你的折纸旅人命名", namePlaceholder: "输入名字...", startJourney: "踏上旅程",
