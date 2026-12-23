@@ -39,7 +39,14 @@ const player = {
 let particles = [], bannerText = '', bannerTimer = 0, currentRegion = '', isPlaying = false, showCredits = false;
 let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
 const keys = {};
-const konamiSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+const konamiSteps = [
+    ['ArrowUp', 'KeyW'], ['ArrowUp', 'KeyW'],
+    ['ArrowDown', 'KeyS'], ['ArrowDown', 'KeyS'],
+    ['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD'],
+    ['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD'],
+    ['KeyB'], ['KeyA']
+];
 let konamiIdx = 0;
 
 function showBanner(text, duration = 200) { bannerText = text; bannerTimer = duration; }
@@ -76,10 +83,14 @@ function damagePlayer(knockDir) {
 }
 
 window.addEventListener('keydown', e => {
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys[e.code] = true;
-    if (e.code === konamiSeq[konamiIdx]) {
+    if (e.repeat) return;
+
+    const enteringKonamiB = (konamiIdx === 8 && e.code === 'KeyB');
+    if (konamiSteps[konamiIdx].includes(e.code)) {
         konamiIdx++;
-        if (konamiIdx === konamiSeq.length) {
+        if (konamiIdx === konamiSteps.length) {
             konamiIdx = 0;
             player.goldenRobe = !player.goldenRobe;
             saveData.secretBonus = (saveData.secretBonus || 0) + 500;
@@ -88,7 +99,7 @@ window.addEventListener('keydown', e => {
             spawnParticles(player.x, player.y, '#f5b041', 36, 6.5);
         }
     } else {
-        konamiIdx = (e.code === konamiSeq[0]) ? 1 : 0;
+        konamiIdx = konamiSteps[0].includes(e.code) ? 1 : 0;
     }
     if (!isPlaying) return;
     if (showCredits) {
@@ -100,7 +111,7 @@ window.addEventListener('keydown', e => {
     }
     if (e.code === 'KeyM') { isPlaying = false; overlay.classList.remove('hidden'); return; }
     if (e.code === 'KeyR') { respawnAtShrine(true); return; }
-    if (e.code === 'KeyB') { toggleMusic(); return; }
+    if (e.code === 'KeyB' && !enteringKonamiB) { toggleMusic(); return; }
 
     if ((e.code === 'KeyE' || e.code === 'KeyF') && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
         player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
@@ -115,7 +126,7 @@ window.addEventListener('keydown', e => {
         if (player.coyoteTimer > 0 || inCelestial) {
             player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1;
             player.squashX = 0.72; player.squashY = 1.32;
-            playSfx('jump');
+            playSfx(jump);
             spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
         } else if (saveData.canGlide && !player.slamming && player.dashTimer <= 0 && player.vy > -2 && !player.gliding) {
             player.gliding = true; playSfx('fold');
