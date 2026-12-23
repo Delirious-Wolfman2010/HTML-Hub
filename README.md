@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.io">
-    <img src="https://shields.io▶_Play_Inkbound!-b8332a?style=for-the-badge&labelColor=1f1914" alt="Play Inkbound!" height="42">
+    <img src="https://shields.io" alt="Play Inkbound!" height="42">
   </a>
 </p>
 
