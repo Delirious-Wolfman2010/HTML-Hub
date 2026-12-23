@@ -89,7 +89,7 @@ function draw() {
     }
 
     if (unlockedCelestial) {
-        const ix = 12360, iy = -1580 + Math.sin(time * 1.4) * 6;
+        const ix = 12360, iy = -7800 + Math.sin(time * 1.4) * 6;
         ctx.save();
         // Floating folded origami paper island
         ctx.fillStyle = '#fdf8ee'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;

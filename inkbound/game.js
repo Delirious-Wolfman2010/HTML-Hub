@@ -219,7 +219,7 @@ function update() {
     }
 
     if (unlockedCelestial && player.vy >= 0) {
-        const iy = -1580 + Math.sin(Date.now() * 0.004 * 1.4) * 6;
+        const iy = -7800 + Math.sin(Date.now() * 0.004 * 1.4) * 6;
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 12225, iy, 270, 26)) {
             player.y = iy - player.h / 2;
             if (!wasGrounded) {
