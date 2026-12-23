@@ -1,5 +1,5 @@
 const I18N = {
-    en: {
+    en: { scoreLabel: "Final Score",
         subtitle: "An Origami & Ink Adventure", play: "Play / Continue", reset: "New Save",
         namePrompt: "Hero, what is your name?", namePlaceholder: "Enter your name...", startJourney: "Begin Journey",
         defaultHero: "Traveler",
@@ -19,7 +19,7 @@ const I18N = {
             inkwell: "THE INKWELL DEPTHS", cloud: "CLOUD-SCROLL PEAKS",
             citadel: "THE CRIMSON CITADEL", celestial: "THE CELESTIAL PAPER REALM"
         },
-        abilities: {
+        abilities: { scoreLabel: "Puntuación Final",
             glide: "LEARNED: WIND-DART FOLD (Hold Jump in mid-air to Glide!)",
             slam: "LEARNED: STONE-CREASE FOLD (Press Down in mid-air to Smash Cracked Floors!)",
             dash: "LEARNED: ORIGAMI GALE-DASH (Press E or F to Burst Forward!)"
@@ -67,7 +67,7 @@ const I18N = {
             guard1: "¡Lo lograste, Gran Maestro! ¡Cruza el Puente Celestial a la derecha!"
         }
     },
-    nl: {
+    nl: { scoreLabel: "Eindscore",
         subtitle: "Een Origami & Inkt Avontuur", play: "Spelen / Doorgaan", reset: "Nieuw Spel",
         namePrompt: "Held, wat is je naam?", namePlaceholder: "Voer je naam in...", startJourney: "Start Reis",
         defaultHero: "Reiziger",
@@ -101,7 +101,7 @@ const I18N = {
             guard1: "Geweldig gedaan, Grootmeester! Steek rechts de Gouden Luchtbrug over naar het Hemelse Papierrijk!"
         }
     },
-    de: {
+    de: { scoreLabel: "Gesamtpunktzahl",
         subtitle: "Ein Origami- & Tusche-Abenteuer", play: "Spielen / Fortsetzen", reset: "Neuer Spielstand",
         namePrompt: "Held, wie lautet dein Name?", namePlaceholder: "Namen eingeben...", startJourney: "Reise Beginnen",
         defaultHero: "Reisender",
@@ -135,7 +135,7 @@ const I18N = {
             guard1: "Geschafft, Großmeister! Überquere rechts die Goldene Himmelsbrücke ins Himmlische Papierreich!"
         }
     },
-    zh: {
+    zh: { scoreLabel: "最终得分",
         subtitle: "折纸与水墨的奇幻冒险", play: "开始 / 继续游戏", reset: "重新开始",
         namePrompt: "英雄，请问你的名字是？", namePlaceholder: "输入你的名字...", startJourney: "踏上旅程",
         defaultHero: "旅人",

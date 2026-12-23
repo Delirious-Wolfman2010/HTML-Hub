@@ -88,6 +88,36 @@ function draw() {
         ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
     }
 
+    if (unlockedCelestial) {
+        const ix = 12360, iy = -1580 + Math.sin(time * 1.4) * 6;
+        ctx.save();
+        // Floating folded origami paper island
+        ctx.fillStyle = '#fdf8ee'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(ix - 135, iy); ctx.lineTo(ix + 135, iy);
+        ctx.lineTo(ix + 95, iy + 34); ctx.lineTo(ix, iy + 68); ctx.lineTo(ix - 95, iy + 34);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e6d8be';
+        ctx.beginPath();
+        ctx.moveTo(ix, iy); ctx.lineTo(ix + 135, iy); ctx.lineTo(ix + 95, iy + 34); ctx.lineTo(ix, iy + 68);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5b041';
+        ctx.fillRect(ix - 135, iy, 270, 7);
+        ctx.strokeRect(ix - 135, iy, 270, 7);
+
+        // Angled sign post & tilted plaque reading "Stroyidah"
+        ctx.translate(ix, iy);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = '#5c3a21'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.2;
+        ctx.fillRect(-5, -58, 10, 58); ctx.strokeRect(-5, -58, 10, 58);
+        ctx.rotate(0.06);
+        ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-78, -94, 156, 44, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f1914'; ctx.font = 'bold 21px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillText('Stroyidah', 0, -65);
+        ctx.restore();
+    }
+
     drawEnemiesAndBoss(time);
     for (const npc of npcs) drawOrigamiNPC(npc, time);
     if (player.invuln === 0 || Math.floor(player.invuln / 4) % 2 === 0) drawPlayer(time);
