@@ -178,7 +178,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
     const btn = document.getElementById('btn-reset');
     if (!resetArmed) {
         resetArmed = true;
-        btn.textContent = 'Confirm Reset?';
+        btn.textContent = (I18N[currentLang].confirmReset || 'Confirm Reset?');
         btn.style.background = '#b8332a';
         btn.style.color = '#fffaf0';
         playSfx('fold');
