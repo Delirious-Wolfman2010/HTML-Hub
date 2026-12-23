@@ -33,6 +33,11 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
         const ph = Math.max(2, Math.min(8, (p.h / 1720) * (mmH - 44)));
         ctx.fillRect(px, py, pw, ph);
     }
+    const dotX = Math.max(mmX + 6, Math.min(mmX + mmW - 6, mmX + 10 + ((player.x + 100) / 12900) * (mmW - 20)));
+    const dotY = Math.max(mmY + 6, Math.min(mmY + mmH - 6, mmY + 36 + ((player.y + 620) / 1720) * (mmH - 44)));
+    const dotR = Math.max(2.6, ((player.w + player.h) * 0.5 / 12900) * (mmW - 20) * 4.5);
+    ctx.fillStyle = '#b8332a'; ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
 
     if (boss.hp > 0 && player.x > 9850) {
