@@ -50,7 +50,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.fillText(`FPS: ${currentFps}`, fpsX + fpsW / 2, fpsY + 17);
     ctx.restore();
 
-    const showBossHud = boss.hp > 0 && (boss.isRematch ? (player.x >= 12000 && player.x <= 12700 && player.y >= -340 && player.y <= -160) : (player.x > 9850 && player.x < 10900));
+    const showBossHud = boss.hp > 0;
     if (showBossHud) {
         const bw = 380, bx = w / 2 - bw / 2, by = 32;
         ctx.save();
