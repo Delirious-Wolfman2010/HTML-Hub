@@ -12,7 +12,7 @@
 **HTML Hub** is a lightweight, zero-dependency collection of browser games built with pure HTML5, CSS, and JavaScript. No installation, compilers, or external servers required—just download and open in any modern web browser.
 
 ### Quick Start
-1. Go to the **[Releases](https://github.com)** page and download **`HTML-Hub.zip`** from **`DOWNLOAD HERE`**.
+1. Go to the **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** page and download **`HTML-Hub.zip`** from **`DOWNLOAD HERE`**.
 2. Extract the archive and open **`index.html`** in Chrome, Edge, Firefox, or Safari.
 3. Select **INKBOUND** from the hub launcher to begin playing.
 
@@ -31,7 +31,7 @@
 **HTML Hub** est une collection légère de jeux par navigateur conçue en HTML5, CSS et JavaScript purs, sans aucune dépendance ni installation requise.
 
 ### Démarrage rapide
-1. Rendez-vous sur la page **[Releases](https://github.com)** et téléchargez **`HTML-Hub.zip`** sous **`DOWNLOAD HERE`**.
+1. Rendez-vous sur la page **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** et téléchargez **`HTML-Hub.zip`** sous **`DOWNLOAD HERE`**.
 2. Extrayez l’archive et ouvrez **`index.html`** dans votre navigateur web.
 3. Sélectionnez **INKBOUND** dans le lanceur pour commencer à jouer.
 
@@ -50,7 +50,7 @@
 **HTML Hub** è una raccolta leggera di giochi per browser realizzata interamente in HTML5, CSS e JavaScript, senza installazioni né dipendenze esterne.
 
 ### Avvio rapido
-1. Vai alla pagina **[Releases](https://github.com)** e scarica **`HTML-Hub.zip`** da **`DOWNLOAD HERE`**.
+1. Vai alla pagina **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** e scarica **`HTML-Hub.zip`** da **`DOWNLOAD HERE`**.
 2. Estrai l’archivio e apri **`index.html`** in qualsiasi browser moderno.
 3. Seleziona **INKBOUND** dal menu principale per iniziare.
 
@@ -69,7 +69,7 @@
 **HTML Hub** is een lichte verzameling browserspellen gebouwd met pure HTML5, CSS en JavaScript—zonder installatie of externe afhankelijkheden.
 
 ### Snel starten
-1. Ga naar de **[Releases](https://github.com)**-pagina en download **`HTML-Hub.zip`** onder **`DOWNLOAD HERE`**.
+1. Ga naar de **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)**-pagina en download **`HTML-Hub.zip`** onder **`DOWNLOAD HERE`**.
 2. Pak het bestand uit en open **`index.html`** in je browser.
 3. Kies **INKBOUND** in het startmenu om te spelen.
 
@@ -88,7 +88,7 @@
 **HTML Hub** ist eine schlanke Sammlung von Browserspielen aus reinem HTML5, CSS und JavaScript – ganz ohne Installation oder externe Server.
 
 ### Schnellstart
-1. Öffne die **[Releases](https://github.com)**-Seite und lade **`HTML-Hub.zip`** unter **`DOWNLOAD HERE`** herunter.
+1. Öffne die **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)**-Seite und lade **`HTML-Hub.zip`** unter **`DOWNLOAD HERE`** herunter.
 2. Entpacke das Archiv und öffne **`index.html`** in einem modernen Browser.
 3. Wähle **INKBOUND** im Launcher aus, um loszuspielen.
 
@@ -107,7 +107,7 @@
 **HTML Hub** es una colección ligera de juegos de navegador creada con HTML5, CSS y JavaScript puros, sin necesidad de instalación ni servidores externos.
 
 ### Inicio rápido
-1. Ve a la página **[Releases](https://github.com)** y descarga **`HTML-Hub.zip`** en **`DOWNLOAD HERE`**.
+1. Ve a la página **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** y descarga **`HTML-Hub.zip`** en **`DOWNLOAD HERE`**.
 2. Extrae el archivo comprimido y abre **`index.html`** en cualquier navegador moderno.
 3. Selecciona **INKBOUND** en el menú principal para empezar.
 
@@ -126,7 +126,7 @@
 **HTML Hub** — это лёгкая коллекция браузерных игр на чистом HTML5, CSS и JavaScript без установки и внешних зависимостей.
 
 ### Быстрый старт
-1. Перейдите на страницу **[Releases](https://github.com)** и скачайте **`HTML-Hub.zip`** в разделе **`DOWNLOAD HERE`**.
+1. Перейдите на страницу **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** и скачайте **`HTML-Hub.zip`** в разделе **`DOWNLOAD HERE`**.
 2. Распакуйте архив и откройте **`index.html`** в любом современном браузере.
 3. Выберите **INKBOUND** в главном меню, чтобы начать игру.
 
@@ -145,7 +145,7 @@
 **HTML Hub** é uma coleção leve de jogos de navegador feita em HTML5, CSS e JavaScript puros, sem instalação ou dependências externas.
 
 ### Início rápido
-1. Acesse a página **[Releases](https://github.com)** e baixe **`HTML-Hub.zip`** em **`DOWNLOAD HERE`**.
+1. Acesse a página **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** e baixe **`HTML-Hub.zip`** em **`DOWNLOAD HERE`**.
 2. Extraia o arquivo e abra **`index.html`** em qualquer navegador moderno.
 3. Selecione **INKBOUND** no menu inicial para jogar.
 
@@ -164,7 +164,7 @@
 **HTML Hub** は、純粋な HTML5・CSS・JavaScript で作られた軽量ブラウザゲーム集です。インストールや外部サーバーは不要で、ダウンロードしてすぐに遊べます。
 
 ### クイックスタート
-1. **[Releases](https://github.com)** ページの **`DOWNLOAD HERE`** から **`HTML-Hub.zip`** をダウンロードします。
+1. **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** ページの **`DOWNLOAD HERE`** から **`HTML-Hub.zip`** をダウンロードします。
 2. 圧縮ファイルを解凍し、**`index.html`** を最新ブラウザで開きます。
 3. ランチャーから **INKBOUND** を選んで冒険を始めましょう。
 
@@ -183,7 +183,7 @@
 **HTML Hub** 是一个基于纯 HTML5、CSS 和 JavaScript 构建的轻量级网页游戏合集，无需安装或外部服务器，下载后用浏览器打开即可游玩。
 
 ### 快速开始
-1. 前往 **[Releases](https://github.com)** 页面，在 **`DOWNLOAD HERE`** 下下载 **`HTML-Hub.zip`**。
+1. 前往 **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** 页面，在 **`DOWNLOAD HERE`** 下下载 **`HTML-Hub.zip`**。
 2. 解压压缩包，用任意现代浏览器打开 **`index.html`**。
 3. 在主界面选择 **INKBOUND** 即可开始冒险。
 
@@ -202,7 +202,7 @@
 **HTML Hub**는 순수 HTML5, CSS, JavaScript로 제작된 가벼운 브라우저 게임 컬렉션입니다. 별도의 설치나 서버 없이 다운로드 후 브라우저에서 바로 실행할 수 있습니다.
 
 ### 빠른 시작
-1. **[Releases](https://github.com)** 페이지의 **`DOWNLOAD HERE`**에서 **`HTML-Hub.zip`**을 다운로드합니다.
+1. **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** 페이지의 **`DOWNLOAD HERE`**에서 **`HTML-Hub.zip`**을 다운로드합니다.
 2. 압축을 풀고 최신 웹 브라우저에서 **`index.html`**을 엽니다.
 3. 런처에서 **INKBOUND**를 선택해 플레이를 시작하세요.
 
@@ -221,7 +221,7 @@
 **HTML Hub**, saf HTML5, CSS ve JavaScript ile geliştirilmiş hafif ve kurulum gerektirmeyen bir tarayıcı oyunu koleksiyonudur. İndirin ve herhangi bir modern tarayıcıda hemen oynayın.
 
 ### Hızlı Başlangıç
-1. **[Releases](https://github.com)** sayfasına gidin ve **`DOWNLOAD HERE`** altından **`HTML-Hub.zip`** dosyasını indirin.
+1. **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** sayfasına gidin ve **`DOWNLOAD HERE`** altından **`HTML-Hub.zip`** dosyasını indirin.
 2. Arşivi çıkarın ve **`index.html`** dosyasını tarayıcınızda açın.
 3. Başlatıcıdan **INKBOUND** oyununu seçerek maceraya başlayın.
 
