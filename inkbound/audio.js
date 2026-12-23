@@ -9,7 +9,7 @@ const sfxLastTime = {};
 
 function ensureAudio() {
     if (!audioCtx) {
-        audioCtx = new AudioCtx();
+        audioCtx = new AudioCtx({ latencyHint: "playback" });
         masterGain = audioCtx.createGain();
         masterGain.gain.value = masterVolume;
         masterGain.connect(audioCtx.destination);
