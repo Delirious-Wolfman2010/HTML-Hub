@@ -1,31 +1,233 @@
-# HTML Hub
+# HTML Hub — Browser Game Collection
 
-A collection of browser-based HTML5 games and interactive apps crafted by **StriderTheLiar**.
+**Jump to Language / Choisir la langue / Selezione lingua / Taal kiezen / Sprache wählen / Elegir idioma / Выбрать язык / Escolher idioma / 言語を選択 / 选择语言 / 언어 선택 / Dil seçin:**
 
-## Quick Launch
-1. Go to **Releases** on the right sidebar, open **`DOWNLOAD HERE`** (`DOWNLOAD-HERE`), and extract **`HTML-Hub.zip`**.
-2. Run the launcher for your operating system:
-   - **macOS:** Run `Start_Mac.command`
-   - **Windows:** Run `Start_Windows.bat`
-   - **Linux:** Run `Start_Linux.sh`
-
-*(Each launcher automatically starts the local server and opens **HTML Hub** in your browser at `http://localhost:8000`.)*
+[🇺🇸 English](#english) • [🇫🇷 Français](#français) • [🇮🇹 Italiano](#italiano) • [🇳🇱 Nederlands](#nederlands) • [🇩🇪 Deutsch](#deutsch) • [🇪🇸 Español](#español) • [🇷🇺 Русский](#русский) • [🇵🇹 Português](#português) • [🇯🇵 日本語](#日本語) • [🇨🇳 中文](#中文) • [🇰🇷 한국어](#한국어) • [🇹🇷 Türkçe](#türkçe)
 
 ---
 
-## Featured Projects
+<a id="english"></a>
+## 🇺🇸 English
 
-### INKBOUND (`inkbound/`)
-A 2D origami & ink action-platformer featuring 6 distinct regions, origami characters, dynamic boss battles, procedural koto audio, and 5-language localization (**EN, ES, NL, DE, ZH**).
+**HTML Hub** is a lightweight, zero-dependency collection of browser games built with pure HTML5, CSS, and JavaScript. No installation, compilers, or external servers required—just download and open in any modern web browser.
 
-- **Move:** `A` / `D` or `Left` / `Right`
-- **Jump / Glide:** `W` / `Space` / `Up` *(Hold in mid-air to Glide once unlocked)*
-- **Stone-Crease Slam:** `S` / `Down` in mid-air
-- **Gale-Dash:** `E` or `F`
-- **Return to Shrine:** `R`
-- **Toggle Music:** `B`
-- **Pause / Title Menu:** `M`
-- **Return to HTML Hub:** Press `Shift` twice *(ignored while typing in text fields)*
+### Quick Start
+1. Go to the **[Releases](https://github.com)** page and download **`HTML-Hub.zip`** from **`DOWNLOAD HERE`**.
+2. Extract the archive and open **`index.html`** in Chrome, Edge, Firefox, or Safari.
+3. Select **INKBOUND** from the hub launcher to begin playing.
 
-## License
-Copyright © 2026 **StriderTheLiar**. Released under the [MIT License](LICENSE).
+### Featured Game: INKBOUND
+* **Genre**: Hand-crafted origami & ink 2D metroidvania platformer.
+* **World**: 6 interconnected regions, 15 hidden Gold Seals, 3 ancient origami movement scrolls (Glide, Slam, Gale-Dash), and an Ink Shogun boss battle.
+* **Features**: Custom procedural Web Audio soundtrack, rebindable controls, 16 achievements (including 6 secret achievements), and full localization across **12 languages**.
+
+[↑ Back to Top](#html-hub--browser-game-collection)
+
+---
+
+<a id="français"></a>
+## 🇫🇷 Français
+
+**HTML Hub** est une collection légère de jeux par navigateur conçue en HTML5, CSS et JavaScript purs, sans aucune dépendance ni installation requise.
+
+### Démarrage rapide
+1. Rendez-vous sur la page **[Releases](https://github.com)** et téléchargez **`HTML-Hub.zip`** sous **`DOWNLOAD HERE`**.
+2. Extrayez l’archive et ouvrez **`index.html`** dans votre navigateur web.
+3. Sélectionnez **INKBOUND** dans le lanceur pour commencer à jouer.
+
+### Jeu à l’affiche : INKBOUND
+* **Genre** : Jeu de plateforme et d’aventure 2D dans un univers d’origami et d’encre.
+* **Monde** : 6 régions interconnectées, 15 Sceaux d’Or cachés, 3 parchemins de techniques anciennes (Planeur, Frappe au Sol, Ruée d’Origami) et un combat final contre le Shogun d’Encre.
+* **Fonctionnalités** : Bande-son procédurale Web Audio, touches personnalisables, 16 succès (dont 6 secrets) et traduction intégrale en **12 langues**.
+
+[↑ Retour en haut](#html-hub--browser-game-collection)
+
+---
+
+<a id="italiano"></a>
+## 🇮🇹 Italiano
+
+**HTML Hub** è una raccolta leggera di giochi per browser realizzata interamente in HTML5, CSS e JavaScript, senza installazioni né dipendenze esterne.
+
+### Avvio rapido
+1. Vai alla pagina **[Releases](https://github.com)** e scarica **`HTML-Hub.zip`** da **`DOWNLOAD HERE`**.
+2. Estrai l’archivio e apri **`index.html`** in qualsiasi browser moderno.
+3. Seleziona **INKBOUND** dal menu principale per iniziare.
+
+### Gioco in evidenza: INKBOUND
+* **Genere**: Platform d’avventura 2D ambientato in un mondo di carta origami e inchiostro.
+* **Mondo**: 6 regioni interconnesse, 15 Sigilli d’Oro nascosti, 3 antiche pergamene abilità (Aliante, Schianto, Scatto d’Origami) e lo scontro con lo Shogun d’Inchiostro.
+* **Caratteristiche**: Colonna sonora procedurale Web Audio, comandi personalizzabili, 16 obiettivi (di cui 6 segreti) e localizzazione completa in **12 lingue**.
+
+[↑ Torna all’inizio](#html-hub--browser-game-collection)
+
+---
+
+<a id="nederlands"></a>
+## 🇳🇱 Nederlands
+
+**HTML Hub** is een lichte verzameling browserspellen gebouwd met pure HTML5, CSS en JavaScript—zonder installatie of externe afhankelijkheden.
+
+### Snel starten
+1. Ga naar de **[Releases](https://github.com)**-pagina en download **`HTML-Hub.zip`** onder **`DOWNLOAD HERE`**.
+2. Pak het bestand uit en open **`index.html`** in je browser.
+3. Kies **INKBOUND** in het startmenu om te spelen.
+
+### Uitgelichte game: INKBOUND
+* **Genre**: 2D origami- & inkt-avonturenplatformer.
+* **Wereld**: 6 verbonden regio’s, 15 verborgen Gouden Zegels, 3 oude vaardigheidsrollen (Zweven, Neerwaartse Klap, Origami-Sprint) en een eindgevecht tegen de Inkt-Shogun.
+* **Kenmerken**: Procedurele Web Audio-soundtrack, aanpasbare toetsen, 16 prestaties (waaronder 6 geheime) en volledige ondersteuning voor **12 talen**.
+
+[↑ Terug naar boven](#html-hub--browser-game-collection)
+
+---
+
+<a id="deutsch"></a>
+## 🇩🇪 Deutsch
+
+**HTML Hub** ist eine schlanke Sammlung von Browserspielen aus reinem HTML5, CSS und JavaScript – ganz ohne Installation oder externe Server.
+
+### Schnellstart
+1. Öffne die **[Releases](https://github.com)**-Seite und lade **`HTML-Hub.zip`** unter **`DOWNLOAD HERE`** herunter.
+2. Entpacke das Archiv und öffne **`index.html`** in einem modernen Browser.
+3. Wähle **INKBOUND** im Launcher aus, um loszuspielen.
+
+### Vorgestelltes Spiel: INKBOUND
+* **Genre**: Handgefertigter 2D-Origami- & Tusche-Abenteuer-Plattformer.
+* **Welt**: 6 verbundene Regionen, 15 versteckte Goldsiegel, 3 uralte Schriftrollen (Gleitflug, Sturzstampfer, Origami-Spurt) und der Kampf gegen den Tinten-Shogun.
+* **Funktionen**: Prozeduraler Web-Audio-Soundtrack, frei belegbare Tasten, 16 Erfolge (inkl. 6 geheimer Erfolge) und komplette Übersetzung in **12 Sprachen**.
+
+[↑ Nach oben](#html-hub--browser-game-collection)
+
+---
+
+<a id="español"></a>
+## 🇪🇸 Español
+
+**HTML Hub** es una colección ligera de juegos de navegador creada con HTML5, CSS y JavaScript puros, sin necesidad de instalación ni servidores externos.
+
+### Inicio rápido
+1. Ve a la página **[Releases](https://github.com)** y descarga **`HTML-Hub.zip`** en **`DOWNLOAD HERE`**.
+2. Extrae el archivo comprimido y abre **`index.html`** en cualquier navegador moderno.
+3. Selecciona **INKBOUND** en el menú principal para empezar.
+
+### Juego destacado: INKBOUND
+* **Género**: Plataformas y aventura 2D de origami y tinta.
+* **Mundo**: 6 regiones interconectadas, 15 Sellos de Oro ocultos, 3 pergaminos ancestrales (Planeador, Golpe al Suelo, Impulso Origami) y batalla contra el Shogún de Tinta.
+* **Características**: Banda sonora procedural con Web Audio, controles reasignables, 16 logros (incluidos 6 secretos) y localización completa en **12 idiomas**.
+
+[↑ Volver arriba](#html-hub--browser-game-collection)
+
+---
+
+<a id="русский"></a>
+## 🇷🇺 Русский
+
+**HTML Hub** — это лёгкая коллекция браузерных игр на чистом HTML5, CSS и JavaScript без установки и внешних зависимостей.
+
+### Быстрый старт
+1. Перейдите на страницу **[Releases](https://github.com)** и скачайте **`HTML-Hub.zip`** в разделе **`DOWNLOAD HERE`**.
+2. Распакуйте архив и откройте **`index.html`** в любом современном браузере.
+3. Выберите **INKBOUND** в главном меню, чтобы начать игру.
+
+### Главная игра: INKBOUND
+* **Жанр**: Двухмерный приключенческий платформер в мире оригами и туши.
+* **Мир**: 6 взаимосвязанных регионов, 15 спрятанных Золотых Печатей, 3 древних свитка способностей (Планирование, Удар Вниз, Рывок Оригами) и битва с Сёгуном Туши.
+* **Особенности**: Процедурный саундтрек Web Audio, настраиваемое управление, 16 достижений (включая 6 секретных) и полный перевод на **12 языков**.
+
+[↑ Наверх](#html-hub--browser-game-collection)
+
+---
+
+<a id="português"></a>
+## 🇵🇹 Português
+
+**HTML Hub** é uma coleção leve de jogos de navegador feita em HTML5, CSS e JavaScript puros, sem instalação ou dependências externas.
+
+### Início rápido
+1. Acesse a página **[Releases](https://github.com)** e baixe **`HTML-Hub.zip`** em **`DOWNLOAD HERE`**.
+2. Extraia o arquivo e abra **`index.html`** em qualquer navegador moderno.
+3. Selecione **INKBOUND** no menu inicial para jogar.
+
+### Jogo em destaque: INKBOUND
+* **Gênero**: Plataforma e aventura 2D de origami e tinta.
+* **Mundo**: 6 regiões interconectadas, 15 Selos de Ouro escondidos, 3 pergaminhos ancestrais (Planador, Impacto no Chão, Impulso de Origami) e batalha contra o Xogum da Tinta.
+* **Recursos**: Trilha sonora procedural em Web Audio, controles personalizáveis, 16 conquistas (incluindo 6 secretas) e tradução completa em **12 idiomas**.
+
+[↑ Voltar ao topo](#html-hub--browser-game-collection)
+
+---
+
+<a id="日本語"></a>
+## 🇯🇵 日本語
+
+**HTML Hub** は、純粋な HTML5・CSS・JavaScript で作られた軽量ブラウザゲーム集です。インストールや外部サーバーは不要で、ダウンロードしてすぐに遊べます。
+
+### クイックスタート
+1. **[Releases](https://github.com)** ページの **`DOWNLOAD HERE`** から **`HTML-Hub.zip`** をダウンロードします。
+2. 圧縮ファイルを解凍し、**`index.html`** を最新ブラウザで開きます。
+3. ランチャーから **INKBOUND** を選んで冒険を始めましょう。
+
+### 収録ゲーム：INKBOUND
+* **ジャンル**：折り紙と墨の世界を旅する2D探索アクション・プラットフォーマー。
+* **ワールド**：つながり合う6つのエリア、隠された15個の金の印章、3つの古代巻物（滑空・急降下・折り紙疾風駆け）、そして墨将軍との決戦。
+* **特徴**：Web Audio による自動生成BGM、キー配置カスタマイズ、16個の実績（うち6個は隠し実績）、全 **12言語** に完全対応。
+
+[↑ ページ上部へ戻る](#html-hub--browser-game-collection)
+
+---
+
+<a id="中文"></a>
+## 🇨🇳 中文
+
+**HTML Hub** 是一个基于纯 HTML5、CSS 和 JavaScript 构建的轻量级网页游戏合集，无需安装或外部服务器，下载后用浏览器打开即可游玩。
+
+### 快速开始
+1. 前往 **[Releases](https://github.com)** 页面，在 **`DOWNLOAD HERE`** 下下载 **`HTML-Hub.zip`**。
+2. 解压压缩包，用任意现代浏览器打开 **`index.html`**。
+3. 在主界面选择 **INKBOUND** 即可开始冒险。
+
+### 主打游戏：INKBOUND
+* **类型**：折纸与水墨风格的 2D 探索平台跳跃冒险游戏。
+* **世界观**：6 大互联区域、15 枚隐藏金印章、3 卷古老能力卷轴（滑翔、千斤下砸、折纸疾风冲刺）以及与墨将军的终极对决。
+* **特色**：Web Audio 程序化合成配乐、自定义按键绑定、16 项成就（含 6 项隐藏成就）以及完整 **12 种语言** 本地化。
+
+[↑ 返回顶部](#html-hub--browser-game-collection)
+
+---
+
+<a id="한국어"></a>
+## 🇰🇷 한국어
+
+**HTML Hub**는 순수 HTML5, CSS, JavaScript로 제작된 가벼운 브라우저 게임 컬렉션입니다. 별도의 설치나 서버 없이 다운로드 후 브라우저에서 바로 실행할 수 있습니다.
+
+### 빠른 시작
+1. **[Releases](https://github.com)** 페이지의 **`DOWNLOAD HERE`**에서 **`HTML-Hub.zip`**을 다운로드합니다.
+2. 압축을 풀고 최신 웹 브라우저에서 **`index.html`**을 엽니다.
+3. 런처에서 **INKBOUND**를 선택해 플레이를 시작하세요.
+
+### 대표 게임: INKBOUND
+* **장르**: 종이접기와 먹물 세계를 탐험하는 2D 메트로배니아 플랫포머.
+* **월드**: 서로 연결된 6개 지역, 숨겨진 15개의 황금 인장, 3개의 고대 능력 두루마리(활강, 내려찍기, 종이 질풍 돌진), 먹물 쇼군과의 보스전.
+* **특징**: Web Audio 프로시저럴 사운드트랙, 키 지정 변경, 16개 업적(비밀 업적 6개 포함), **12개 언어** 완벽 지원.
+
+[↑ 맨 위로 이동](#html-hub--browser-game-collection)
+
+---
+
+<a id="türkçe"></a>
+## 🇹🇷 Türkçe
+
+**HTML Hub**, saf HTML5, CSS ve JavaScript ile geliştirilmiş hafif ve kurulum gerektirmeyen bir tarayıcı oyunu koleksiyonudur. İndirin ve herhangi bir modern tarayıcıda hemen oynayın.
+
+### Hızlı Başlangıç
+1. **[Releases](https://github.com)** sayfasına gidin ve **`DOWNLOAD HERE`** altından **`HTML-Hub.zip`** dosyasını indirin.
+2. Arşivi çıkarın ve **`index.html`** dosyasını tarayıcınızda açın.
+3. Başlatıcıdan **INKBOUND** oyununu seçerek maceraya başlayın.
+
+### Öne Çıkan Oyun: INKBOUND
+* **Tür**: Origami ve mürekkep dünyasında geçen 2D keşif platform oyunu.
+* **Dünya**: Birbirine bağlı 6 bölge, 15 gizli Altın Mühür, 3 kadim yetenek parşömeni (Süzülme, Yere Çarpma, Origami Atılımı) ve Mürekkep Şogunu savaşı.
+* **Özellikler**: Prosedürel Web Audio müzikleri, özelleştirilebilir tuş atamaları, 16 başarım (6 gizli başarım dahil) ve **12 dilde** tam yerelleştirme.
+
+[↑ Başa dön](#html-hub--browser-game-collection)
