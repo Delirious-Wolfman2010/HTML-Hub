@@ -811,6 +811,7 @@ input, select, button {
 #duel-canvas {
     width: 100vw !important;
     height: 100dvh !important;
+    max-height: none !important;
     display: block;
 }
 .duel-arena-hud {

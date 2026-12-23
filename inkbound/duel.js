@@ -161,32 +161,47 @@
         }, 2000);
     }
 
-    async function tryConnectSlot(PeerCls, slotId, timeoutMs = 4500) {
+    function openReusablePeer(PeerCls) {
+        return new Promise((resolve, reject) => {
+            const p = new PeerCls({ pingInterval: 5000, config: { iceServers: ICE_SERVERS } });
+            const timer = setTimeout(() => { try { p.destroy(); } catch (e) {} reject(new Error('Matchmaking server timed out.')); }, 10000);
+            p.on('open', () => { clearTimeout(timer); resolve(p); });
+            p.on('error', (err) => { clearTimeout(timer); try { p.destroy(); } catch (e) {} reject(err || new Error('Peer error')); });
+        });
+    }
+
+    function connectOnPeer(activePeer, slotId, timeoutMs = 12000) {
         return new Promise(resolve => {
-            const tempPeer = new PeerCls({ config: { iceServers: ICE_SERVERS } });
             let settled = false;
-            const finish = (ok, connection) => {
+            const finish = (connection) => {
                 if (settled) return;
                 settled = true;
                 clearTimeout(timer);
-                if (!ok) { try { tempPeer.destroy(); } catch (e) {} }
-                resolve(ok ? { peer: tempPeer, conn: connection } : null);
+                activePeer.off('error', onErr);
+                resolve(connection || null);
             };
-            const timer = setTimeout(() => finish(false, null), timeoutMs);
-            tempPeer.on('open', () => {
-                const c = tempPeer.connect(slotId, { reliable: true });
-                c.on('open', () => finish(true, c));
-                c.on('error', () => finish(false, null));
-            });
-            tempPeer.on('error', (err) => {
-                if (err && err.type === 'peer-unavailable') finish(false, null);
-            });
+            const onErr = (err) => {
+                if (err && err.type === 'peer-unavailable') finish(null);
+            };
+            const timer = setTimeout(() => finish(null), timeoutMs);
+            activePeer.on('error', onErr);
+            const c = activePeer.connect(slotId, { reliable: true });
+            c.on('open', () => finish(c));
+            c.on('error', () => finish(null));
         });
+    }
+
+    async function tryConnectSlot(PeerCls, slotId, timeoutMs = 12000) {
+        let p;
+        try { p = await openReusablePeer(PeerCls); } catch (e) { return null; }
+        const c = await connectOnPeer(p, slotId, timeoutMs);
+        if (!c) { try { p.destroy(); } catch (e) {} return null; }
+        return { peer: p, conn: c };
     }
 
     async function tryHostSlot(PeerCls, slotId) {
         return new Promise(resolve => {
-            const hostPeer = new PeerCls(slotId, { config: { iceServers: ICE_SERVERS } });
+            const hostPeer = new PeerCls(slotId, { pingInterval: 5000, config: { iceServers: ICE_SERVERS } });
             let settled = false;
             const finish = (ok) => {
                 if (settled) return;
@@ -206,30 +221,35 @@
         let PeerCls;
         try { PeerCls = await loadPeerJS(); } catch (e) { setOnlineStatus(e.message, true); return; }
 
+        let probePeer = null;
+        try { probePeer = await openReusablePeer(PeerCls); } catch (e) { setOnlineStatus(e.message, true); return; }
+
         for (let i = 0; i < PUBLIC_SLOTS.length; i++) {
-            if (searchCancelled) return;
+            if (searchCancelled) { try { probePeer.destroy(); } catch (e) {} return; }
             const slotId = PUBLIC_SLOTS[i];
-            setOnlineStatus(`Scanning global arena ${i + 1}/${PUBLIC_SLOTS.length}...`);
-            const joined = await tryConnectSlot(PeerCls, slotId);
-            if (joined) {
-                peer = joined.peer;
-                wireConnection(joined.conn, 'guest');
+            setOnlineStatus(`Checking global arena ${i + 1}/${PUBLIC_SLOTS.length}...`);
+            const c = await connectOnPeer(probePeer, slotId, 12000);
+            if (c) {
+                peer = probePeer;
+                wireConnection(c, 'guest');
                 return;
             }
             const hosted = await tryHostSlot(PeerCls, slotId);
             if (hosted) {
+                try { probePeer.destroy(); } catch (e) {}
                 peer = hosted;
                 netRole = 'host';
                 waitingLabel = `GLOBAL LOBBY #${i + 1} — WARMUP (Waiting for challenger...)`;
                 setOnlineStatus('Hosting public arena — warming up while waiting for challenger...');
-                peer.on('connection', c => {
-                    if (conn && conn.open) { c.close(); return; }
-                    wireConnection(c, 'host');
+                peer.on('connection', incoming => {
+                    if (conn && conn.open) { incoming.close(); return; }
+                    wireConnection(incoming, 'host');
                 });
                 launchArenaView();
                 return;
             }
         }
+        try { probePeer.destroy(); } catch (e) {}
         setOnlineStatus('All public slots busy — create a Private Room Code!', true);
     }
 
@@ -722,7 +742,7 @@
     }
 
     function damageFighter(victim, attacker, knockDir) {
-        if (victim.invuln > 0 || duelState.matchOver) return;
+        if (waitingLabel || victim.invuln > 0 || duelState.matchOver) return;
         victim.hp -= 1;
         victim.invuln = 55;
         victim.vx = knockDir * 10.5;
