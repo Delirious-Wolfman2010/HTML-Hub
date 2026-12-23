@@ -10,8 +10,7 @@
     <canvas id="game"></canvas>
     <div id="overlay">
         <div class="title-stamp">
-            <div id="crown-badge" class="hidden" style="display:inline-block; background:#1f1914; color:#f5b041; border:2px solid #f5b041; border-radius:20px; padding:4px 14px; font-size:0.8rem; font-weight:bold; letter-spacing:0.08em; margin-bottom:8px;">👑 100% ORIGAMI GRAND MASTER</div>
-        <h1>INKBOUND</h1>
+            <h1>INKBOUND</h1>
         </div>
         <p class="subtitle" id="ui-subtitle">An Origami & Ink Adventure</p>
         <div class="lang-bar" style="display: grid; grid-template-columns: repeat(4, minmax(112px, 1fr)); max-width: 520px; gap: 8px; margin: 0 auto 18px;">
@@ -32,9 +31,12 @@
             <button id="btn-play" class="btn-main">Play / Continue</button>
             <button id="btn-reset" class="btn-secondary">New Save</button>
         </div>
-        <div class="menu-actions" style="margin-top: 12px;">
-            <button id="btn-options" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Options & Keybinds</button>
-            <button id="btn-achievements" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Achievements</button>
+        <div class="menu-bottom-stack">
+            <div class="menu-actions">
+                <button id="btn-options" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Options & Keybinds</button>
+                <button id="btn-achievements" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Achievements</button>
+            </div>
+            <div id="crown-badge" class="crown-badge hidden">👑 100% ORIGAMI GRAND MASTER</div>
         </div>
         <p class="copyright-tag">© 2026 StriderTheLiar</p>
     </div>
