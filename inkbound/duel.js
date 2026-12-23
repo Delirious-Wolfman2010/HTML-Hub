@@ -59,12 +59,26 @@
     function loadPeerJS() {
         if (window.Peer) return Promise.resolve(window.Peer);
         if (loadPeerJS._promise) return loadPeerJS._promise;
+        const urls = [
+            'https://' + 'unpkg.com' + '/peerjs@1.5.4/dist/peerjs.min.js',
+            'https://' + 'cdn.jsdelivr.net' + '/npm/peerjs@1.5.4/dist/peerjs.min.js'
+        ];
         loadPeerJS._promise = new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://' + 'unpkg.com' + '/peerjs@1.5.4/dist/peerjs.min.js';
-            s.onload = () => resolve(window.Peer);
-            s.onerror = () => reject(new Error('Failed to load WebRTC matchmaking library'));
-            document.head.appendChild(s);
+            let idx = 0;
+            const tryNext = () => {
+                if (window.Peer) { resolve(window.Peer); return; }
+                if (idx >= urls.length) {
+                    loadPeerJS._promise = null;
+                    reject(new Error('Could not load WebRTC library (check internet/adblocker)'));
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = urls[idx++];
+                s.onload = () => window.Peer ? resolve(window.Peer) : tryNext();
+                s.onerror = () => tryNext();
+                document.head.appendChild(s);
+            };
+            tryNext();
         });
         return loadPeerJS._promise;
     }
@@ -91,12 +105,17 @@
     function wireConnection(c, role) {
         conn = c;
         netRole = role;
+        let handshakeTimer = null;
         const sendHello = () => {
-            if (!conn || !conn.open) return;
+            if (!conn || !conn.open || duelRunning) {
+                if (handshakeTimer) { clearInterval(handshakeTimer); handshakeTimer = null; }
+                return;
+            }
             conn.send({ type: 'hello', profile: duelConfig.p1, arena: duelConfig.arena });
         };
         if (c.open) sendHello();
         c.on('open', sendHello);
+        handshakeTimer = setInterval(sendHello, 400);
 
         c.on('data', msg => {
             if (!msg || typeof msg !== 'object') return;
@@ -137,7 +156,7 @@
         }, 2000);
     }
 
-    async function tryConnectSlot(PeerCls, slotId) {
+    async function tryConnectSlot(PeerCls, slotId, timeoutMs = 4500) {
         return new Promise(resolve => {
             const tempPeer = new PeerCls({ config: { iceServers: ICE_SERVERS } });
             let settled = false;
@@ -148,13 +167,15 @@
                 if (!ok) { try { tempPeer.destroy(); } catch (e) {} }
                 resolve(ok ? { peer: tempPeer, conn: connection } : null);
             };
-            const timer = setTimeout(() => finish(false, null), 2400);
+            const timer = setTimeout(() => finish(false, null), timeoutMs);
             tempPeer.on('open', () => {
-                const c = tempPeer.connect(slotId, { reliable: false });
+                const c = tempPeer.connect(slotId, { reliable: true });
                 c.on('open', () => finish(true, c));
                 c.on('error', () => finish(false, null));
             });
-            tempPeer.on('error', () => finish(false, null));
+            tempPeer.on('error', (err) => {
+                if (err && err.type === 'peer-unavailable') finish(false, null);
+            });
         });
     }
 
@@ -225,14 +246,18 @@
     }
 
     async function joinPrivateRoom() {
-        const raw = (document.getElementById('duel-room-code')?.value || '').trim().replace(/[^0-9A-Za-z]/g, '');
+        const raw = (document.getElementById('duel-room-code')?.value || '').trim().replace(/[^0-9A-Za-z]/g, '').toUpperCase();
         if (!raw) { setOnlineStatus('Enter a 4-digit room code first.', true); return; }
+        if (peer && netRole === 'host' && peer.id === `inkbound-duel-room-${raw}`) {
+            setOnlineStatus(`You are already hosting Room ${raw}! Share this code so your friend can click Join Room.`);
+            return;
+        }
         cleanupNet(true);
-        setOnlineStatus(`Joining room ${raw}...`);
+        setOnlineStatus(`Connecting to Room ${raw} (US/EU/Global)...`);
         let PeerCls;
         try { PeerCls = await loadPeerJS(); } catch (e) { setOnlineStatus(e.message, true); return; }
-        const joined = await tryConnectSlot(PeerCls, `inkbound-duel-room-${raw}`);
-        if (!joined) { setOnlineStatus(`Room ${raw} not found or full.`, true); return; }
+        const joined = await tryConnectSlot(PeerCls, `inkbound-duel-room-${raw}`, 10000);
+        if (!joined) { setOnlineStatus(`Room ${raw} not found, full, or blocked by strict NAT/firewall.`, true); return; }
         peer = joined.peer;
         wireConnection(joined.conn, 'guest');
     }
