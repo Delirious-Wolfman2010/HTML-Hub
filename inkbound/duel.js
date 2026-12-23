@@ -226,13 +226,29 @@
                 const bindP2P = (dc) => {
                     dc.on('open', () => {
                         if (!opponentId || searchCancelled) { try { dc.close(); } catch (e) {} return; }
-                        conn = dc;
-                        activeTransport = 'p2p';
-                        setOnlineStatus(`Upgraded to ⚡ Direct P2P with ${remoteProfile ? remoteProfile.name : 'Opponent'}!`);
+                        try { dc.send({ type: 'p2p_ping', t: performance.now() }); } catch (e) {}
                     });
-                    dc.on('data', handleIncomingMsg);
+                    dc.on('data', msg => {
+                        if (msg && msg.type === 'p2p_ping') {
+                            try { dc.send({ type: 'p2p_pong', t: msg.t }); } catch (e) {}
+                            if (activeTransport !== 'p2p') {
+                                conn = dc;
+                                activeTransport = 'p2p';
+                                pingMs = 0;
+                                setOnlineStatus(`Upgraded to ⚡ Direct P2P with ${remoteProfile ? remoteProfile.name : 'Opponent'}!`);
+                            }
+                            return;
+                        }
+                        if (msg && msg.type === 'p2p_pong') {
+                            conn = dc;
+                            activeTransport = 'p2p';
+                            pingMs = Math.max(1, Math.round(performance.now() - msg.t));
+                            setOnlineStatus(`Upgraded to ⚡ Direct P2P (${pingMs}ms) with ${remoteProfile ? remoteProfile.name : 'Opponent'}!`);
+                            return;
+                        }
+                        handleIncomingMsg(msg);
+                    });
                     dc.on('close', () => {
-                        // If P2P drops mid-match, fall back seamlessly to WSS Relay!
                         if (opponentId && mqttClient && mqttClient.connected) {
                             conn = relayChan;
                             activeTransport = 'relay';
@@ -729,7 +745,10 @@
 
     function getActiveProfiles() {
         if (duelConfig.mode === 'online') {
-            if (netRole === 'guest') return { p1: remoteProfile || DEFAULT_PROFILES.p1, p2: duelConfig.p1 };
+            if (netRole === 'guest') {
+                const hostProf = (netState && netState.p1) || remoteProfile || DEFAULT_PROFILES.p1;
+                return { p1: hostProf, p2: duelConfig.p1 };
+            }
             return { p1: duelConfig.p1, p2: remoteProfile || DEFAULT_PROFILES.p2 };
         }
         return { p1: duelConfig.p1, p2: duelConfig.p2 };
@@ -1036,9 +1055,12 @@
                 }
             } else if (netRole === 'host' && conn && conn.open && now - lastNetSend >= 40) {
                 lastNetSend = now;
+                const profs = getActiveProfiles();
                 conn.send({
                     type: 'state',
                     state: {
+                        p1: profs.p1,
+                        p2: profs.p2,
                         f0: { x: Math.round(f0.x), y: Math.round(f0.y), facing: f0.facing, hp: f0.hp, wins: f0.wins, dashTimer: f0.dashTimer, slamming: f0.slamming, invuln: f0.invuln },
                         f1: { x: Math.round(f1.x), y: Math.round(f1.y), vx: +f1.vx.toFixed(1), vy: +f1.vy.toFixed(1), hp: f1.hp, wins: f1.wins, invuln: f1.invuln },
                         round: duelState.round,

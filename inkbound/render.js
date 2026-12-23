@@ -43,6 +43,101 @@ function draw() {
         }
     }
 
+    // Crimson Citadel Grand Origami Tenshu Castle (moves 1:1 with the Citadel platform at x=9920..10840, base y=-210)
+    if (9750 <= viewR && 10980 >= viewL) {
+        ctx.save();
+        const kx = 10380, by = -210;
+        ctx.lineJoin = 'round';
+
+        // Sloped stone foundation (Ishigaki) anchored behind the platform
+        ctx.fillStyle = '#241415'; ctx.strokeStyle = '#140809'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(kx - 230, by); ctx.lineTo(kx - 195, by - 56);
+        ctx.lineTo(kx + 195, by - 56); ctx.lineTo(kx + 230, by);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(212,155,53,0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(kx - 212, by - 28); ctx.lineTo(kx + 212, by - 28); ctx.stroke();
+
+        // Helper for each tiered keep story + upturned crimson/gold pagoda roof
+        const drawCastleTier = (ty, wallW, wallH, roofW, roofH, windows) => {
+            // Crimson & aged-parchment timber wall
+            ctx.fillStyle = '#4a1516'; ctx.strokeStyle = '#1a0708'; ctx.lineWidth = 2.4;
+            ctx.fillRect(kx - wallW / 2, ty - wallH, wallW, wallH);
+            ctx.strokeRect(kx - wallW / 2, ty - wallH, wallW, wallH);
+
+            // Parchment plaster panel & vertical timber beams
+            ctx.fillStyle = 'rgba(253, 248, 238, 0.14)';
+            ctx.fillRect(kx - wallW / 2 + 10, ty - wallH + 8, wallW - 20, wallH - 12);
+            ctx.strokeStyle = '#240a0b'; ctx.lineWidth = 2;
+            for (let bx = -wallW / 2 + 34; bx <= wallW / 2 - 34; bx += 34) {
+                ctx.beginPath(); ctx.moveTo(kx + bx, ty - wallH); ctx.lineTo(kx + bx, ty); ctx.stroke();
+            }
+
+            // Warm glowing shoji lattice windows
+            if (windows > 0) {
+                const span = wallW - 44;
+                for (let i = 0; i < windows; i++) {
+                    const wx = windows === 1 ? kx : kx - span / 2 + (span / (windows - 1)) * i;
+                    ctx.fillStyle = 'rgba(245, 176, 65, 0.55)';
+                    ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 1.5;
+                    ctx.fillRect(wx - 9, ty - wallH * 0.68, 18, 16);
+                    ctx.strokeRect(wx - 9, ty - wallH * 0.68, 18, 16);
+                }
+            }
+
+            // Sweeping upturned crimson origami roof with gold ridge trim
+            const ry = ty - wallH;
+            ctx.fillStyle = '#8f2422'; ctx.strokeStyle = '#1a0708'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(kx - roofW / 2, ry + 6);
+            ctx.quadraticCurveTo(kx - wallW * 0.45, ry - roofH * 0.25, kx - wallW * 0.34, ry - roofH);
+            ctx.lineTo(kx + wallW * 0.34, ry - roofH);
+            ctx.quadraticCurveTo(kx + wallW * 0.45, ry - roofH * 0.25, kx + roofW / 2, ry + 6);
+            ctx.quadraticCurveTo(kx, ry - 4, kx - roofW / 2, ry + 6);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // Gold eave & ridge trim
+            ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(kx - roofW / 2 + 4, ry + 4);
+            ctx.quadraticCurveTo(kx, ry - 5, kx + roofW / 2 - 4, ry + 4);
+            ctx.stroke();
+            ctx.fillStyle = '#d49b35';
+            ctx.fillRect(kx - wallW * 0.35, ry - roofH - 3, wallW * 0.7, 5);
+        };
+
+        // 3 Castle Stories rising toward the golden moon
+        drawCastleTier(by - 56, 310, 66, 390, 34, 5);
+        drawCastleTier(by - 152, 224, 58, 294, 30, 3);
+        drawCastleTier(by - 236, 144, 52, 206, 28, 2);
+
+        // Twin golden Shachihoko finials on the top ridge
+        const topY = by - 316;
+        [-46, 46].forEach(dx => {
+            const dir = dx < 0 ? -1 : 1;
+            ctx.fillStyle = '#f5b041'; ctx.strokeStyle = '#1a0708'; ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(kx + dx, topY);
+            ctx.lineTo(kx + dx + dir * 10, topY - 22);
+            ctx.lineTo(kx + dx - dir * 4, topY - 14);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+
+        // Twin fluttering crimson war banners flanking the entrance
+        const wave = Math.sin(time * 4.5) * 4;
+        [-126, 126].forEach(bx => {
+            ctx.fillStyle = '#b8332a'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(kx + bx - 11, by - 56);
+            ctx.lineTo(kx + bx + 11, by - 56);
+            ctx.lineTo(kx + bx + 11 + wave, by - 10);
+            ctx.lineTo(kx + bx + wave, by - 2);
+            ctx.lineTo(kx + bx - 11 + wave, by - 10);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+    }
+
     const unlockedCelestial = saveData.seals.length >= 15;
     for (let pi = 0; pi < platforms.length + movingPlatforms.length; pi++) {
         const p = pi < platforms.length ? platforms[pi] : movingPlatforms[pi - platforms.length];
