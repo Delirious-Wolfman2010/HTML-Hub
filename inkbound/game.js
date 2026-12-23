@@ -23,7 +23,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0, runTimeMs: 0, runCompleted: false };
+const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0, shogunRespawns: 0, runTimeMs: 0, runCompleted: false };
 let bestTimeMs = parseInt(localStorage.getItem('inkbound_best_time') || '0', 10) || 0;
 function formatSpeedrunTime(ms) {
     const totalCs = Math.floor(Math.max(0, ms) / 10);
@@ -112,12 +112,16 @@ const ACHIEVEMENTS = [
     { id: 'seal_team', title: 'Seal Team 15', desc: 'Gather all 15 Gold Seals hidden across the world.', secret: false },
     { id: 'shogun_slayer', title: 'Shogun’s Worst Nightmare', desc: 'Defeat the Ink Shogun in the Crimson Citadel.', secret: false },
     { id: 'void_tourist', title: 'Void Tourist', desc: 'Take an unplanned sightseeing trip into the abyss.', secret: false },
+    { id: 'ink_exterminator', title: 'Ink Exterminator', desc: 'Flatten 25 ink creatures across the realm.', secret: false },
+    { id: 'master_speedster', title: 'Origami Windrunner', desc: 'Complete a full 15-Seal run in under 3 minutes.', secret: false },
     { id: 'secret_konami', title: 'Up, Up, Down, Down...', desc: 'Enter the legendary code to don the Golden Master Robe.', secret: true },
     { id: 'secret_boat', title: 'Smooth Sailing', desc: 'Find the secret origami sailboat beyond the western cliff.', secret: true },
     { id: 'secret_crane', title: 'Statue Mode', desc: 'Stand completely still until a paper crane perches on your hood.', secret: true },
     { id: 'secret_bonsai', title: '404: Gravity Not Found', desc: 'Discover the secret bonsai pedestal high above the Citadel.', secret: true },
     { id: 'secret_sky', title: 'Sky-High Signature', desc: 'Ascend to the highest floating paper island in the Celestial Realm.', secret: true },
-    { id: 'secret_all_deaths', title: 'Equal Opportunity Victim', desc: 'Get defeated by every enemy type in the realm (Blot, Spiky, Wasp, and the Ink Shogun).', secret: true }
+    { id: 'secret_all_deaths', title: 'Equal Opportunity Victim', desc: 'Get defeated by every enemy type in the realm (Blot, Spiky, Wasp, and the Ink Shogun).', secret: true },
+    { id: 'secret_shogun_rematch', title: 'Glutton for Ink', desc: 'Respawn the Ink Shogun at least 3 times at the Celestial Rematch Shrine.', secret: true },
+    { id: 'secret_thousand_folds', title: 'Thousand-Fold Pilgrim', desc: 'Perform 500 jumps across your folded paper journey.', secret: true }
 ];
 
 const achQueue = [];
@@ -257,7 +261,7 @@ function triggerDashAction() {
 function triggerJumpPress() {
     const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
     if (player.coyoteTimer > 0 || inCelestial) {
-        player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold');
+        player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold'); if ((saveData.jumps || 0) >= 500) unlockAchievement('secret_thousand_folds');
         player.squashX = 0.72; player.squashY = 1.32;
         playSfx('jump');
         spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
@@ -557,7 +561,7 @@ function update() {
         if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
         if (Math.hypot(player.x - en.x, player.y - en.y) < 32) {
             if (en.type !== 'spiky' && player.vy > 0 && player.y < en.y - 8) {
-                en.alive = false; en.flatTimer = 45; saveData.kills = (saveData.kills || 0) + 1; unlockAchievement('paper_cut'); if (saveData.kills >= 5) unlockAchievement('pest_control'); persistSave(); player.vy = -12.5;
+                en.alive = false; en.flatTimer = 45; saveData.kills = (saveData.kills || 0) + 1; unlockAchievement('paper_cut'); if (saveData.kills >= 5) unlockAchievement('pest_control'); if (saveData.kills >= 25) unlockAchievement('ink_exterminator'); persistSave(); player.vy = -12.5;
                 player.slamming = false; player.gliding = false;
                 player.squashX = 0.75; player.squashY = 1.3; playSfx('stomp');
                 spawnParticles(en.x, en.y, '#1f1914', 18, 5);
@@ -581,6 +585,9 @@ function update() {
                 facing: -1, hurtTimer: 30, attackTimer: 90,
                 minX: 10120, maxX: 10760, groundY: -255, isRematch: true
             };
+            saveData.shogunRespawns = (saveData.shogunRespawns || 0) + 1;
+            persistSave();
+            if (saveData.shogunRespawns >= 3) unlockAchievement('secret_shogun_rematch');
             playSfx('shrine');
             shakeTimer = 14; shakeIntensity = 10;
             spawnParticles(player.x, player.y, '#fdf8ee', 26, 6);
@@ -672,6 +679,7 @@ function update() {
                 if (!saveData.runCompleted) {
                     saveData.runCompleted = true;
                     const finalMs = Math.round(saveData.runTimeMs || 0);
+                    if (finalMs > 0 && finalMs < 180000) unlockAchievement('master_speedster');
                     if (finalMs > 0 && (bestTimeMs === 0 || finalMs < bestTimeMs)) {
                         bestTimeMs = finalMs;
                         localStorage.setItem('inkbound_best_time', String(bestTimeMs));
