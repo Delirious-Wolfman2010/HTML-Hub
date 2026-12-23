@@ -210,6 +210,20 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 const _origApplyLanguage = applyLanguage;
 applyLanguage = function(lang) {
+    if (typeof resetArmed !== "undefined" && resetArmed) {
+        resetArmed = false;
+        clearTimeout(resetTimer);
+    }
+    const rstBtn = document.getElementById("btn-reset");
+    if (rstBtn) {
+        rstBtn.style.background = "";
+        rstBtn.style.color = "";
+    }
+    if (typeof listeningAction !== "undefined") listeningAction = null;
+    ["options-modal", "achievements-modal", "name-modal"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+    });
     _origApplyLanguage(lang);
     const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[lang]) || EXTRA_I18N.en;
     const optBtn = document.getElementById('btn-options'); if (optBtn) optBtn.textContent = ex.optionsBtn;
