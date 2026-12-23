@@ -1,418 +1,327 @@
-const I18N = {
-    en: { scoreLabel: "Final Score",
-        subtitle: "An Origami & Ink Adventure", play: "Play / Continue", reset: "New Save",
-        namePrompt: "Hero, what is your name?", namePlaceholder: "Enter your name...", startJourney: "Begin Journey",
-        defaultHero: "Traveler",
-        seals: "Gold Seals", saved: "Shrine Saved!", bossName: "THE INK SHOGUN", bossDefeated: "THE INK SHOGUN VANQUISHED!",
-        controls: "Move: A/D • Jump: W/Space • Glide: Hold Jump • Slam: S/Down • Dash: Q/E • Shrine: R • Music: B • Menu: M",
-        creditsTitle: "INKBOUND — GRAND MASTER",
-        creditsLines: [
-            "Congratulations, {NAME}!",
-            "All 15 Imperial Gold Seals Restored!",
-            "Created & Folded by StriderTheLiar • © 2026",
-            "NEW REALM UNLOCKED: THE CELESTIAL PAPER REALM",
-            "Head right past the Citadel Shrine to ascend the Sky-Bridge!",
-            "[ Press Space or Enter to Enter the Celestial Realm ]"
-        ],
-        regions: {
-            meadows: "THE FOLDED MEADOWS", bamboo: "WHISPERING BAMBOO",
-            inkwell: "THE INKWELL DEPTHS", cloud: "CLOUD-SCROLL PEAKS",
-            citadel: "THE CRIMSON CITADEL", celestial: "THE CELESTIAL PAPER REALM"
-        },
-        abilities: { scoreLabel: "Puntuación Final",
-            glide: "LEARNED: WIND-DART FOLD (Hold Jump in mid-air to Glide!)",
-            slam: "LEARNED: STONE-CREASE FOLD (Press Down in mid-air to Smash Cracked Floors!)",
-            dash: "LEARNED: ORIGAMI GALE-DASH (Press Q or E to Burst Forward!)"
-        },
-        npcs: {
-            crane1: "Welcome to the Folded Meadows! Touch Lantern Shrines to save your progress and restore hearts.",
-            frog1: "Ribbit! Stomp Ink Blots from above to flatten them like paper! Watch out for spiky blots.",
-            crane2: "You found the Wind-Dart Scroll! Hold Jump in mid-air to glide and ride updrafts!",
-            spirit1: "Below lies the Inkwell Depths. The cavern is wide open below—explore both sides for Gold Seals!",
-            elder1: "Look skyward! Moving bamboo platforms lead to Cloud-Scroll Peaks and the Gale-Dash Scroll!",
-            guard1: "You did it, Grand Master! Cross the Golden Sky-Bridge to the right to explore the Celestial Paper Realm!"
+
+const EXTRA_I18N = {
+    en: {
+        optionsBtn: "Options & Keybinds", achBtn: "Achievements",
+        optionsTitle: "Options & Keybinds", masterVol: "Master Volume",
+        resetKeys: "Reset Defaults", done: "Done", close: "Close",
+        achUnlocked: "ACHIEVEMENT UNLOCKED", pressKey: "Press a key...",
+        crownBadge: "👑 100% ORIGAMI GRAND MASTER",
+        hud: { move: "Move", jump: "Jump/Glide", slam: "Slam", dash: "Dash", shrine: "Shrine", music: "Music", menu: "Menu" },
+        actions: { left: "Move Left", right: "Move Right", jump: "Jump / Glide", slam: "Downward Slam", dash: "Gale-Dash", respawn: "Respawn at Shrine", music: "Toggle Soundtrack" },
+        ach: {
+            first_fold: ["First Fold", "Take your very first leap into the paper world."],
+            paper_cut: ["Paper Cut", "Squash your first ink blot enemy."],
+            pest_control: ["Pest Control", "Flatten 5 ink creatures across the realm."],
+            frequent_flyer: ["Frequent Flyer", "Unfurl the Origami Glider scroll."],
+            heavy_metal: ["Heavy Metal Origami", "Master the Stone-Crease Slam scroll."],
+            now_you_see_me: ["Now You See Me", "Learn the Gale-Dash technique."],
+            no_gravity: ["Gravity? Never Heard of Her", "Collect all 3 ancient ability scrolls."],
+            seal_team: ["Seal Team 15", "Gather all 15 Gold Seals hidden across the world."],
+            shogun_slayer: ["Shogun’s Worst Nightmare", "Defeat the Ink Shogun in the Crimson Citadel."],
+            void_tourist: ["Void Tourist", "Take an unplanned sightseeing trip into the abyss."],
+            secret_konami: ["Up, Up, Down, Down...", "Enter the legendary code to don the Golden Master Robe."],
+            secret_boat: ["Smooth Sailing", "Find the secret origami sailboat beyond the western cliff."],
+            secret_crane: ["Statue Mode", "Stand completely still until a paper crane perches on your hood."],
+            secret_bonsai: ["404: Gravity Not Found", "Discover the secret bonsai pedestal high above the Citadel."],
+            secret_sky: ["Sky-High Signature", "Ascend to the highest floating paper island in the Celestial Realm."],
+            secret_all_deaths: ["Equal Opportunity Victim", "Get defeated by every enemy type in the realm (Blot, Spiky, Frog, Crane, Wasp, and the Ink Shogun)."]
         }
     },
-    es: {
-        subtitle: "Una Aventura de Origami y Tinta", play: "Jugar / Continuar", reset: "Nueva Partida",
-        namePrompt: "Héroe, ¿cuál es tu nombre?", namePlaceholder: "Escribe tu nombre...", startJourney: "Comenzar Viaje",
-        defaultHero: "Viajero",
-        seals: "Sellos de Oro", saved: "¡Santuario Guardado!", bossName: "EL SHOGÚN DE TINTA", bossDefeated: "¡SHOGÚN DE TINTA DERROTADO!",
-        controls: "Mover: A/D • Saltar: W/Espacio • Planear: Mantén Salto • Golpe: S/Abajo • Impulso: Q/E • Santuario: R • Música: B • Menú: M",
-        creditsTitle: "INKBOUND — GRAN MAESTRO",
-        creditsLines: [
-            "¡Felicidades, {NAME}!",
-            "¡Los 15 Sellos Imperiales de Oro Restaurados!",
-            "Creado por StriderTheLiar • © 2026",
-            "NUEVO REINO DESBLOQUEADO: EL REINO CELESTIAL DE PAPEL",
-            "¡Cruza el Puente Dorado a la derecha de la Ciudadela!",
-            "[ Pulsa Espacio o Enter para entrar al Reino Celestial ]"
-        ],
-        regions: {
-            meadows: "LAS PRADERAS PLEGADAS", bamboo: "BAMBÚ SUSURRANTE",
-            inkwell: "LAS PROFUNDIDADES DEL TINTERO", cloud: "CIMAS DE NUBE Y PERGAMINO",
-            citadel: "LA CIUDADELA CARMESÍ", celestial: "EL REINO CELESTIAL DE PAPEL"
-        },
-        abilities: {
-            glide: "¡APRENDIDO: PLIEGUE AVIONETA (Mantén Salto en el aire para planear!)",
-            slam: "¡APRENDIDO: PLIEGUE ROCA (Pulsa Abajo en el aire para romper suelos agrietados!)",
-            dash: "¡APRENDIDO: IMPULSO VENDAVAL (Pulsa E o F para avanzar velozmente!)"
-        },
-        npcs: {
-            crane1: "¡Bienvenido a las Praderas Plegadas! Toca los Santuarios para guardar y curarte.",
-            frog1: "¡Croac! ¡Salta sobre las Manchas de Tinta para aplastarlas como papel!",
-            crane2: "¡Encontraste el Pergamino Avioneta! Mantén Salto en el aire para planear y subir con el viento.",
-            spirit1: "Abajo están las Profundidades. ¡La caverna está abierta a ambos lados para buscar Sellos!",
-            elder1: "¡Mira al cielo! ¡Las plataformas móviles llevan a las Cimas de Nube y al Pergamino Vendaval!",
-            guard1: "¡Lo lograste, Gran Maestro! ¡Cruza el Puente Celestial a la derecha!"
-        }
-    },
-    nl: { scoreLabel: "Eindscore",
-        subtitle: "Een Origami & Inkt Avontuur", play: "Spelen / Doorgaan", reset: "Nieuw Spel",
-        namePrompt: "Held, wat is je naam?", namePlaceholder: "Voer je naam in...", startJourney: "Start Reis",
-        defaultHero: "Reiziger",
-        seals: "Gouden Zegels", saved: "Altaar Opgeslagen!", bossName: "DE INKTSHOGUN", bossDefeated: "DE INKTSHOGUN VERSLAGEN!",
-        controls: "Bewegen: A/D • Springen: W/Spatie • Zweven: Houd Spring vast • Beuk: S/Omlaag • Dash: Q/E • Altaar: R • Muziek: B • Menu: M",
-        creditsTitle: "INKBOUND — GROOTMEESTER",
-        creditsLines: [
-            "Gefeliciteerd, {NAME}!",
-            "Alle 15 Keizerlijke Gouden Zegels Hersteld!",
-            "Gemaakt door StriderTheLiar • © 2026",
-            "NIEUW RIJK ONTGRENDELD: HET HEMELSE PAPIERRIJK",
-            "Ga rechts voorbij het Citadel-altaar over de Luchtbrug!",
-            "[ Druk op Spatie of Enter voor het Hemelse Rijk ]"
-        ],
-        regions: {
-            meadows: "DE GEVOUWEN WEIDEN", bamboo: "FLUISTEREND BAMBOE",
-            inkwell: "DE INKTPOT DIEPTEN", cloud: "WOLKENROL PIEKEN",
-            citadel: "DE KARMOZIJNEN CITADEL", celestial: "HET HEMELSE PAPIERRIJK"
-        },
-        abilities: {
-            glide: "GELEERD: WINDPIJL-VOUW (Houd Spring vast in de lucht om te zweven!)",
-            slam: "GELEERD: STEENVOUW (Druk Omlaag in de lucht om gebarsten vloeren te breken!)",
-            dash: "GELEERD: ORIGAMI STORMDASH (Druk op E of F om vooruit te schieten!)"
-        },
-        npcs: {
-            crane1: "Welkom in de Gevouwen Weiden! Raak Lantaarn-altaren aan om op te slaan en te genezen.",
-            frog1: "Kwaak! Spring op Inktvlekken om ze plat te stampen als papier!",
-            crane2: "Je hebt de Windpijl-rol! Houd Spring vast in de lucht om te zweven!",
-            spirit1: "Hieronder liggen de Diepten. De grot is nu helemaal open aan beide kanten!",
-            elder1: "Kijk omhoog! Zwevende platforms leiden naar de Wolkenrol Pieken en de Stormdash-rol!",
-            guard1: "Geweldig gedaan, Grootmeester! Steek rechts de Gouden Luchtbrug over naar het Hemelse Papierrijk!"
-        }
-    },
-    de: { scoreLabel: "Gesamtpunktzahl",
-        subtitle: "Ein Origami- & Tusche-Abenteuer", play: "Spielen / Fortsetzen", reset: "Neuer Spielstand",
-        namePrompt: "Held, wie lautet dein Name?", namePlaceholder: "Namen eingeben...", startJourney: "Reise Beginnen",
-        defaultHero: "Reisender",
-        seals: "Goldsiegel", saved: "Schrein Gespeichert!", bossName: "DER TINTEN-SHOGUN", bossDefeated: "DER TINTEN-SHOGUN BESIEGT!",
-        controls: "Bewegen: A/D • Springen: W/Leertaste • Gleiten: Sprung halten • Stampfer: S/Runter • Sprint: Q/E • Schrein: R • Musik: B • Menü: M",
-        creditsTitle: "INKBOUND — GROSSMEISTER",
-        creditsLines: [
-            "Herzlichen Glückwunsch, {NAME}!",
-            "Alle 15 Kaiserlichen Goldsiegel Wiederhergestellt!",
-            "Erschaffen von StriderTheLiar • © 2026",
-            "NEUES REICH FREIGESCHALTET: DAS HIMMLISCHE PAPIERREICH",
-            "Geh rechts an der Zitadelle vorbei über die Himmelsbrücke!",
-            "[ Drücke Leertaste oder Enter für das Himmlische Reich ]"
-        ],
-        regions: {
-            meadows: "DIE GEFALTETEN WIESEN", bamboo: "FLÜSTERNDER BAMBUS",
-            inkwell: "DIE TINTENFASS-TIEFEN", cloud: "WOLKENROLLEN-GIPFEL",
-            citadel: "DIE KARMINROTE ZITADELLE", celestial: "DAS HIMMLISCHE PAPIERREICH"
-        },
-        abilities: {
-            glide: "GELERNT: WINDPFEIL-FALTUNG (Halte Sprung in der Luft zum Gleiten!)",
-            slam: "GELERNT: STEINFALTUNG (Drücke Runter in der Luft, um rissige Böden zu zerschmettern!)",
-            dash: "GELERNT: ORIGAMI-STURMSPRINT (Drücke E oder F, um vorwärts zu schnellen!)"
-        },
-        npcs: {
-            crane1: "Willkommen auf den Gefalteten Wiesen! Berühre Schreine zum Speichern und Heilen.",
-            frog1: "Quak! Spring auf Tintenkleckse, um sie flach wie Papier zu stampfen!",
-            crane2: "Du hast die Windpfeil-Rolle! Halte Sprung in der Luft zum Gleiten!",
-            spirit1: "Unten liegen die Tiefen. Die Höhle ist jetzt zu beiden Seiten weit offen!",
-            elder1: "Schau nach oben! Schwebende Plattformen führen zu den Gipfeln und der Sturmsprint-Rolle!",
-            guard1: "Geschafft, Großmeister! Überquere rechts die Goldene Himmelsbrücke ins Himmlische Papierreich!"
-        }
-    },
-    zh: { scoreLabel: "最终得分",
-        subtitle: "折纸与水墨的奇幻冒险", play: "开始 / 继续游戏", reset: "重新开始",
-        namePrompt: "英雄，请问你的名字是？", namePlaceholder: "输入你的名字...", startJourney: "踏上旅程",
-        defaultHero: "旅人",
-        seals: "金色印章", saved: "神社进度已保存！", bossName: "墨渊将军", bossDefeated: "墨渊将军已被击败！",
-        controls: "移动: A/D • 跳跃: W/空格 • 滑翔: 空中长按跳跃 • 重击: S/下键 • 疾风冲刺: Q/E • 回神社: R • 音乐: B • 菜单: M",
-        creditsTitle: "INKBOUND — 折纸宗师",
-        creditsLines: [
-            "恭喜你，{NAME}！",
-            "十五枚皇家金色印章已全部重聚！",
-            "作者：StriderTheLiar • © 2026",
-            "新区域已解锁：天界折纸仙境",
-            "向堡垒右侧走过金色天桥，踏入云端仙境！",
-            "[ 按空格键或回车键进入天界仙境 ]"
-        ],
-        regions: {
-            meadows: "折纸草甸", bamboo: "低语竹林",
-            inkwell: "墨渊深处", cloud: "云卷之峰",
-            citadel: "绯红堡垒", celestial: "天界折纸仙境"
-        },
-        abilities: {
-            glide: "习得：纸飞机折法（在空中长按跳跃键即可滑翔！）",
-            slam: "习得：重岩折法（在空中按下方向键可砸碎裂纹地面！）",
-            dash: "习得：折纸疾风冲刺（按 E 或 F 键向前方疾速突进！）"
-        },
-        npcs: {
-            crane1: "欢迎来到折纸草甸！触碰灯笼神社可保存进度并恢复生命值。",
-            frog1: "呱！跳到墨水怪头顶可以把它们踩成纸片！",
-            crane2: "你获得了纸飞机卷轴！在空中长按跳跃即可滑翔并乘风飞翔！",
-            spirit1: "下方是墨渊深处，洞穴两侧现已畅通，去收集金色印章吧！",
-            elder1: "抬头看！移动的竹筏平台通往高处的云卷之峰与疾风冲刺卷轴！",
-            guard1: "你做到了，折纸宗师！向右走过金色天桥，去探索天界折纸仙境吧！"
-        }
-    }
-    ,
     fr: {
-        scoreLabel: "Score Final",
-        subtitle: "Une Aventure d’Origami et d’Encre", play: "Jouer / Continuer", reset: "Nouvelle Partie",
-        namePrompt: "Héros, quel est votre nom ?", namePlaceholder: "Entrez votre nom...", startJourney: "Commencer le Voyage",
-        defaultHero: "Voyageur",
-        seals: "Sceaux d’Or", saved: "Sanctuaire Sauvegardé !", bossName: "LE SHOGUN D’ENCRE", bossDefeated: "LE SHOGUN D’ENCRE VAINCU !",
-        controls: "Bouger : A/D • Sauter : W/Espace • Planer : Maintenir Saut • Frappe : S/Bas • Ruée : Q/E • Sanctuaire : R • Musique : B • Menu : M",
-        creditsTitle: "INKBOUND — GRAND MAÎTRE",
-        creditsLines: [
-            "Félicitations, {NAME} !",
-            "Les 15 Sceaux Impériaux d’Or Restaurés !",
-            "Créé et Plié par StriderTheLiar • © 2026",
-            "NOUVEAU ROYAUME DÉBLOQUÉ : LE ROYAUME CÉLESTE DE PAPIER",
-            "Passez à droite du Sanctuaire de la Citadelle pour gravir le Pont Céleste !",
-            "[ Appuyez sur Espace ou Entrée pour entrer dans le Royaume Céleste ]"
-        ],
-        regions: {
-            meadows: "LES PRAIRIES PLIÉES", bamboo: "BAMBOU MURMURANT",
-            inkwell: "LES PROFONDEURS DE L’ENCRIER", cloud: "CIMES DES NUAGES-PARCHEMINS",
-            citadel: "LA CITADELLE CRAMOISIE", celestial: "LE ROYAUME CÉLESTE DE PAPIER"
-        },
-        abilities: {
-            glide: "APPRIS : PLI DARD-DU-VENT (Maintenez Saut en l’air pour planer !)",
-            slam: "APPRIS : PLI BRISE-PIERRE (Appuyez sur Bas en l’air pour briser les sols fissurés !)",
-            dash: "APPRIS : RUÉE D’ORIGAMI (Appuyez sur Q ou E pour foncer !)"
-        },
-        npcs: {
-            crane1: "Bienvenue dans les Prairies Pliées ! Touchez les Sanctuaires-Lanternes pour sauvegarder et restaurer vos cœurs.",
-            frog1: "Croâ ! Sautez sur les Taches d’Encre pour les aplatir comme du papier ! Méfiez-vous des taches à pointes.",
-            crane2: "Vous avez trouvé le Parchemin Dard-du-Vent ! Maintenez Saut en l’air pour planer sur les courants ascendants !",
-            spirit1: "En dessous s’étendent les Profondeurs de l’Encrier. Explorez des deux côtés pour trouver des Sceaux d’Or !",
-            elder1: "Regardez vers le ciel ! Les plateformes en bambou mènent aux Cimes et au Parchemin de Ruée !",
-            guard1: "Bravo, Grand Maître ! Traversez le Pont Céleste Doré à droite pour explorer le Royaume Céleste de Papier !"
+        optionsBtn: "Options & Touches", achBtn: "Succès",
+        optionsTitle: "Options & Touches", masterVol: "Volume Général",
+        resetKeys: "Réinitialiser", done: "Terminé", close: "Fermer",
+        achUnlocked: "SUCCÈS DÉBLOQUÉ", pressKey: "Appuyez sur une touche...",
+        crownBadge: "👑 GRAND MAÎTRE ORIGAMI 100%",
+        hud: { move: "Bouger", jump: "Saut/Planer", slam: "Frappe", dash: "Ruée", shrine: "Sanctuaire", music: "Musique", menu: "Menu" },
+        actions: { left: "Aller à Gauche", right: "Aller à Droite", jump: "Sauter / Planer", slam: "Frappe au Sol", dash: "Ruée d’Origami", respawn: "Retour au Sanctuaire", music: "Activer/Couper Musique" },
+        ach: {
+            first_fold: ["Premier Pli", "Faites votre tout premier saut dans le monde de papier."],
+            paper_cut: ["Coupure de Papier", "Écrasez votre premier ennemi d’encre."],
+            pest_control: ["Dératisation d’Encre", "Aplatissez 5 créatures d’encre dans le royaume."],
+            frequent_flyer: ["Grand Voyageur", "Déroulez le parchemin du Planeur d’Origami."],
+            heavy_metal: ["Origami Métal Lourd", "Maîtrisez le parchemin de Frappe Brise-Pierre."],
+            now_you_see_me: ["Maintenant Tu Me Vois", "Apprenez la technique de la Ruée d’Origami."],
+            no_gravity: ["La Gravité ? Connais Pas", "Récupérez les 3 parchemins de techniques anciennes."],
+            seal_team: ["Escouade des 15 Sceaux", "Rassemblez les 15 Sceaux d’Or cachés dans le monde."],
+            shogun_slayer: ["Le Pire Cauchemar du Shogun", "Battez le Shogun d’Encre dans la Citadelle Cramoisie."],
+            void_tourist: ["Touriste du Néant", "Faites une excursion imprévue dans l’abîme."],
+            secret_konami: ["Haut, Haut, Bas, Bas...", "Entrez le code légendaire pour revêtir la Robe Dorée."],
+            secret_boat: ["Navigation Paisible", "Trouvez le voilier en origami secret au-delà de la falaise ouest."],
+            secret_crane: ["Mode Statue", "Restez immobile jusqu’à ce qu’une grue en papier se pose sur vous."],
+            secret_bonsai: ["404 : Gravité Introuvable", "Découvrez le piédestal bonsaï secret au-dessus de la Citadelle."],
+            secret_sky: ["Signature Céleste", "Montez jusqu’à la plus haute île flottante du Royaume Céleste."],
+            secret_all_deaths: ["Victime Égalitaire", "Soyez vaincu par chaque type d’ennemi du royaume (Tache, Épineux, Grenouille, Grue, Guêpe et Shogun d’Encre)."]
         }
     },
     it: {
-        scoreLabel: "Punteggio Finale",
-        subtitle: "Un’Avventura di Origami e Inchiostro", play: "Gioca / Continua", reset: "Nuova Partita",
-        namePrompt: "Eroe, qual è il tuo nome?", namePlaceholder: "Inserisci il tuo nome...", startJourney: "Inizia il Viaggio",
-        defaultHero: "Viaggiatore",
-        seals: "Sigilli d’Oro", saved: "Santuario Salvato!", bossName: "LO SHOGUN D’INCHIOSTRO", bossDefeated: "SHOGUN D’INCHIOSTRO SCONFITTO!",
-        controls: "Muovi: A/D • Salta: W/Spazio • Plana: Tieni Salto • Schianto: S/Giù • Scatto: Q/E • Santuario: R • Musica: B • Menu: M",
-        creditsTitle: "INKBOUND — GRAN MAESTRO",
-        creditsLines: [
-            "Congratulazioni, {NAME}!",
-            "Tutti i 15 Sigilli Imperiali d’Oro Ripristinati!",
-            "Creato e Piegato da StriderTheLiar • © 2026",
-            "NUOVO REGNO SBLOCCATO: IL REGNO CELESTE DI CARTA",
-            "Vai a destra oltre il Santuario della Cittadella per salire sul Ponte Celeste!",
-            "[ Premi Spazio o Invio per entrare nel Regno Celeste ]"
-        ],
-        regions: {
-            meadows: "I PRATI PIEGATI", bamboo: "BAMBÙ SUSSURRANTE",
-            inkwell: "LE PROFONDITÀ DEL CALAMAIO", cloud: "VETTE DELLE NUVOLE-PERGAMENA",
-            citadel: "LA CITTADELLA CREMISI", celestial: "IL REGNO CELESTE DI CARTA"
-        },
-        abilities: {
-            glide: "IMPARATO: PIEGA DARDO-DEL-VENTO (Tieni Salto in aria per planare!)",
-            slam: "IMPARATO: PIEGA SPACCAPIETRA (Premi Giù in aria per sfondare i pavimenti crepati!)",
-            dash: "IMPARATO: SCATTO D’ORIGAMI (Premi Q o E per scattare in avanti!)"
-        },
-        npcs: {
-            crane1: "Benvenuto nei Prati Piegati! Tocca i Santuari-Lanterna per salvare i progressi e ripristinare i cuori.",
-            frog1: "Cra! Salta sulle Macchie d’Inchiostro dall’alto per appiattirle come carta! Attento a quelle spinose.",
-            crane2: "Hai trovato la Pergamena Dardo-del-Vento! Tieni Salto in aria per planare sulle correnti ascensionali!",
-            spirit1: "Sotto si trovano le Profondità del Calamaio. Esplora entrambi i lati per trovare i Sigilli d’Oro!",
-            elder1: "Guarda verso il cielo! Le piattaforme di bambù portano alle Vette e alla Pergamena dello Scatto!",
-            guard1: "Ce l’hai fatta, Gran Maestro! Attraversa il Ponte Celeste Dorato a destra per esplorare il Regno Celeste!"
+        optionsBtn: "Opzioni & Comandi", achBtn: "Obiettivi",
+        optionsTitle: "Opzioni & Comandi", masterVol: "Volume Principale",
+        resetKeys: "Ripristina", done: "Fatto", close: "Chiudi",
+        achUnlocked: "OBIETTIVO SBLOCCATO", pressKey: "Premi un tasto...",
+        crownBadge: "👑 GRAN MAESTRO ORIGAMI 100%",
+        hud: { move: "Muovi", jump: "Salto/Plana", slam: "Schianto", dash: "Scatto", shrine: "Santuario", music: "Musica", menu: "Menu" },
+        actions: { left: "Muovi a Sinistra", right: "Muovi a Destra", jump: "Salta / Plana", slam: "Schianto a Terra", dash: "Scatto d’Origami", respawn: "Torna al Santuario", music: "Attiva/Disattiva Musica" },
+        ach: {
+            first_fold: ["Prima Piega", "Fai il tuo primissimo salto nel mondo di carta."],
+            paper_cut: ["Taglio di Carta", "Schiaccia il tuo primo nemico d’inchiostro."],
+            pest_control: ["Disinfestazione", "Appiattisci 5 creature d’inchiostro nel regno."],
+            frequent_flyer: ["Frequent Flyer", "Srotola la pergamena dell’Aliante Origami."],
+            heavy_metal: ["Origami Heavy Metal", "Padroneggia la pergamena dello Schianto Spaccapietra."],
+            now_you_see_me: ["Ora Mi Vedi", "Impara la tecnica dello Scatto d’Origami."],
+            no_gravity: ["Gravità? Mai Sentita", "Raccogli tutte e 3 le antiche pergamene abilità."],
+            seal_team: ["Squadra Sigilli 15", "Raccogli tutti i 15 Sigilli d’Oro nascosti nel mondo."],
+            shogun_slayer: ["Il Peggior Incubo dello Shogun", "Sconfiggi lo Shogun d’Inchiostro nella Cittadella Cremisi."],
+            void_tourist: ["Turista del Vuoto", "Fai una gita non programmata nell’abisso."],
+            secret_konami: ["Su, Su, Giù, Giù...", "Inserisci il codice leggendario per indossare la Veste Dorata."],
+            secret_boat: ["Navigazione Tranquilla", "Trova la barca a vela origami segreta oltre la scogliera ovest."],
+            secret_crane: ["Modalità Statua", "Resta immobile finché una gru di carta non si posa sul tuo cappuccio."],
+            secret_bonsai: ["404: Gravità Non Trovata", "Scopri il piedistallo bonsai segreto sopra la Cittadella."],
+            secret_sky: ["Firma ad Alta Quota", "Sali sull’isola di carta più alta del Regno Celeste."],
+            secret_all_deaths: ["Vittima Pari Opportunità", "Fatti sconfiggere da ogni tipo di nemico del regno (Macchia, Spinoso, Rana, Gru, Vespa e Shogun d’Inchiostro)."]
+        }
+    },
+    nl: {
+        optionsBtn: "Opties & Toetsen", achBtn: "Prestaties",
+        optionsTitle: "Opties & Toetsen", masterVol: "Hoofdvolume",
+        resetKeys: "Standaardwaarden", done: "Klaar", close: "Sluiten",
+        achUnlocked: "PRESTATIE ONTGRENDELD", pressKey: "Druk op een toets...",
+        crownBadge: "👑 100% ORIGAMI GROOTMEESTER",
+        hud: { move: "Beweeg", jump: "Spring/Zweef", slam: "Klap", dash: "Sprint", shrine: "Altaar", music: "Muziek", menu: "Menu" },
+        actions: { left: "Naar Links", right: "Naar Rechts", jump: "Springen / Zweven", slam: "Neerwaartse Klap", dash: "Origami-Sprint", respawn: "Terug naar Altaar", music: "Muziek Aan/Uit" },
+        ach: {
+            first_fold: ["Eerste Vouw", "Maak je allereerste sprong in de papieren wereld."],
+            paper_cut: ["Papiersnee", "Plet je eerste inktvijand."],
+            pest_control: ["Ongediertebestrijding", "Plet 5 inktwezens in het rijk."],
+            frequent_flyer: ["Veelvlieger", "Rol de perkamentrol van de Origami-Zwever uit."],
+            heavy_metal: ["Heavy Metal Origami", "Beheers de Steenbreker-Klap rol."],
+            now_you_see_me: ["Nu Zie Je Me", "Leer de Origami-Sprint techniek."],
+            no_gravity: ["Zwaartekracht? Nooit van Gehoord", "Verzamel alle 3 de oude vaardigheidsrollen."],
+            seal_team: ["Zegelteam 15", "Verzamel alle 15 verborgen Gouden Zegels."],
+            shogun_slayer: ["Shoguns Ergste Nachtmerrie", "Versla de Inkt-Shogun in de Karmozijnen Citadel."],
+            void_tourist: ["Afgrond-Toerist", "Maak een ongeplande sightseeingtrip de afgrond in."],
+            secret_konami: ["Omhoog, Omhoog, Omlaag, Omlaag...", "Voer de legendarische code in voor het Gouden Meestergewaad."],
+            secret_boat: ["Behouden Vaart", "Vind de geheime origami-zeilboot voorbij de westelijke klif."],
+            secret_crane: ["Standbeeldmodus", "Blijf helemaal stilstaan tot een papieren kraanvogel op je landt."],
+            secret_bonsai: ["404: Zwaartekracht Niet Gevonden", "Ontdek het geheime bonsai-voetstuk hoog boven de Citadel."],
+            secret_sky: ["Hemelhoge Handtekening", "Stijg op naar het hoogste zwevende papiereiland in het Hemelrijk."],
+            secret_all_deaths: ["Slachtoffer van Gelijke Kansen", "Word verslagen door elk vijandtype in het rijk (Vlek, Stekel, Kikker, Kraanvogel, Wesp en Inkt-Shogun)."]
+        }
+    },
+    de: {
+        optionsBtn: "Optionen & Tasten", achBtn: "Erfolge",
+        optionsTitle: "Optionen & Tasten", masterVol: "Gesamtlautstärke",
+        resetKeys: "Zurücksetzen", done: "Fertig", close: "Schließen",
+        achUnlocked: "ERFOLG FREIGESCHALTET", pressKey: "Taste drücken...",
+        crownBadge: "👑 100% ORIGAMI-GROSSMEISTER",
+        hud: { move: "Bewegen", jump: "Sprung/Gleiten", slam: "Stampfer", dash: "Spurt", shrine: "Schrein", music: "Musik", menu: "Menü" },
+        actions: { left: "Nach Links", right: "Nach Rechts", jump: "Springen / Gleiten", slam: "Sturzstampfer", dash: "Origami-Spurt", respawn: "Zum Schrein", music: "Musik An/Aus" },
+        ach: {
+            first_fold: ["Erster Knick", "Mache deinen allerersten Sprung in die Papierwelt."],
+            paper_cut: ["Papierschnitt", "Plätte deinen ersten Tintengegner."],
+            pest_control: ["Schädlingsbekämpfung", "Plätte 5 Tintenkreaturen im Reich."],
+            frequent_flyer: ["Vielflieger", "Entrolle die Schriftrolle des Origami-Gleitflugs."],
+            heavy_metal: ["Heavy-Metal-Origami", "Meistere die Steinbrecher-Stampfer-Rolle."],
+            now_you_see_me: ["Jetzt Siehst Du Mich", "Erlerne die Origami-Spurt-Technik."],
+            no_gravity: ["Schwerkraft? Nie Gehört", "Sammle alle 3 uralten Schriftrollen."],
+            seal_team: ["Siegel-Team 15", "Sammle alle 15 versteckten Goldsiegel der Welt."],
+            shogun_slayer: ["Shoguns Schlimmster Albtraum", "Besiege den Tinten-Shogun in der Purpur-Zitadelle."],
+            void_tourist: ["Abgrund-Tourist", "Unternimm einen ungeplanten Ausflug in den Abgrund."],
+            secret_konami: ["Hoch, Hoch, Runter, Runter...", "Gib den legendären Code ein, um das Goldene Meistergewand anzulegen."],
+            secret_boat: ["Ruhige See", "Finde das geheime Origami-Segelboot hinter der Westklippe."],
+            secret_crane: ["Statuen-Modus", "Stehe völlig still, bis ein Papierkranich auf deiner Kapuze landet."],
+            secret_bonsai: ["404: Schwerkraft Nicht Gefunden", "Entdecke den geheimen Bonsai-Sockel hoch über der Zitadelle."],
+            secret_sky: ["Himmelhohe Signatur", "Steige zur höchsten schwebenden Papierinsel im Himmelsreich auf."],
+            secret_all_deaths: ["Chancengleiches Opfer", "Werde von jedem Gegnertyp im Reich besiegt (Klecks, Stachler, Frosch, Kranich, Wespe und Tinten-Shogun)."]
+        }
+    },
+    es: {
+        optionsBtn: "Opciones y Controles", achBtn: "Logros",
+        optionsTitle: "Opciones y Controles", masterVol: "Volumen General",
+        resetKeys: "Restablecer", done: "Listo", close: "Cerrar",
+        achUnlocked: "LOGRO DESBLOQUEADO", pressKey: "Pulsa una tecla...",
+        crownBadge: "👑 GRAN MAESTRO ORIGAMI 100%",
+        hud: { move: "Mover", jump: "Saltar/Planear", slam: "Golpe", dash: "Impulso", shrine: "Santuario", music: "Música", menu: "Menú" },
+        actions: { left: "Mover Izquierda", right: "Mover Derecha", jump: "Saltar / Planear", slam: "Golpe al Suelo", dash: "Impulso Origami", respawn: "Volver al Santuario", music: "Alternar Música" },
+        ach: {
+            first_fold: ["Primer Pliegue", "Da tu primer salto en el mundo de papel."],
+            paper_cut: ["Corte de Papel", "Aplasta a tu primer enemigo de tinta."],
+            pest_control: ["Control de Plagas", "Aplasta 5 criaturas de tinta en todo el reino."],
+            frequent_flyer: ["Viajero Frecuente", "Desenrolla el pergamino del Planeador Origami."],
+            heavy_metal: ["Origami Heavy Metal", "Domina el pergamino del Golpe Rompepiedras."],
+            now_you_see_me: ["Ahora Me Ves", "Aprende la técnica del Impulso Origami."],
+            no_gravity: ["¿Gravedad? Ni Idea", "Consigue los 3 pergaminos de habilidades ancestrales."],
+            seal_team: ["Equipo Sello 15", "Reúne los 15 Sellos de Oro ocultos por el mundo."],
+            shogun_slayer: ["La Peor Pesadilla del Shogún", "Derrota al Shogún de Tinta en la Ciudadela Carmesí."],
+            void_tourist: ["Turista del Vacío", "Haz una excursión no planeada hacia el abismo."],
+            secret_konami: ["Arriba, Arriba, Abajo, Abajo...", "Introduce el código legendario para vestir la Túnica Dorada."],
+            secret_boat: ["Navegación Tranquila", "Encuentra el velero de origami secreto tras el acantilado oeste."],
+            secret_crane: ["Modo Estatua", "Quédate quieto hasta que una grulla de papel se pose en tu capucha."],
+            secret_bonsai: ["404: Gravedad No Encontrada", "Descubre el pedestal bonsái secreto sobre la Ciudadela."],
+            secret_sky: ["Firma en las Alturas", "Asciende hasta la isla flotante más alta del Reino Celestial."],
+            secret_all_deaths: ["Víctima de Igualdad de Oportunidades", "Sé derrotado por cada tipo de enemigo del reino (Mancha, Espinoso, Rana, Grulla, Avispa y Shogún de Tinta)."]
         }
     },
     ru: {
-        scoreLabel: "Итоговый Счёт",
-        subtitle: "Приключение Оригами и Туши", play: "Играть / Продолжить", reset: "Новая Игра",
-        namePrompt: "Герой, как твоё имя?", namePlaceholder: "Введите ваше имя...", startJourney: "Начать Путь",
-        defaultHero: "Путник",
-        seals: "Золотые Печати", saved: "Святилище Сохранено!", bossName: "СЁГУН ТУШИ", bossDefeated: "СЁГУН ТУШИ ПОВЕРЖЕН!",
-        controls: "Движение: A/D • Прыжок: W/Пробел • Полёт: Удерж. прыжок • Удар: S/Вниз • Рывок: Q/E • Святилище: R • Музыка: B • Меню: M",
-        creditsTitle: "INKBOUND — ВЕЛИКИЙ МАСТЕР",
-        creditsLines: [
-            "Поздравляем, {NAME}!",
-            "Все 15 Императорских Золотых Печатей Восстановлены!",
-            "Создано StriderTheLiar • © 2026",
-            "ОТКРЫТО НОВОЕ ЦАРСТВО: НЕБЕСНЫЙ БУМАЖНЫЙ МИР",
-            "Идите направо мимо Святилища Цитадели, чтобы взойти на Небесный Мост!",
-            "[ Нажмите Пробел или Enter, чтобы войти в Небесный Мир ]"
-        ],
-        regions: {
-            meadows: "СЛОЖЕННЫЕ ЛУГА", bamboo: "ШЕПЧУЩИЙ БАМБУК",
-            inkwell: "ГЛУБИНЫ ЧЕРНИЛЬНИЦЫ", cloud: "ПИКИ ОБЛАЧНЫХ СВИТКОВ",
-            citadel: "БАГРОВАЯ ЦИТАДЕЛЬ", celestial: "НЕБЕСНЫЙ БУМАЖНЫЙ МИР"
-        },
-        abilities: {
-            glide: "ИЗУЧЕНО: СКЛАДКА ВЕТРА (Удерживайте Прыжок в воздухе для планирования!)",
-            slam: "ИЗУЧЕНО: КАМЕННАЯ СКЛАДКА (Нажмите Вниз в воздухе, чтобы пробить треснувший пол!)",
-            dash: "ИЗУЧЕНО: РЫВОК ОРИГАМИ (Нажмите Q или E для рывка вперёд!)"
-        },
-        npcs: {
-            crane1: "Добро пожаловать на Сложенные Луга! Коснитесь Святилищ-Фонарей, чтобы сохранить игру и восстановить сердца.",
-            frog1: "Ква! Прыгайте на Кляксы сверху, чтобы расплющить их как бумагу! Остерегайтесь шипастых клякс.",
-            crane2: "Вы нашли Свиток Ветра! Удерживайте Прыжок в воздухе, чтобы парить в восходящих потоках!",
-            spirit1: "Внизу лежат Глубины Чернильницы. Исследуйте обе стороны пещеры в поисках Золотых Печатей!",
-            elder1: "Посмотрите ввысь! Движущиеся бамбуковые платформы ведут к Пикам и Свитку Рывка!",
-            guard1: "Вы справились, Великий Мастер! Перейдите Золотой Небесный Мост справа в Небесный Бумажный Мир!"
+        optionsBtn: "Настройки и Клавиши", achBtn: "Достижения",
+        optionsTitle: "Настройки и Клавиши", masterVol: "Общая Громкость",
+        resetKeys: "Сбросить", done: "Готово", close: "Закрыть",
+        achUnlocked: "ДОСТИЖЕНИЕ ОТКРЫТО", pressKey: "Нажмите клавишу...",
+        crownBadge: "👑 ВЕЛИКИЙ МАСТЕР ОРИГАМИ 100%",
+        hud: { move: "Движ.", jump: "Прыжок/Полёт", slam: "Удар", dash: "Рывок", shrine: "Святилище", music: "Музыка", menu: "Меню" },
+        actions: { left: "Влево", right: "Вправо", jump: "Прыжок / Планирование", slam: "Удар Вниз", dash: "Рывок Оригами", respawn: "К Святилищу", music: "Вкл/Выкл Музыку" },
+        ach: {
+            first_fold: ["Первая Складка", "Совершите свой самый первый прыжок в бумажном мире."],
+            paper_cut: ["Порез Бумагой", "Расплющите своего первого чернильного врага."],
+            pest_control: ["Борьба с Вредителями", "Расплющите 5 чернильных существ в королевстве."],
+            frequent_flyer: ["Частый Пассажир", "Разверните свиток Бумажного Планера."],
+            heavy_metal: ["Тяжёлый Металл Оригами", "Освойте свиток Каменного Удара."],
+            now_you_see_me: ["Теперь Ты Меня Видишь", "Изучите технику Рывка Оригами."],
+            no_gravity: ["Гравитация? Не Слышал", "Соберите все 3 древних свитка способностей."],
+            seal_team: ["Отряд Печатей 15", "Соберите все 15 Золотых Печатей, спрятанных в мире."],
+            shogun_slayer: ["Худший Кошмар Сёгуна", "Победите Сёгуна Туши в Багровой Цитадели."],
+            void_tourist: ["Турист Бездны", "Совершите незапланированную экскурсию в пропасть."],
+            secret_konami: ["Вверх, Вверх, Вниз, Вниз...", "Введите легендарный код, чтобы надеть Золотое Одеяние Мастера."],
+            secret_boat: ["Попутный Ветер", "Найдите тайный парусник оригами за западным утёсом."],
+            secret_crane: ["Режим Статуи", "Стойте неподвижно, пока бумажный журавлик не сядет на ваш капюшон."],
+            secret_bonsai: ["404: Гравитация Не Найдена", "Найдите тайный пьедестал бонсай высоко над Цитаделью."],
+            secret_sky: ["Автограф в Облаках", "Поднимитесь на самый высокий парящий остров Небесного Мира."],
+            secret_all_deaths: ["Жертва Равных Возможностей", "Потерпите поражение от каждого вида врагов (Клякса, Шипастый, Лягушка, Журавль, Оса и Сёгун Туши)."]
         }
     },
     pt: {
-        scoreLabel: "Pontuação Final",
-        subtitle: "Uma Aventura de Origami e Tinta", play: "Jogar / Continuar", reset: "Novo Jogo",
-        namePrompt: "Herói, qual é o seu nome?", namePlaceholder: "Digite seu nome...", startJourney: "Iniciar Jornada",
-        defaultHero: "Viajante",
-        seals: "Selos de Ouro", saved: "Santuário Salvo!", bossName: "O XOGUM DA TINTA", bossDefeated: "XOGUM DA TINTA DERROTADO!",
-        controls: "Mover: A/D • Pular: W/Espaço • Planar: Segurar Pulo • Impacto: S/Baixo • Impulso: Q/E • Santuário: R • Música: B • Menu: M",
-        creditsTitle: "INKBOUND — GRÃO-MESTRE",
-        creditsLines: [
-            "Parabéns, {NAME}!",
-            "Todos os 15 Selos Imperiais de Ouro Restaurados!",
-            "Criado e Dobrado por StriderTheLiar • © 2026",
-            "NOVO REINO DESBLOQUEADO: O REINO CELESTIAL DE PAPEL",
-            "Siga à direita após o Santuário da Cidadela para subir a Ponte Celestial!",
-            "[ Pressione Espaço ou Enter para Entrar no Reino Celestial ]"
-        ],
-        regions: {
-            meadows: "OS PRADOS DOBRADOS", bamboo: "BAMBU SUSSURRANTE",
-            inkwell: "AS PROFUNDEZAS DO TINTEIRO", cloud: "PICOS DOS PERGAMINHOS-NUVEM",
-            citadel: "A CIDADELA CARMESIM", celestial: "O REINO CELESTIAL DE PAPEL"
-        },
-        abilities: {
-            glide: "APRENDIDO: DOBRA DARDO-DO-VENTO (Segure Pulo no ar para planar!)",
-            slam: "APRENDIDO: DOBRA QUEBRA-PEDRA (Pressione Baixo no ar para quebrar pisos rachados!)",
-            dash: "APRENDIDO: IMPULSO DE ORIGAMI (Pressione Q ou E para avançar rápido!)"
-        },
-        npcs: {
-            crane1: "Bem-vindo aos Prados Dobrados! Toque nos Santuários-Lanterna para salvar o progresso e restaurar corações.",
-            frog1: "Coax! Pule sobre as Manchas de Tinta por cima para achatá-las como papel! Cuidado com as espinhosas.",
-            crane2: "Você encontrou o Pergaminho Dardo-do-Vento! Segure Pulo no ar para planar nas correntes de ar!",
-            spirit1: "Abaixo ficam as Profundezas do Tinteiro. Explore os dois lados da caverna atrás de Selos de Ouro!",
-            elder1: "Olhe para o céu! As plataformas de bambu levam aos Picos e ao Pergaminho de Impulso!",
-            guard1: "Você conseguiu, Grão-Mestre! Atravesse a Ponte Celestial Dourada à direita para explorar o Reino Celestial!"
+        optionsBtn: "Opções e Teclas", achBtn: "Conquistas",
+        optionsTitle: "Opções e Teclas", masterVol: "Volume Principal",
+        resetKeys: "Restaurar Padrão", done: "Concluído", close: "Fechar",
+        achUnlocked: "CONQUISTA DESBLOQUEADA", pressKey: "Pressione uma tecla...",
+        crownBadge: "👑 GRÃO-MESTRE ORIGAMI 100%",
+        hud: { move: "Mover", jump: "Pulo/Planar", slam: "Impacto", dash: "Impulso", shrine: "Santuário", music: "Música", menu: "Menu" },
+        actions: { left: "Mover para Esquerda", right: "Mover para Direita", jump: "Pular / Planar", slam: "Impacto no Chão", dash: "Impulso de Origami", respawn: "Voltar ao Santuário", music: "Alternar Música" },
+        ach: {
+            first_fold: ["Primeira Dobra", "Dê o seu primeiríssimo salto no mundo de papel."],
+            paper_cut: ["Corte de Papel", "Esmague seu primeiro inimigo de tinta."],
+            pest_control: ["Controle de Pragas", "Achate 5 criaturas de tinta pelo reino."],
+            frequent_flyer: ["Passageiro Frequente", "Desenrole o pergaminho do Planador de Origami."],
+            heavy_metal: ["Origami Heavy Metal", "Domine o pergaminho do Impacto Quebra-Pedra."],
+            now_you_see_me: ["Agora Você Me Vê", "Aprenda a técnica do Impulso de Origami."],
+            no_gravity: ["Gravidade? Nunca Ouvi Falar", "Colete todos os 3 pergaminhos de habilidades ancestrais."],
+            seal_team: ["Equipe Selo 15", "Reúna todos os 15 Selos de Ouro escondidos pelo mundo."],
+            shogun_slayer: ["O Pior Pesadelo do Xogum", "Derrote o Xogum da Tinta na Cidadela Carmesim."],
+            void_tourist: ["Turista do Abismo", "Faça um passeio não planejado direto para o abismo."],
+            secret_konami: ["Cima, Cima, Baixo, Baixo...", "Digite o código lendário para vestir o Manto Dourado."],
+            secret_boat: ["Navegação Tranquila", "Encontre o veleiro de origami secreto além do penhasco oeste."],
+            secret_crane: ["Modo Estátua", "Fique totalmente imóvel até um grou de papel pousar no seu capuz."],
+            secret_bonsai: ["404: Gravidade Não Encontrada", "Descubra o pedestal bonsai secreto bem acima da Cidadela."],
+            secret_sky: ["Assinatura nas Alturas", "Suba até a ilha flutuante mais alta do Reino Celestial."],
+            secret_all_deaths: ["Vítima de Oportunidades Iguais", "Seja derrotado por cada tipo de inimigo do reino (Mancha, Espinhoso, Sapo, Grou, Vespa e Xogum da Tinta)."]
         }
     },
     ja: {
-        scoreLabel: "最終スコア",
-        subtitle: "折り紙と墨の冒険", play: "プレイ / 続きから", reset: "最初から",
-        namePrompt: "勇者よ、あなたの名は？", namePlaceholder: "名前を入力...", startJourney: "旅を始める",
-        defaultHero: "旅人",
-        seals: "金の印章", saved: "祠に記録しました！", bossName: "墨将軍", bossDefeated: "墨将軍を討伐した！",
-        controls: "移動: A/D • ジャンプ: W/Space • 滑空: ジャンプ長押し • 急降下: S/↓ • 疾風: Q/E • 祠へ戻る: R • 音楽: B • メニュー: M",
-        creditsTitle: "INKBOUND — 折り紙の達人",
-        creditsLines: [
-            "おめでとう、{NAME}！",
-            "15個の黄金の印章がすべて蘇った！",
-            "制作: StriderTheLiar • © 2026",
-            "新領域解放：天上の折り紙界",
-            "城塞の祠の右にある黄金の天橋を渡り、天空へ昇ろう！",
-            "[ Space または Enter で天上の折り紙界へ ]"
-        ],
-        regions: {
-            meadows: "折り紙の草原", bamboo: "ささやきの竹林",
-            inkwell: "墨壺の深淵", cloud: "雲巻物の峰",
-            citadel: "紅蓮の城塞", celestial: "天上の折り紙界"
-        },
-        abilities: {
-            glide: "習得：風矢の折り（空中でジャンプ長押しで滑空！）",
-            slam: "習得：石割りの折り（空中で下キーを押してひび割れた床を破壊！）",
-            dash: "習得：折り紙疾風駆け（Q または E で高速ダッシュ！）"
-        },
-        npcs: {
-            crane1: "折り紙の草原へようこそ！灯籠の祠に触れると記録と体力の回復ができます。",
-            frog1: "ケロケロ！墨の魔物は上から踏むと紙のようにペチャンコにできるぞ！トゲ付きには注意だ。",
-            crane2: "風矢の巻物を見つけたね！空中でジャンプを長押しすると上昇気流に乗って滑空できるよ！",
-            spirit1: "この下には墨壺の深淵が広がっている。左右の奥まで探索して金の印章を探そう！",
-            elder1: "空を見上げよ！動く竹の足場を渡れば、雲巻物の峰と疾風駆けの巻物に辿り着ける！",
-            guard1: "見事だ、達人よ！右の黄金の天橋を渡り、天上の折り紙界を探索するがよい！"
+        optionsBtn: "設定・キー配置", achBtn: "実績",
+        optionsTitle: "設定・キー配置", masterVol: "マスター音量",
+        resetKeys: "初期設定に戻す", done: "完了", close: "閉じる",
+        achUnlocked: "実績解除", pressKey: "キーを押してください...",
+        crownBadge: "👑 100% 折り紙グランドマスター",
+        hud: { move: "移動", jump: "ジャンプ/滑空", slam: "急降下", dash: "疾風", shrine: "祠へ", music: "音楽", menu: "メニュー" },
+        actions: { left: "左へ移動", right: "右へ移動", jump: "ジャンプ / 滑空", slam: "急降下スタンプ", dash: "折り紙疾風駆け", respawn: "祠へ戻る", music: "BGMオン/オフ" },
+        ach: {
+            first_fold: ["最初の一折り", "折り紙の世界へ最初の一歩を踏み出す。"],
+            paper_cut: ["紙一重の勝利", "最初の墨の魔物を踏みつぶす。"],
+            pest_control: ["墨の害虫駆除", "王国中の墨の魔物を5体ペチャンコにする。"],
+            frequent_flyer: ["マイレージ上級会員", "風矢の滑空巻物を手に入れる。"],
+            heavy_metal: ["ヘヴィメタル折り紙", "石割りの急降下巻物を習得する。"],
+            now_you_see_me: ["神出鬼没", "折り紙疾風駆けの技を習得する。"],
+            no_gravity: ["重力？聞いたことないね", "3つの古代の巻物をすべて集める。"],
+            seal_team: ["シールチーム15", "世界中に隠された15個の金の印章をすべて集める。"],
+            shogun_slayer: ["墨将軍の最悪の悪夢", "紅蓮の城塞で墨将軍を打ち倒す。"],
+            void_tourist: ["奈落の観光客", "予定外の奈落観光ツアーへ旅立つ。"],
+            secret_konami: ["上、上、下、下…", "伝説のコマンドを入力し、黄金の達人装束を纏う。"],
+            secret_boat: ["順風満帆", "西の崖の向こうにある秘密の折り紙ヨットを見つける。"],
+            secret_crane: ["銅像モード", "折り鶴がフードに止まるまで微動だにせず立ち続ける。"],
+            secret_bonsai: ["404: 重力が見つかりません", "城塞の上空にある秘密の盆栽台座を発見する。"],
+            secret_sky: ["天空のサイン", "天上の折り紙界で最も高い浮島へ昇りつめる。"],
+            secret_all_deaths: ["平等なる犠牲者", "王国中の全種類の敵（墨玉・トゲ・カエル・鶴・ハチ・墨将軍）に倒される。"]
+        }
+    },
+    zh: {
+        optionsBtn: "设置与按键", achBtn: "成就",
+        optionsTitle: "设置与按键", masterVol: "主音量",
+        resetKeys: "恢复默认", done: "完成", close: "关闭",
+        achUnlocked: "成就已解锁", pressKey: "请按任意键...",
+        crownBadge: "👑 100% 折纸大宗师",
+        hud: { move: "移动", jump: "跳跃/滑翔", slam: "下砸", dash: "疾风冲刺", shrine: "神社", music: "音乐", menu: "菜单" },
+        actions: { left: "向左移动", right: "向右移动", jump: "跳跃 / 滑翔", slam: "千斤下砸", dash: "折纸疾风冲刺", respawn: "返回神社", music: "开关背景音乐" },
+        ach: {
+            first_fold: ["初折之跃", "在折纸世界中迈出你的第一跃。"],
+            paper_cut: ["纸锋一击", "踩扁你的第一个墨团敌人。"],
+            pest_control: ["除墨专家", "在王国中踩扁5只墨水怪物。"],
+            frequent_flyer: ["常旅客会员", "展开风矢滑翔卷轴。"],
+            heavy_metal: ["重金属折纸", "掌握碎石下砸卷轴。"],
+            now_you_see_me: ["神出鬼没", "学会折纸疾风冲刺技巧。"],
+            no_gravity: ["重力？没听说过", "集齐全部3卷古老能力卷轴。"],
+            seal_team: ["15印章特遣队", "收集隐藏在世界各地的全部15枚金印章。"],
+            shogun_slayer: ["墨将军的噩梦", "在绯红要塞击败墨将军。"],
+            void_tourist: ["深渊观光客", "来一场计划之外的深渊坠落观光。"],
+            secret_konami: ["上上下下左右左右…", "输入传说秘籍，披上黄金宗师长袍。"],
+            secret_boat: ["一帆风顺", "在西侧悬崖之外发现隐藏的折纸帆船。"],
+            secret_crane: ["雕塑模式", "原地一动不动，直到一只纸鹤停在你的兜帽上。"],
+            secret_bonsai: ["404：未找到重力", "在要塞高空发现隐藏的盆栽石台。"],
+            secret_sky: ["云端留名", "登上天界折纸王国最高的浮空纸岛。"],
+            secret_all_deaths: ["雨露均沾的受害者", "被王国中每一种敌人（墨团、尖刺怪、青蛙、纸鹤、黄蜂和墨将军）击败过一次。"]
         }
     },
     ko: {
-        scoreLabel: "최종 점수",
-        subtitle: "종이접기와 먹물의 모험", play: "플레이 / 이어하기", reset: "새로 시작",
-        namePrompt: "영웅이여, 그대의 이름은?", namePlaceholder: "이름을 입력하세요...", startJourney: "여정 시작",
-        defaultHero: "여행자",
-        seals: "황금 인장", saved: "신단 저장 완료!", bossName: "먹물 쇼군", bossDefeated: "먹물 쇼군을 물리쳤다!",
-        controls: "이동: A/D • 점프: W/Space • 활강: 점프 유지 • 내려찍기: S/↓ • 질풍: Q/E • 신단: R • 음악: B • 메뉴: M",
-        creditsTitle: "INKBOUND — 종이접기 대가",
-        creditsLines: [
-            "축하합니다, {NAME}!",
-            "15개의 황금 인장을 모두 되찾았습니다!",
-            "제작: StriderTheLiar • © 2026",
-            "새로운 영역 해금: 천상의 종이 세계",
-            "성채 신단 오른쪽의 황금 하늘다리를 건너 천상으로 올라가세요!",
-            "[ Space 또는 Enter를 눌러 천상의 종이 세계로 입장 ]"
-        ],
-        regions: {
-            meadows: "접힌 초원", bamboo: "속삭이는 대나무 숲",
-            inkwell: "벼루의 심연", cloud: "구름 두루마리 봉우리",
-            citadel: "진홍빛 성채", celestial: "천상의 종이 세계"
-        },
-        abilities: {
-            glide: "습득: 바람화살 접기 (공중에서 점프 키를 누르고 있으면 활강!)",
-            slam: "습득: 바위깨기 접기 (공중에서 아래 키를 눌러 금 간 바닥 파괴!)",
-            dash: "습득: 종이 질풍 돌진 (Q 또는 E 키로 전방 고속 돌진!)"
-        },
-        npcs: {
-            crane1: "접힌 초원에 오신 것을 환영합니다! 등불 신단에 닿으면 진행 상황이 저장되고 하트가 회복됩니다.",
-            frog1: "개굴! 먹물 방울을 위에서 밟으면 종이처럼 납작해집니다! 가시 달린 적은 조심하세요.",
-            crane2: "바람화살 두루마리를 찾았군요! 공중에서 점프 키를 유지해 상승 기류를 타고 활강하세요!",
-            spirit1: "아래에는 벼루의 심연이 펼쳐져 있습니다. 동굴 양쪽을 모두 탐험해 황금 인장을 찾으세요!",
-            elder1: "하늘을 보게! 움직이는 대나무 발판을 타고 구름 봉우리와 질풍 두루마리를 찾아가게!",
-            guard1: "해냈군요, 대가여! 오른쪽의 황금 하늘다리를 건너 천상의 종이 세계를 탐험하세요!"
+        optionsBtn: "설정 및 키 지정", achBtn: "업적",
+        optionsTitle: "설정 및 키 지정", masterVol: "전체 음량",
+        resetKeys: "기본값 초기화", done: "완료", close: "닫기",
+        achUnlocked: "업적 달성", pressKey: "키를 누르세요...",
+        crownBadge: "👑 100% 종이접기 그랜드 마스터",
+        hud: { move: "이동", jump: "점프/활강", slam: "찍기", dash: "질풍", shrine: "신단", music: "음악", menu: "메뉴" },
+        actions: { left: "왼쪽 이동", right: "오른쪽 이동", jump: "점프 / 활강", slam: "내려찍기", dash: "종이 질풍 돌진", respawn: "신단으로 복귀", music: "배경음악 켜기/끄기" },
+        ach: {
+            first_fold: ["첫 번째 접기", "종이 세계에서 첫 번째 도약을 내딛으세요."],
+            paper_cut: ["종이에 베임", "첫 번째 먹물 방울 적을 밟아 납작하게 만드세요."],
+            pest_control: ["먹물 방역반", "왕국 전역에서 먹물 생명체 5마리를 납작하게 만드세요."],
+            frequent_flyer: ["항공 마일리지 우수회원", "바람화살 활강 두루마리를 펼치세요."],
+            heavy_metal: ["헤비메탈 종이접기", "바위깨기 내려찍기 두루마리를 통달하세요."],
+            now_you_see_me: ["동에 번쩍 서에 번쩍", "종이 질풍 돌진 기술을 배우세요."],
+            no_gravity: ["중력? 그게 뭐죠?", "3개의 고대 능력 두루마리를 모두 모으세요."],
+            seal_team: ["실 팀 15", "세계 곳곳에 숨겨진 15개의 황금 인장을 모두 모으세요."],
+            shogun_slayer: ["먹물 쇼군의 최악의 악몽", "진홍빛 성채에서 먹물 쇼군을 물리치세요."],
+            void_tourist: ["심연 관광객", "계획에 없던 심연 추락 관광을 떠나세요."],
+            secret_konami: ["위, 위, 아래, 아래...", "전설의 커맨드를 입력해 황금 대가 로브를 걸치세요."],
+            secret_boat: ["순풍에 돛 달고", "서쪽 절벽 너머에 숨겨진 종이접기 돛단배를 찾으세요."],
+            secret_crane: ["동상 모드", "종이학이 후드 위에 내려앉을 때까지 미동도 없이 서 있으세요."],
+            secret_bonsai: ["404: 중력을 찾을 수 없음", "성채 높은 곳에 숨겨진 분재 받침대를 발견하세요."],
+            secret_sky: ["하늘 끝 서명", "천상의 종이 세계에서 가장 높은 부유섬에 오르세요."],
+            secret_all_deaths: ["기회균등 피해자", "왕국의 모든 적 유형(먹물, 가시, 개구리, 학, 말벌, 먹물 쇼군)에게 패배하세요."]
         }
     },
     tr: {
-        scoreLabel: "Final Puanı",
-        subtitle: "Bir Origami ve Mürekkep Macerası", play: "Oyna / Devam Et", reset: "Yeni Kayıt",
-        namePrompt: "Kahraman, adın nedir?", namePlaceholder: "Adını gir...", startJourney: "Yolculuğa Başla",
-        defaultHero: "Gezgin",
-        seals: "Altın Mühürler", saved: "Tapınak Kaydedildi!", bossName: "MÜREKKEP ŞOGUNU", bossDefeated: "MÜREKKEP ŞOGUNU YENİLDİ!",
-        controls: "Hareket: A/D • Zıpla: W/Boşluk • Süzül: Zıplamayı Tut • Çarpma: S/Aşağı • Atılma: Q/E • Tapınak: R • Müzik: B • Menü: M",
-        creditsTitle: "INKBOUND — BÜYÜK USTA",
-        creditsLines: [
-            "Tebrikler, {NAME}!",
-            "15 İmparatorluk Altın Mührünün Tamamı Kurtarıldı!",
-            "Yapan ve Katlayan: StriderTheLiar • © 2026",
-            "YENİ DİYAR AÇILDI: GÖKSEL KAĞIT DİYARI",
-            "Gökyüzü Köprüsü’ne çıkmak için Kale Tapınağı’nın sağına ilerle!",
-            "[ Göksel Diyara girmek için Boşluk veya Enter’a bas ]"
-        ],
-        regions: {
-            meadows: "KATLANMIŞ ÇAYIRLAR", bamboo: "FISILDAYAN BAMBU",
-            inkwell: "HOKKA DERİNLİKLERİ", cloud: "BULUT-PARŞÖMEN ZİRVELERİ",
-            citadel: "KIZIL KALE", celestial: "GÖKSEL KAĞIT DİYARI"
-        },
-        abilities: {
-            glide: "ÖĞRENİLDİ: RÜZGAR OKU KATLAMASI (Süzülmek için havada Zıplama tuşunu basılı tut!)",
-            slam: "ÖĞRENİLDİ: TAŞ KIRAN KATLAMASI (Çatlak zeminleri kırmak için havada Aşağı tuşuna bas!)",
-            dash: "ÖĞRENİLDİ: ORİGAMİ FIRTINA ATILIMI (İleri atılmak için Q veya E tuşuna bas!)"
-        },
-        npcs: {
-            crane1: "Katlanmış Çayırlar’a hoş geldin! İlerlemeyi kaydetmek ve kalplerini yenilemek için Fener Tapınaklarına dokun.",
-            frog1: "Vrak! Mürekkep Lekelerini kağıt gibi düzleştirmek için üzerlerine zıpla! Dikenli olanlara dikkat et.",
-            crane2: "Rüzgar Oku Parşömeni’ni buldun! Hava akımlarında süzülmek için havada Zıplama tuşunu basılı tut!",
-            spirit1: "Aşağıda Hokka Derinlikleri uzanıyor. Altın Mühürler için mağaranın her iki tarafını da keşfet!",
-            elder1: "Gökyüzüne bak! Hareketli bambu platformlar Bulut Zirveleri’ne ve Atılma Parşömeni’ne çıkar!",
-            guard1: "Başardın, Büyük Usta! Göksel Kağıt Diyarı’nı keşfetmek için sağdaki Altın Gökyüzü Köprüsü’nden geç!"
+        optionsBtn: "Seçenekler ve Tuşlar", achBtn: "Başarımlar",
+        optionsTitle: "Seçenekler ve Tuşlar", masterVol: "Ana Ses Düzeyi",
+        resetKeys: "Varsayılana Dön", done: "Tamam", close: "Kapat",
+        achUnlocked: "BAŞARIM AÇILDI", pressKey: "Bir tuşa basın...",
+        crownBadge: "👑 %100 ORİGAMİ BÜYÜK USTASI",
+        hud: { move: "Hareket", jump: "Zıpla/Süzül", slam: "Çarpma", dash: "Atılma", shrine: "Tapınak", music: "Müzik", menu: "Menü" },
+        actions: { left: "Sola Git", right: "Sağa Git", jump: "Zıpla / Süzül", slam: "Yere Çarpma", dash: "Origami Atılımı", respawn: "Tapınağa Dön", music: "Müziği Aç/Kapat" },
+        ach: {
+            first_fold: ["İlk Katlama", "Kağıt dünyasındaki ilk sıçrayışını yap."],
+            paper_cut: ["Kağıt Kesiği", "İlk mürekkep lekesi düşmanını ez."],
+            pest_control: ["Haşere Kontrolü", "Diyardaki 5 mürekkep yaratığını dümdüz et."],
+            frequent_flyer: ["Sık Uçan Yolcu", "Rüzgar Oku Planör parşömenini aç."],
+            heavy_metal: ["Heavy Metal Origami", "Taş Kıran Çarpma parşömeninde ustalaş."],
+            now_you_see_me: ["Bir Varsın Bir Yoksun", "Origami Fırtına Atılımı tekniğini öğren."],
+            no_gravity: ["Yerçekimi mi? Hiç Duymadım", "3 kadim yetenek parşömeninin tamamını topla."],
+            seal_team: ["Mühür Timi 15", "Dünyanın dört bir yanına gizlenmiş 15 Altın Mührü topla."],
+            shogun_slayer: ["Şogunun En Kötü Kabusu", "Kızıl Kale’de Mürekkep Şogunu’nu yen."],
+            void_tourist: ["Boşluk Turisti", "Uçuruma doğru plansız bir gezi turuna çık."],
+            secret_konami: ["Yukarı, Yukarı, Aşağı, Aşağı...", "Altın Usta Cübbesini giymek için efsanevi kodu gir."],
+            secret_boat: ["Sakin Denizler", "Batı uçurumunun ötesindeki gizli origami yelkenliyi bul."],
+            secret_crane: ["Heykel Modu", "Kapüşonuna bir kağıt turna konana kadar kıpırdamadan dur."],
+            secret_bonsai: ["404: Yerçekimi Bulunamadı", "Kalenin yükseklerindeki gizli bonsai kaidesini keşfet."],
+            secret_sky: ["Gökyüzü İmzası", "Göksel Kağıt Diyarı’ndaki en yüksek uçan adaya çık."],
+            secret_all_deaths: ["Eşit Fırsat Kurbanı", "Diyardaki her düşman türüne (Leke, Dikenli, Kurbağa, Turna, Eşek Arısı ve Mürekkep Şogunu) yenil."]
         }
     }
 };

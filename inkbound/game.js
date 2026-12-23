@@ -79,8 +79,11 @@ function processAchQueue() {
     const el = document.getElementById('ach-toast');
     if (!el) return;
     achShowing = true;
-    document.getElementById('ach-toast-title').textContent = item.title;
-    document.getElementById('ach-toast-desc').textContent = item.desc;
+    const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[currentLang]) || EXTRA_I18N.en;
+    const pair = (ex.ach && ex.ach[item.id]) || [item.title, item.desc];
+    document.querySelector('.ach-toast-kicker').textContent = ex.achUnlocked;
+    document.getElementById('ach-toast-title').textContent = pair[0];
+    document.getElementById('ach-toast-desc').textContent = pair[1];
     el.classList.remove('hidden');
     setTimeout(() => {
         el.classList.add('hidden');

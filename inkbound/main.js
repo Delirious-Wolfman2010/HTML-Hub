@@ -53,8 +53,9 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     }
 
     ctx.fillStyle = (inDepths || inCitadel) ? 'rgba(255,250,240,0.75)' : 'rgba(43,33,24,0.82)';
+    const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[currentLang]) || EXTRA_I18N.en;
     const fmt = act => (keybinds[act] || []).map(c => c.replace('Key', '').replace('Arrow', '')).join('/');
-    const dynControls = `Move: ${fmt('left')}/${fmt('right')} • Jump/Glide: ${fmt('jump')} • Slam: ${fmt('slam')} • Dash: ${fmt('dash')} • Shrine: ${fmt('respawn')} • Music: ${fmt('music')} • Menu: M`;
+    const dynControls = `${ex.hud.move}: ${fmt('left')}/${fmt('right')} • ${ex.hud.jump}: ${fmt('jump')} • ${ex.hud.slam}: ${fmt('slam')} • ${ex.hud.dash}: ${fmt('dash')} • ${ex.hud.shrine}: ${fmt('respawn')} • ${ex.hud.music}: ${fmt('music')} • ${ex.hud.menu}: M`;
     ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(dynControls, w / 2, h - 18);
 
     if (bannerTimer > 0 && !showCredits) {
@@ -207,6 +208,22 @@ document.getElementById('btn-reset').addEventListener('click', () => {
     promptHeroName();
 });
 
+const _origApplyLanguage = applyLanguage;
+applyLanguage = function(lang) {
+    _origApplyLanguage(lang);
+    const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[lang]) || EXTRA_I18N.en;
+    const optBtn = document.getElementById('btn-options'); if (optBtn) optBtn.textContent = ex.optionsBtn;
+    const achBtn = document.getElementById('btn-achievements'); if (achBtn) achBtn.textContent = ex.achBtn;
+    const optH2 = document.querySelector('#options-modal h2'); if (optH2) optH2.textContent = ex.optionsTitle;
+    const volLbl = document.querySelector('label[for="volume-slider"]');
+    if (volLbl) volLbl.innerHTML = `${ex.masterVol}: <span id="volume-val">${Math.round(masterVolume * 100)}%</span>`;
+    const rstKeys = document.getElementById('btn-reset-keys'); if (rstKeys) rstKeys.textContent = ex.resetKeys;
+    const clsOpt = document.getElementById('btn-close-options'); if (clsOpt) clsOpt.textContent = ex.done;
+    const clsAch = document.getElementById('btn-close-ach'); if (clsAch) clsAch.textContent = ex.close;
+    const achH2 = document.querySelector('#achievements-modal h2');
+    if (achH2) achH2.innerHTML = `${ex.achBtn} <span id="ach-count" style="font-size: 1rem; color: #5c4b3b;"></span>`;
+    const crown = document.getElementById('crown-badge'); if (crown) crown.textContent = ex.crownBadge;
+};
 applyLanguage(currentLang);
 loop();
 
@@ -240,10 +257,11 @@ function renderKeybindsUI() {
         const row = document.createElement('div');
         row.className = 'kb-row';
         const label = document.createElement('span');
-        label.textContent = ACTION_LABELS[act];
+        const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[currentLang]) || EXTRA_I18N.en;
+        label.textContent = ex.actions[act] || ACTION_LABELS[act];
         const btn = document.createElement('button');
         btn.className = 'kb-btn' + (listeningAction === act ? ' listening' : '');
-        btn.textContent = listeningAction === act ? 'Press a key...' : (keybinds[act] || []).map(formatKeyCode).join(' / ');
+        btn.textContent = listeningAction === act ? ex.pressKey : (keybinds[act] || []).map(formatKeyCode).join(' / ');
         btn.onclick = () => { playSfx('fold'); listeningAction = act; renderKeybindsUI(); };
         row.appendChild(label); row.appendChild(btn); box.appendChild(row);
     });
@@ -281,12 +299,14 @@ function renderAchievementsUI() {
         const isUnlocked = unlocked.includes(a.id);
         const card = document.createElement('div');
         card.className = 'ach-card' + (isUnlocked ? '' : (a.secret ? ' secret-locked' : ' locked'));
+        const ex = (typeof EXTRA_I18N !== 'undefined' && EXTRA_I18N[currentLang]) || EXTRA_I18N.en;
+        const pair = (ex.ach && ex.ach[a.id]) || [a.title, a.desc];
         const tEl = document.createElement('div');
         tEl.className = 'ach-title';
-        tEl.textContent = (!isUnlocked && a.secret) ? '???' : (isUnlocked ? `★ ${a.title}` : a.title);
+        tEl.textContent = (!isUnlocked && a.secret) ? '???' : (isUnlocked ? `★ ${pair[0]}` : pair[0]);
         const dEl = document.createElement('div');
         dEl.className = 'ach-desc';
-        dEl.textContent = (!isUnlocked && a.secret) ? '???' : a.desc;
+        dEl.textContent = (!isUnlocked && a.secret) ? '???' : pair[1];
         card.appendChild(tEl); card.appendChild(dEl); grid.appendChild(card);
     });
 }
