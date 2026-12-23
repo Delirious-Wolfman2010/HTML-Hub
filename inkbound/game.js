@@ -230,7 +230,7 @@ window.addEventListener('keydown', e => {
     }
     if (!isPlaying) return;
     if (showCredits) {
-        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+        if (e.code === 'KeyR' || e.code === 'KeyM' || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape' || isActionKey('respawn', e.code)) {
             showCredits = false; playSfx('shrine');
             showBanner(I18N[currentLang].regions.celestial, 240);
         }
@@ -724,3 +724,11 @@ function syncSaveAchievements() {
     if (saveData.bossDefeated) unlockAchievement('shogun_slayer');
 }
 setTimeout(syncSaveAchievements, 250);
+
+
+canvas.addEventListener('pointerdown', () => {
+    if (isPlaying && showCredits) {
+        showCredits = false; playSfx('shrine');
+        showBanner(I18N[currentLang].regions.celestial, 240);
+    }
+});
