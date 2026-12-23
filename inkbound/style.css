@@ -132,3 +132,5 @@ h1 { font-size: 4rem; letter-spacing: 8px; color: #1f1914; text-shadow: 2px 2px 
 .ach-toast-desc {
     font-size: 0.78rem; color: #e6d8be; line-height: 1.25;
 }
+
+#crown-badge.hidden { display: none !important; }
