@@ -9,30 +9,30 @@
 <body>
     <canvas id="game"></canvas>
     <div id="overlay">
-        <div class="scroll-panel">
+        <div class="title-stamp">
             <h1>INKBOUND</h1>
-            <p class="subtitle" id="ui-subtitle">An Origami & Ink Adventure</p>
-            <div class="lang-row" id="lang-row">
-                <button class="lang-btn active" data-lang="en">EN</button>
-                <button class="lang-btn" data-lang="es">ES</button>
-                <button class="lang-btn" data-lang="nl">NL</button>
-                <button class="lang-btn" data-lang="de">DE</button>
-                <button class="lang-btn" data-lang="zh">中文</button>
-            </div>
-            <div class="btn-row">
-                <button id="btn-play" class="primary-btn">Play / Continue</button>
-                <button id="btn-reset" class="secondary-btn">New Save</button>
-            </div>
-            <p class="copyright-tag">© 2026 StriderTheLiar</p>
         </div>
+        <p class="subtitle" id="ui-subtitle">An Origami & Ink Adventure</p>
+        <div class="lang-bar">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="es">ES</button>
+            <button class="lang-btn" data-lang="nl">NL</button>
+            <button class="lang-btn" data-lang="de">DE</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <div class="menu-actions">
+            <button id="btn-play" class="btn-main">Play / Continue</button>
+            <button id="btn-reset" class="btn-secondary">New Save</button>
+        </div>
+        <p class="copyright-tag">© 2026 StriderTheLiar</p>
     </div>
 
     <div id="name-modal" class="hidden">
-        <div class="scroll-panel name-panel">
+        <div class="name-panel">
             <h2 id="name-prompt-title">Hero, what is your name?</h2>
             <input type="text" id="hero-name-input" maxlength="20" placeholder="Enter your name..." autocomplete="off">
-            <div class="btn-row">
-                <button id="btn-confirm-name" class="primary-btn">Begin Journey</button>
+            <div class="menu-actions" style="justify-content:center;">
+                <button id="btn-confirm-name" class="btn-main">Begin Journey</button>
             </div>
         </div>
     </div>
