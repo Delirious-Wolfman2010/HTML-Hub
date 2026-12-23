@@ -18,7 +18,7 @@ const I18N = {
             guard1: "Citadel Guard: Beware! The Ink Shogun awaits just beyond these crimson gates."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Crafted in Folded Paper & Sumi Ink", "Thank you for playing!", "All 15 Gold Seals & Ancient Scrolls await the boldest travelers.", "Press R or Menu to continue exploring."]
+        creditsLines: ["The Folded Realm Restored", "When the Ink Shogun’s dark tide threatened to blot out every page of the realm, {NAME} mastered the three Ancient Scrolls and gathered all 15 Gold Seals.", "With the Crimson Citadel cleansed, golden light once again shines across the folded peaks and paper valleys. Thank you for playing INKBOUND!", "Press Space or Enter to continue exploring."]
     },
     es: {
         confirmReset: "¿Confirmar Reinicio?",
@@ -39,7 +39,7 @@ const I18N = {
             guard1: "Guardia de la Ciudadela: ¡Cuidado! El Shogún de Tinta aguarda tras estas puertas carmesíes."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Creado en Papel Plegado y Tinta Sumi", "¡Gracias por jugar!", "Los 15 Sellos de Oro y pergaminos esperan a los viajeros más valientes.", "Pulsa R o Menú para seguir explorando."]
+        creditsLines: ["El Reino Plegado Restaurado", "Cuando la marea oscura del Shogún de Tinta amenazó con borrar cada página del mundo, {NAME} dominó los tres Pergaminos Antiguos y reunió los 15 Sellos de Oro.", "Con la Ciudadela Carmesí purificada, la luz dorada vuelve a brillar sobre los valles de papel. ¡Gracias por jugar a INKBOUND!", "Pulsa Espacio o Enter para seguir explorando."]
     },
     de: {
         confirmReset: "Zurücksetzen bestätigen?",
@@ -60,7 +60,7 @@ const I18N = {
             guard1: "Zitadellenwache: Vorsicht! Hinter diesen purpurnen Toren wartet der Tinten-Shogun."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Erschaffen aus Gefaltetem Papier & Sumi-Tusche", "Danke fürs Spielen!", "Alle 15 Goldsiegel & Schriftrollen warten auf mutige Reisende.", "Drücke R oder Menü, um weiter zu erkunden."]
+        creditsLines: ["Das Gefaltete Reich ist Gerettet", "Als die dunkle Flut des Tinten-Shoguns jede Seite der Welt zu verschlingen drohte, meisterte {NAME} die drei Uralten Schriftrollen und vereinte alle 15 Goldsiegel.", "Nun da die Purpur-Zitadelle gereinigt ist, strahlt wieder goldenes Licht über die Papiergipfel. Danke fürs Spielen von INKBOUND!", "Drücke Leertaste oder Enter, um weiter zu erkunden."]
     },
     nl: {
         confirmReset: "Reset Bevestigen?",
@@ -81,7 +81,7 @@ const I18N = {
             guard1: "Citadelwachter: Pas op! De Inkt-Shogun wacht achter deze karmozijnen poorten."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Gemaakt van Gevouwen Papier & Sumi-Inkt", "Bedankt voor het spelen!", "Alle 15 Gouden Zegels & Rollen wachten op dappere reizigers.", "Druk op R of Menu om verder te verkennen."]
+        creditsLines: ["Het Gevouwen Rijk Hersteld", "Toen de duistere vloed van de Inkt-Shogun elke bladzijde dreigde uit te wissen, beheerste {NAME} de drie Oude Rollen en verzamelde alle 15 Gouden Zegels.", "Nu de Karmozijnen Citadel is gezuiverd, schijnt het gouden licht weer over de papieren valleien. Bedankt voor het spelen van INKBOUND!", "Druk op Spatie of Enter om verder te verkennen."]
     },
     pt: {
         confirmReset: "Confirmar Reinício?",
@@ -102,7 +102,7 @@ const I18N = {
             guard1: "Guarda da Cidadela: Cuidado! O Xogum da Tinta aguarda além destes portões carmesins."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Feito em Papel Dobrado e Tinta Sumi", "Obrigado por jogar!", "Todos os 15 Selos de Ouro aguardam os viajantes mais corajosos.", "Pressione R ou Menu para continuar explorando."]
+        creditsLines: ["O Reino Dobrado Restaurado", "Quando a maré sombria do Xogum da Tinta ameaçou apagar cada página do mundo, {NAME} dominou os três Pergaminhos Antigos e reuniu os 15 Selos de Ouro.", "Com a Cidadela Carmesim purificada, a luz dourada volta a brilhar sobre os vales de papel. Obrigado por jogar INKBOUND!", "Pressione Espaço ou Enter para continuar explorando."]
     },
     fr: {
         confirmReset: "Confirmer la Réinitialisation ?",
@@ -123,7 +123,7 @@ const I18N = {
             guard1: "Garde de la Citadelle : Prends garde ! Le Shogun d’Encre t’attend derrière ces portes."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Façonné en Papier Plié et Encre Sumi", "Merci d’avoir joué !", "Les 15 Sceaux d’Or et parchemins attendent les voyageurs audacieux.", "Appuyez sur R ou Menu pour continuer l’exploration."]
+        creditsLines: ["Le Royaume Plié Restauré", "Alors que la marée noire du Shogun d’Encre menaçait d’effacer chaque page du monde, {NAME} a maîtrisé les trois Parchemins Anciens et réuni les 15 Sceaux d’Or.", "La Citadelle Pourpre purifiée, une lumière dorée baigne à nouveau les vallées de papier. Merci d’avoir joué à INKBOUND !", "Appuyez sur Espace ou Entrée pour continuer l’exploration."]
     },
     it: {
         confirmReset: "Confermi il Reset?",
@@ -144,7 +144,7 @@ const I18N = {
             guard1: "Guardia della Cittadella: Attento! Lo Shogun d’Inchiostro attende oltre queste porte."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Creato in Carta Piegata e Inchiostro Sumi", "Grazie per aver giocato!", "Tutti i 15 Sigilli d’Oro attendono i viaggiatori più audaci.", "Premi R o Menu per continuare a esplorare."]
+        creditsLines: ["Il Regno Piegato Restaurato", "Quando l’onda oscura dello Shogun d’Inchiostro minacciava di cancellare ogni pagina del mondo, {NAME} ha padroneggiato le tre Antiche Pergamene e riunito i 15 Sigilli d’Oro.", "Purificata la Cittadella Cremisi, la luce dorata torna a splendere sulle valli di carta. Grazie per aver giocato a INKBOUND!", "Premi Spazio o Invio per continuare a esplorare."]
     },
     tr: {
         confirmReset: "Sıfırlamayı Onayla?",
@@ -165,7 +165,7 @@ const I18N = {
             guard1: "Kale Muhafızı: Dikkat et! Mürekkep Şogunu bu kızıl kapıların ardında bekliyor."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Katlanmış Kağıt ve Sumi Mürekkebiyle Hazırlandı", "Oynadığınız için teşekkürler!", "15 Altın Mühür ve kadim parşömenler cesur gezginleri bekliyor.", "Keşfetmeye devam etmek için R veya Menü tuşuna basın."]
+        creditsLines: ["Katlanmış Diyar Kurtarıldı", "Mürekkep Şogunu’nun karanlık dalgası dünyanın her sayfasını silmekle tehdit ederken, {NAME} üç Kadim Parşömen’de ustalaştı ve 15 Altın Mührün tamamını topladı.", "Kızıl Kale arındırıldı ve altın ışık yeniden kağıt vadilerin üzerine doğdu. INKBOUND oynadığınız için teşekkürler!", "Keşfetmeye devam etmek için Boşluk veya Enter tuşuna basın."]
     },
     ru: {
         confirmReset: "Подтвердить Сброс?",
@@ -186,7 +186,7 @@ const I18N = {
             guard1: "Страж Цитадели: Осторожно! За этими багровыми вратами ждёт Сёгун Туши."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Создано из Сложенной Бумаги и Туши Суми", "Спасибо за игру!", "Все 15 Золотых Печатей ждут самых смелых путешественников.", "Нажмите R или Меню, чтобы продолжить исследование."]
+        creditsLines: ["Сложенный Мир Восстановлен", "Когда тёмный прилив Сёгуна Туши грозил поглотить каждую страницу мира, {NAME} овладел тремя Древними Свитками и собрал все 15 Золотых Печатей.", "Багровая Цитадель очищена, и золотой свет вновь озаряет бумажные долины. Спасибо за игру в INKBOUND!", "Нажмите Пробел или Enter, чтобы продолжить исследование."]
     },
     ko: {
         confirmReset: "초기화할까요?",
@@ -207,7 +207,7 @@ const I18N = {
             guard1: "성채 수비병: 조심하세요! 이 진홍빛 성문 너머에 먹물 쇼군이 기다리고 있습니다."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["접힌 종이와 먹물로 빚어낸 세계", "플레이해 주셔서 감사합니다!", "15개의 황금 인장과 고대 두루마리가 용감한 여행자를 기다립니다.", "계속 탐험하려면 R 또는 메뉴를 누르세요."]
+        creditsLines: ["되살아난 종이접기 왕국", "먹물 쇼군의 어두운 물결이 세상의 모든 페이지를 뒤덮으려 할 때, {NAME}님은 세 개의 고대 두루마리를 깨우치고 15개의 황금 인장을 모두 모았습니다.", "진홍빛 성채가 정화되고 종이 계곡 위로 다시 황금빛이 비춥니다. INKBOUND를 플레이해 주셔서 감사합니다!", "계속 탐험하려면 Space 또는 Enter 키를 누르세요."]
     },
     ja: {
         confirmReset: "本当にリセットしますか？",
@@ -228,7 +228,7 @@ const I18N = {
             guard1: "城塞の衛兵：気をつけろ！この紅蓮の門の先に墨将軍が待ち構えている。"
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["折り紙と墨絵で紡ぐ物語", "遊んでくれてありがとう！", "15個の金の印章と古代の巻物が冒険者を待っています。", "Rキーまたはメニューで探索を続けられます。"]
+        creditsLines: ["蘇りし折り紙の界", "墨将軍の闇の濁流が世界のあらゆる頁を塗り潰そうとした時、{NAME}は三つの古代巻物を極め、十五の金の印章すべてを集め上げた。", "紅蓮の城塞は浄化され、折り紙の谷に再び黄金の光が差し込む。INKBOUNDを遊んでくれてありがとう！", "SpaceキーまたはEnterキーで探索を続けられます。"]
     },
     zh: {
         confirmReset: "确认重置存档？",
@@ -249,7 +249,7 @@ const I18N = {
             guard1: "要塞守卫：小心！墨将军就在这扇绯红大门之后。"
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["以折纸与水墨匠心呈现", "感谢游玩！", "全部15枚金印章与古老卷轴正等待最勇敢的旅人。", "按 R 键或打开菜单即可继续探索。"]
+        creditsLines: ["重获光明的折纸之境", "当墨将军的黑暗浪潮企图吞没世界的每一页时，{NAME}领悟了三卷古老卷轴，并集齐了全部15枚金印章。", "绯红要塞已然净化，金色光芒再次洒满折纸山谷。感谢游玩《INKBOUND》！", "按空格键或回车键即可继续探索。"]
     }
 };
 

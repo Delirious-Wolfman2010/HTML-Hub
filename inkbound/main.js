@@ -93,24 +93,42 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
         ctx.save();
         ctx.fillStyle = 'rgba(22, 16, 13, 0.88)';
         ctx.fillRect(0, 0, w, h);
-        const cw = Math.min(w - 60, 680), ch = 415, cx = w / 2 - cw / 2, cy = h / 2 - ch / 2;
+        const cw = Math.min(w - 48, 720), ch = 440, cx = w / 2 - cw / 2, cy = h / 2 - ch / 2;
         ctx.fillStyle = '#fdf8ee'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 14); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#b8332a'; ctx.font = 'bold 28px Georgia, serif'; ctx.textAlign = 'center';
-        ctx.fillText(t.creditsTitle, w / 2, cy + 54);
+        ctx.fillText(t.creditsTitle, w / 2, cy + 50);
         const finalScore = calculateFinalScore().toLocaleString();
-        ctx.fillStyle = 'rgba(245, 176, 65, 0.22)'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(w / 2 - 170, cy + 72, 340, 42, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1f1914'; ctx.font = 'bold 17px Georgia, serif';
         const pbSuffix = bestTimeMs > 0 ? `  |  PB: ${formatSpeedrunTime(bestTimeMs)}` : '';
-        ctx.fillText(`${t.scoreLabel || "Final Score"}: ${finalScore}  •  Time: ${formatSpeedrunTime(saveData.runTimeMs || 0)}${pbSuffix}`, w / 2, cy + 98);
+        const scoreLine = `${t.scoreLabel || "Final Score"}: ${finalScore}  •  Time: ${formatSpeedrunTime(saveData.runTimeMs || 0)}${pbSuffix}`;
+        ctx.font = 'bold 16px Georgia, serif';
+        const pillW = Math.min(cw - 48, Math.max(360, ctx.measureText(scoreLine).width + 44));
+        ctx.fillStyle = 'rgba(245, 176, 65, 0.22)'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(w / 2 - pillW / 2, cy + 66, pillW, 40, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f1914';
+        ctx.fillText(scoreLine, w / 2, cy + 91);
+
+        let curY = cy + 140;
+        const textMaxW = cw - 72;
         t.creditsLines.forEach((rawLine, idx) => {
             const line = rawLine.replace('{NAME}', heroName);
-            if (idx === 0) { ctx.fillStyle = '#b8332a'; ctx.font = 'bold 20px Georgia, serif'; }
-            else if (idx === 3) { ctx.fillStyle = '#b8332a'; ctx.font = 'bold 17px Georgia, serif'; }
-            else if (idx === 5) { ctx.fillStyle = '#2b8a78'; ctx.font = 'bold 15px system-ui, sans-serif'; }
-            else { ctx.fillStyle = '#2b2118'; ctx.font = '16px Georgia, serif'; }
-            ctx.fillText(line, w / 2, cy + 150 + idx * 39);
+            if (idx === 0) {
+                ctx.fillStyle = '#b8332a'; ctx.font = 'bold 20px Georgia, serif';
+                ctx.fillText(line, w / 2, curY);
+                curY += 32;
+            } else if (idx === t.creditsLines.length - 1) {
+                ctx.fillStyle = '#2b8a78'; ctx.font = 'bold 16px system-ui, sans-serif';
+                ctx.fillText(line, w / 2, cy + ch - 28);
+            } else {
+                ctx.fillStyle = idx === 1 ? '#2b2118' : '#4a3b2c';
+                ctx.font = idx === 1 ? '15.5px Georgia, serif' : 'italic 15px Georgia, serif';
+                const wrapped = wrapText(ctx, line, textMaxW);
+                wrapped.forEach(wLine => {
+                    ctx.fillText(wLine, w / 2, curY);
+                    curY += 23;
+                });
+                curY += 12;
+            }
         });
         ctx.restore();
     }
