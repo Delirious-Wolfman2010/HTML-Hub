@@ -21,7 +21,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [] };
+const DEFAULT_SAVE = { heroName: "", spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [] };
 let saveData = JSON.parse(localStorage.getItem('inkbound_save') || 'null') || structuredClone(DEFAULT_SAVE);
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
 

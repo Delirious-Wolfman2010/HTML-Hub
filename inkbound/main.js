@@ -121,7 +121,7 @@ const nameModal = document.getElementById('name-modal');
 const nameInput = document.getElementById('hero-name-input');
 
 function promptHeroName() {
-    const t = I18N[currentLang];
+    const t = I18N[currentLang] || I18N.en;
     document.getElementById('name-prompt-title').textContent = t.namePrompt;
     nameInput.placeholder = t.namePlaceholder;
     document.getElementById('btn-confirm-name').textContent = t.startJourney;
@@ -131,11 +131,14 @@ function promptHeroName() {
 }
 
 function finishNameEntry() {
-    const t = I18N[currentLang];
-    saveData.heroName = nameInput.value.trim() || t.defaultHero;
+    const t = I18N[currentLang] || I18N.en;
+    saveData.heroName = (nameInput.value || '').trim() || t.defaultHero;
     persistSave();
     nameModal.classList.add('hidden');
-    playSfx('shrine'); startAmbientMusic(); overlay.classList.add('hidden'); isPlaying = true;
+    playSfx('shrine');
+    startAmbientMusic();
+    overlay.classList.add('hidden');
+    isPlaying = true;
 }
 
 document.getElementById('btn-confirm-name').addEventListener('click', finishNameEntry);
@@ -149,11 +152,15 @@ document.getElementById('btn-play').addEventListener('click', () => {
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-    playSfx('fold'); saveData = structuredClone(DEFAULT_SAVE); persistSave();
-    enemies = structuredClone(initialEnemies);
+    playSfx('fold');
+    saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    persistSave();
+    enemies = JSON.parse(JSON.stringify(initialEnemies));
     boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
     showCredits = false;
     player.x = saveData.spawnX; player.y = saveData.spawnY; player.vx = 0; player.vy = 0; player.hp = player.maxHp;
+    camera.x = player.x - canvas.width / 2;
+    camera.y = player.y - canvas.height * 0.56;
     promptHeroName();
 });
 
