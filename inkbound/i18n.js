@@ -639,3 +639,162 @@ const EXTRA_I18N = {
         }
     }
 };
+
+const DUEL_I18N = {
+    en: {
+        menuBtn: "⚔️ Origami Duel (2P)", title: "⚔️ ORIGAMI DUEL — 2P ARENA", exit: "✕ Exit Arena",
+        mode: "Mode:", mode2p: "2 Players (Local)", modeBot: "1P vs. Ink Bot",
+        arena: "Arena:", arenas: { dojo: "Crimson Dojo", pagoda: "Floating Pagodas", bridge: "Bamboo Bridge" },
+        p1Badge: "PLAYER 1 (WASD + E Dash)", p2Badge: "PLAYER 2 (Arrows + Shift Dash)", botBadge: "INK BOT (AI Rival)",
+        robe: "Robe", scarf: "Scarf", trail: "Trail", hat: "Hat", eyes: "Eyes",
+        hats: { none: "None", kabuto: "Kabuto Helm", kasa: "Ronin Kasa", crane: "Paper Crane", kitsune: "Kitsune Ears", crown: "Origami Crown", dragon: "Paper Dragon", oni: "Oni Mask" },
+        eyeTypes: { determined: "Determined", fierce: "Fierce", calm: "Calm", star: "Starlight" },
+        trails: { petals: "Sakura Petals", ink: "Sumi Brush", gold: "Gold Leaf", lightning: "Storm Spark" },
+        startBtn: "Start Best-of-5 Duel", customizeBtn: "Customize Fighters", rematchBtn: "Rematch",
+        roundFmt: "ROUND {r} • FIRST TO 3", matchComplete: "MATCH COMPLETE",
+        fightFmt: "ROUND {r} — FIGHT!", roundWinFmt: "{name} TAKES ROUND {r}!", matchWinFmt: "👑 {name} WINS THE DUEL!"
+    },
+    es: {
+        menuBtn: "⚔️ Duelo Origami (2J)", title: "⚔️ DUELO ORIGAMI — ARENA 2J", exit: "✕ Salir",
+        mode: "Modo:", mode2p: "2 Jugadores (Local)", modeBot: "1J contra Bot de Tinta",
+        arena: "Arena:", arenas: { dojo: "Dojo Carmesí", pagoda: "Pagodas Flotantes", bridge: "Puente de Bambú" },
+        p1Badge: "JUGADOR 1 (WASD + E Impulso)", p2Badge: "JUGADOR 2 (Flechas + Shift Impulso)", botBadge: "BOT DE TINTA (IA)",
+        robe: "Túnica", scarf: "Bufanda", trail: "Estela", hat: "Sombrero", eyes: "Ojos",
+        hats: { none: "Ninguno", kabuto: "Yelmo Kabuto", kasa: "Kasa Ronin", crane: "Grulla de Papel", kitsune: "Orejas Kitsune", crown: "Corona Origami", dragon: "Dragón de Papel", oni: "Máscara Oni" },
+        eyeTypes: { determined: "Decididos", fierce: "Feroces", calm: "Serenos", star: "Estelares" },
+        trails: { petals: "Pétalos Sakura", ink: "Pincel Sumi", gold: "Pan de Oro", lightning: "Chispa Tormenta" },
+        startBtn: "Iniciar Duelo (Al mejor de 5)", customizeBtn: "Personalizar", rematchBtn: "Revancha",
+        roundFmt: "RONDA {r} • PRIMERO A 3", matchComplete: "DUELO TERMINADO",
+        fightFmt: "RONDA {r} — ¡A LUCHAR!", roundWinFmt: "¡{name} GANA LA RONDA {r}!", matchWinFmt: "👑 ¡{name} GANA EL DUELO!"
+    },
+    de: {
+        menuBtn: "⚔️ Origami-Duell (2S)", title: "⚔️ ORIGAMI-DUELL — 2S-ARENA", exit: "✕ Verlassen",
+        mode: "Modus:", mode2p: "2 Spieler (Lokal)", modeBot: "1S gegen Tinten-Bot",
+        arena: "Arena:", arenas: { dojo: "Karmin-Dojo", pagoda: "Schwebende Pagoden", bridge: "Bambusbrücke" },
+        p1Badge: "SPIELER 1 (WASD + E Spurt)", p2Badge: "SPIELER 2 (Pfeile + Shift Spurt)", botBadge: "TINTEN-BOT (KI)",
+        robe: "Gewand", scarf: "Schal", trail: "Spur", hat: "Kopfbedeckung", eyes: "Augen",
+        hats: { none: "Keine", kabuto: "Kabuto-Helm", kasa: "Ronin-Kasa", crane: "Papierkranich", kitsune: "Kitsune-Ohren", crown: "Origami-Krone", dragon: "Papierdrache", oni: "Oni-Maske" },
+        eyeTypes: { determined: "Entschlossen", fierce: "Wild", calm: "Ruhig", star: "Sternenlicht" },
+        trails: { petals: "Sakura-Blüten", ink: "Sumi-Pinsel", gold: "Blattgold", lightning: "Sturmfunken" },
+        startBtn: "Best-of-5-Duell starten", customizeBtn: "Kämpfer anpassen", rematchBtn: "Revanche",
+        roundFmt: "RUNDE {r} • ERSTER BIS 3", matchComplete: "DUELL BEENDET",
+        fightFmt: "RUNDE {r} — KÄMPFT!", roundWinFmt: "{name} GEWINNT RUNDE {r}!", matchWinFmt: "👑 {name} GEWINNT DAS DUELL!"
+    },
+    nl: {
+        menuBtn: "⚔️ Origami Duel (2S)", title: "⚔️ ORIGAMI DUEL — 2S ARENA", exit: "✕ Sluiten",
+        mode: "Modus:", mode2p: "2 Spelers (Lokaal)", modeBot: "1S tegen Inkt-Bot",
+        arena: "Arena:", arenas: { dojo: "Karmozijnen Dojo", pagoda: "Zwevende Pagodes", bridge: "Bamboebrug" },
+        p1Badge: "SPELER 1 (WASD + E Sprint)", p2Badge: "SPELER 2 (Pijlen + Shift Sprint)", botBadge: "INKT-BOT (AI)",
+        robe: "Gewaad", scarf: "Sjaal", trail: "Spoor", hat: "Hoofddeksel", eyes: "Ogen",
+        hats: { none: "Geen", kabuto: "Kabuto-helm", kasa: "Ronin-kasa", crane: "Papieren Kraanvogel", kitsune: "Kitsune-oren", crown: "Origami-kroon", dragon: "Papieren Draak", oni: "Oni-masker" },
+        eyeTypes: { determined: "Vastberaden", fierce: "Woest", calm: "Kalm", star: "Sterrenlicht" },
+        trails: { petals: "Sakura-bloesem", ink: "Sumi-penseel", gold: "Bladgoud", lightning: "Stormvonk" },
+        startBtn: "Start Best-of-5 Duel", customizeBtn: "Vechters aanpassen", rematchBtn: "Herkansing",
+        roundFmt: "RONDE {r} • EERSTE TOT 3", matchComplete: "WEDSTRIJD VOLTOOID",
+        fightFmt: "RONDE {r} — VECHT!", roundWinFmt: "{name} WINT RONDE {r}!", matchWinFmt: "👑 {name} WINT HET DUEL!"
+    },
+    pt: {
+        menuBtn: "⚔️ Duelo Origami (2J)", title: "⚔️ DUELO ORIGAMI — ARENA 2J", exit: "✕ Sair",
+        mode: "Modo:", mode2p: "2 Jogadores (Local)", modeBot: "1J vs. Bot de Tinta",
+        arena: "Arena:", arenas: { dojo: "Dojo Carmesim", pagoda: "Pagodes Flutuantes", bridge: "Ponte de Bambu" },
+        p1Badge: "JOGADOR 1 (WASD + E Impulso)", p2Badge: "JOGADOR 2 (Setas + Shift Impulso)", botBadge: "BOT DE TINTA (IA)",
+        robe: "Manto", scarf: "Cachecol", trail: "Rastro", hat: "Chapéu", eyes: "Olhos",
+        hats: { none: "Nenhum", kabuto: "Elmo Kabuto", kasa: "Kasa Ronin", crane: "Grou de Papel", kitsune: "Orelhas Kitsune", crown: "Coroa Origami", dragon: "Dragão de Papel", oni: "Máscara Oni" },
+        eyeTypes: { determined: "Determinados", fierce: "Ferozes", calm: "Calmos", star: "Estelares" },
+        trails: { petals: "Pétalas Sakura", ink: "Pincel Sumi", gold: "Folha de Ouro", lightning: "Faísca Tempestade" },
+        startBtn: "Iniciar Duelo (Melhor de 5)", customizeBtn: "Personalizar", rematchBtn: "Revanche",
+        roundFmt: "RODADA {r} • PRIMEIRO A 3", matchComplete: "DUELO ENCERRADO",
+        fightFmt: "RODADA {r} — LUTEM!", roundWinFmt: "{name} VENCEU A RODADA {r}!", matchWinFmt: "👑 {name} VENCEU O DUELO!"
+    },
+    fr: {
+        menuBtn: "⚔️ Duel Origami (2J)", title: "⚔️ DUEL ORIGAMI — ARÈNE 2J", exit: "✕ Quitter",
+        mode: "Mode :", mode2p: "2 Joueurs (Local)", modeBot: "1J contre Bot d'Encre",
+        arena: "Arène :", arenas: { dojo: "Dojo Cramoisi", pagoda: "Pagodes Flottantes", bridge: "Pont de Bambou" },
+        p1Badge: "JOUEUR 1 (WASD + E Ruée)", p2Badge: "JOUEUR 2 (Flèches + Shift Ruée)", botBadge: "BOT D'ENCRE (IA)",
+        robe: "Tunique", scarf: "Écharpe", trail: "Traînée", hat: "Coiffe", eyes: "Yeux",
+        hats: { none: "Aucune", kabuto: "Casque Kabuto", kasa: "Kasa Ronin", crane: "Grue en Papier", kitsune: "Oreilles Kitsune", crown: "Couronne Origami", dragon: "Dragon en Papier", oni: "Masque Oni" },
+        eyeTypes: { determined: "Déterminés", fierce: "Féroces", calm: "Calmes", star: "Étoilés" },
+        trails: { petals: "Pétales Sakura", ink: "Pinceau Sumi", gold: "Feuille d'Or", lightning: "Éclair d'Orage" },
+        startBtn: "Lancer le Duel (3 manches)", customizeBtn: "Personnaliser", rematchBtn: "Revanche",
+        roundFmt: "MANCHE {r} • PREMIER À 3", matchComplete: "MATCH TERMINÉ",
+        fightFmt: "MANCHE {r} — COMBATTEZ !", roundWinFmt: "{name} REMPORTE LA MANCHE {r} !", matchWinFmt: "👑 {name} REMPORTE LE DUEL !"
+    },
+    it: {
+        menuBtn: "⚔️ Duello Origami (2G)", title: "⚔️ DUELLO ORIGAMI — ARENA 2G", exit: "✕ Esci",
+        mode: "Modalità:", mode2p: "2 Giocatori (Locale)", modeBot: "1G contro Bot d'Inchiostro",
+        arena: "Arena:", arenas: { dojo: "Dojo Cremisi", pagoda: "Pagode Fluttuanti", bridge: "Ponte di Bambù" },
+        p1Badge: "GIOCATORE 1 (WASD + E Scatto)", p2Badge: "GIOCATORE 2 (Frecce + Shift Scatto)", botBadge: "BOT D'INCHIOSTRO (IA)",
+        robe: "Veste", scarf: "Sciarpa", trail: "Scia", hat: "Copricapo", eyes: "Occhi",
+        hats: { none: "Nessuno", kabuto: "Elmo Kabuto", kasa: "Kasa Ronin", crane: "Gru di Carta", kitsune: "Orecchie Kitsune", crown: "Corona Origami", dragon: "Drago di Carta", oni: "Maschera Oni" },
+        eyeTypes: { determined: "Determinati", fierce: "Feroci", calm: "Calmi", star: "Stellati" },
+        trails: { petals: "Petali Sakura", ink: "Pennello Sumi", gold: "Foglia d'Oro", lightning: "Scintilla Tempesta" },
+        startBtn: "Inizia Duello (Al meglio di 5)", customizeBtn: "Personalizza", rematchBtn: "Rivincita",
+        roundFmt: "ROUND {r} • PRIMO A 3", matchComplete: "SFIDA CONCLUSA",
+        fightFmt: "ROUND {r} — LOTTA!", roundWinFmt: "{name} VINCE IL ROUND {r}!", matchWinFmt: "👑 {name} VINCE IL DUELLO!"
+    },
+    tr: {
+        menuBtn: "⚔️ Origami Düellosu (2O)", title: "⚔️ ORİGAMİ DÜELLOSU — 2O ARENA", exit: "✕ Çıkış",
+        mode: "Mod:", mode2p: "2 Oyuncu (Yerel)", modeBot: "1O vs. Mürekkep Botu",
+        arena: "Arena:", arenas: { dojo: "Kızıl Dojo", pagoda: "Uçan Pagodalar", bridge: "Bambu Köprüsü" },
+        p1Badge: "1. OYUNCU (WASD + E Atılım)", p2Badge: "2. OYUNCU (Oklar + Shift Atılım)", botBadge: "MÜREKKEP BOTU (YZ)",
+        robe: "Cübbe", scarf: "Atkı", trail: "İz", hat: "Başlık", eyes: "Gözler",
+        hats: { none: "Yok", kabuto: "Kabuto Miğferi", kasa: "Ronin Kasası", crane: "Kağıt Turna", kitsune: "Kitsune Kulakları", crown: "Origami Tacı", dragon: "Kağıt Ejderha", oni: "Oni Maskesi" },
+        eyeTypes: { determined: "Kararlı", fierce: "Sert", calm: "Sakin", star: "Yıldız Işığı" },
+        trails: { petals: "Sakura Yaprakları", ink: "Sumi Fırçası", gold: "Altın Varak", lightning: "Fırtına Kıvılcımı" },
+        startBtn: "5 Turluk Düelloyu Başlat", customizeBtn: "Özelleştir", rematchBtn: "Rövanş",
+        roundFmt: "TUR {r} • 3 OLAN KAZANIR", matchComplete: "MAÇ TAMAMLANDI",
+        fightFmt: "TUR {r} — DÖVÜŞ!", roundWinFmt: "{name} {r}. TURU ALDI!", matchWinFmt: "👑 {name} DÜELLOYU KAZANDI!"
+    },
+    ru: {
+        menuBtn: "⚔️ Дуэль Оригами (2И)", title: "⚔️ ДУЭЛЬ ОРИГАМИ — АРЕНА 2И", exit: "✕ Выйти",
+        mode: "Режим:", mode2p: "2 Игрока (Локально)", modeBot: "1И против Чернильного Бота",
+        arena: "Арена:", arenas: { dojo: "Алое Додзё", pagoda: "Парящие Пагоды", bridge: "Бамбуковый Мост" },
+        p1Badge: "ИГРОК 1 (WASD + E Рывок)", p2Badge: "ИГРОК 2 (Стрелки + Shift Рывок)", botBadge: "ЧЕРНИЛЬНЫЙ БОТ (ИИ)",
+        robe: "Одежда", scarf: "Шарф", trail: "След", hat: "Убор", eyes: "Глаза",
+        hats: { none: "Нет", kabuto: "Шлем Кабуто", kasa: "Шляпа Ронина", crane: "Бумажный Журавль", kitsune: "Уши Кицунэ", crown: "Корона Оригами", dragon: "Бумажный Дракон", oni: "Маска Они" },
+        eyeTypes: { determined: "Решительные", fierce: "Свирепые", calm: "Спокойные", star: "Звёздные" },
+        trails: { petals: "Лепестки Сакуры", ink: "Кисть Суми", gold: "Сусальное Золото", lightning: "Искра Бури" },
+        startBtn: "Начать дуэль (до 3 побед)", customizeBtn: "Настроить бойцов", rematchBtn: "Реванш",
+        roundFmt: "РАУНД {r} • ДО 3 ПОБЕД", matchComplete: "МАТЧ ЗАВЕРШЁН",
+        fightFmt: "РАУНД {r} — В БОЙ!", roundWinFmt: "{name} БЕРЁТ РАУНД {r}!", matchWinFmt: "👑 {name} ПОБЕЖДАЕТ В ДУЭЛИ!"
+    },
+    ko: {
+        menuBtn: "⚔️ 종이접기 결투 (2인)", title: "⚔️ 종이접기 결투 — 2인 아레나", exit: "✕ 나가기",
+        mode: "모드:", mode2p: "2인 대전 (로컬)", modeBot: "1인 vs 먹물 봇",
+        arena: "결투장:", arenas: { dojo: "진홍빛 도장", pagoda: "하늘 탑", bridge: "대나무 다리" },
+        p1Badge: "플레이어 1 (WASD + E 돌진)", p2Badge: "플레이어 2 (방향키 + Shift 돌진)", botBadge: "먹물 봇 (AI 라이벌)",
+        robe: "의상", scarf: "목도리", trail: "잔상", hat: "모자", eyes: "눈매",
+        hats: { none: "없음", kabuto: "카부토 투구", kasa: "낭인 삿갓", crane: "종이학", kitsune: "여우 귀", crown: "종이 왕관", dragon: "종이 용", oni: "도깨비 가면" },
+        eyeTypes: { determined: "결연함", fierce: "날카로움", calm: "차분함", star: "별빛" },
+        trails: { petals: "벚꽃 잎", ink: "먹물 붓", gold: "금박", lightning: "폭풍 불꽃" },
+        startBtn: "5판 3선승 결투 시작", customizeBtn: "캐릭터 꾸미기", rematchBtn: "재대결",
+        roundFmt: "라운드 {r} • 3선승제", matchComplete: "경기 종료",
+        fightFmt: "라운드 {r} — 시작!", roundWinFmt: "{name} {r}라운드 승리!", matchWinFmt: "👑 {name} 최종 우승!"
+    },
+    ja: {
+        menuBtn: "⚔️ 折り紙決闘 (2人対戦)", title: "⚔️ 折り紙決闘 — 2人用アリーナ", exit: "✕ 閉じる",
+        mode: "モード:", mode2p: "2人対戦 (ローカル)", modeBot: "1人 vs 墨ボット",
+        arena: "ステージ:", arenas: { dojo: "紅蓮の道場", pagoda: "浮遊五重塔", bridge: "竹林の吊り橋" },
+        p1Badge: "プレイヤー1 (WASD + E 疾風)", p2Badge: "プレイヤー2 (矢印 + Shift 疾風)", botBadge: "墨ボット (AI)",
+        robe: "着物", scarf: "マフラー", trail: "軌跡", hat: "頭飾り", eyes: "目元",
+        hats: { none: "なし", kabuto: "折り紙兜", kasa: "浪人笠", crane: "折り鶴", kitsune: "狐耳", crown: "折り紙の王冠", dragon: "折り紙龍", oni: "鬼の面" },
+        eyeTypes: { determined: "凛々しい", fierce: "鋭い", calm: "穏やか", star: "星屑" },
+        trails: { petals: "桜吹雪", ink: "墨筆", gold: "金箔", lightning: "雷光" },
+        startBtn: "3本先取マッチ開始", customizeBtn: "キャラ編集", rematchBtn: "再戦",
+        roundFmt: "第{r}試合 • 3本先取", matchComplete: "決着！",
+        fightFmt: "第{r}試合 — 始め！", roundWinFmt: "{name} が第{r}試合を制した！", matchWinFmt: "👑 {name} の勝利！"
+    },
+    zh: {
+        menuBtn: "⚔️ 折纸决斗 (双人)", title: "⚔️ 折纸决斗 — 双人竞技场", exit: "✕ 退出",
+        mode: "模式：", mode2p: "双人对战 (本地)", modeBot: "单人 vs 墨影机器人",
+        arena: "场地：", arenas: { dojo: "绯红道场", pagoda: "浮空宝塔", bridge: "竹林长桥" },
+        p1Badge: "玩家 1 (WASD + E 冲刺)", p2Badge: "玩家 2 (方向键 + Shift 冲刺)", botBadge: "墨影机器人 (AI)",
+        robe: "长袍", scarf: "围巾", trail: "拖尾", hat: "头饰", eyes: "眼神",
+        hats: { none: "无", kabuto: "武士头盔", kasa: "浪人斗笠", crane: "千纸鹤", kitsune: "妖狐耳", crown: "折纸皇冠", dragon: "折纸神龙", oni: "般若鬼面" },
+        eyeTypes: { determined: "坚定", fierce: "凌厉", calm: "沉静", star: "星芒" },
+        trails: { petals: "樱花瓣", ink: "水墨笔锋", gold: "金箔碎光", lightning: "雷霆电弧" },
+        startBtn: "开始五局三胜决斗", customizeBtn: "自定义角色", rematchBtn: "再来一局",
+        roundFmt: "第 {r} 回合 • 先胜3局", matchComplete: "决斗结束",
+        fightFmt: "第 {r} 回合 — 开战！", roundWinFmt: "{name} 拿下第 {r} 回合！", matchWinFmt: "👑 {name} 赢得最终胜利！"
+    }
+};
