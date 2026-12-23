@@ -2,23 +2,14 @@
 
 A collection of browser-based HTML5 games and interactive apps crafted by **StriderTheLiar**.
 
-## Quick Setup & Running Locally
+## Quick Launch
+1. Go to **Releases** on the right sidebar, open **`DOWNLOAD HERE`** (`DOWNLOAD-HERE`), and extract **`HTML-Hub.zip`**.
+2. Run the launcher for your operating system:
+   - **macOS:** Run `Start_Mac.command`
+   - **Windows:** Run `Start_Windows.bat`
+   - **Linux:** Run `Start_Linux.sh`
 
-### Option 1: Download the Latest Build
-1. Go to the **Releases** section on the right sidebar and open **`DOWNLOAD HERE`** (`DOWNLOAD-HERE`).
-2. Download **`HTML-Hub.zip`** and extract it to a folder on your computer.
-
-### Option 2: Run with Python (Recommended)
-1. Open a terminal inside the extracted `HTML-Hub` folder.
-2. Start the included local server:
-   `python3 server.py`
-   *(On Windows, use `python server.py` if `python3` is not recognized.)*
-3. Open your browser to `http://localhost:8000` to launch **HTML Hub**, or `http://localhost:8000/inkbound/` to jump straight into **INKBOUND**.
-
-### Option 3: VS Code Live Server
-1. Open the folder in **Visual Studio Code**.
-2. Install the **Live Server** extension if you have not already.
-3. Right-click `index.html` and select **Open with Live Server**.
+*(Each launcher automatically starts the local server and opens **HTML Hub** in your browser at `http://localhost:8000`.)*
 
 ---
 
