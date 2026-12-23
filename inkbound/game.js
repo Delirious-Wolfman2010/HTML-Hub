@@ -412,21 +412,28 @@ function update() {
     if (rematchCooldown > 0) rematchCooldown--;
     if (unlockedCelestial && boss.hp <= 0 && rematchCooldown <= 0) {
         if (Math.hypot(player.x - 12520, player.y - (-205)) < 46) {
+            spawnParticles(12520, -225, '#b8332a', 28, 6);
+            // Teleport player to the Crimson Citadel arena & respawn The Ink Shogun at his throne
+            player.x = 10160; player.y = -280;
+            player.vx = 0; player.vy = 0; player.facing = 1;
+            player.hp = player.maxHp; player.invuln = 45;
+            player.gliding = false; player.slamming = false; player.dashTimer = 0;
+            camera.x = player.x - canvas.width / 2;
+            camera.y = player.y - canvas.height / 2;
             boss = {
-                x: 12260, y: -225, vx: 2.4, vy: 0, hp: 5, maxHp: 5,
-                facing: 1, hurtTimer: 30, attackTimer: 85,
-                minX: 12100, maxX: 12600, groundY: -225, isRematch: true
+                x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5,
+                facing: -1, hurtTimer: 30, attackTimer: 90,
+                minX: 10120, maxX: 10760, groundY: -255, isRematch: true
             };
-            playSfx('slam');
+            playSfx('shrine');
             shakeTimer = 14; shakeIntensity = 10;
-            spawnParticles(12260, -225, '#b8332a', 36, 7);
+            spawnParticles(player.x, player.y, '#fdf8ee', 26, 6);
+            spawnParticles(10520, -255, '#b8332a', 36, 7);
             showBanner((I18N[currentLang] || I18N.en).bossName + ' — REMATCH!', 180);
         }
     }
 
-    const inBossRange = boss.isRematch
-        ? (player.x >= 12000 && player.x <= 12700 && player.y >= -340 && player.y <= -160)
-        : (player.x > 9850 && player.x < 10900);
+    const inBossRange = (player.x > 9850 && player.x < 10900);
     if (boss.hp > 0 && inBossRange) {
         const bMinX = boss.minX || 10120;
         const bMaxX = boss.maxX || 10760;
@@ -439,7 +446,7 @@ function update() {
 
         boss.attackTimer--;
         if (boss.attackTimer <= 0) {
-            boss.attackTimer = 110; boss.vy = boss.isRematch ? -8.5 : -11;
+            boss.attackTimer = 110; boss.vy = -11;
             boss.vx = (player.x < boss.x ? -1 : 1) * (3.2 + (5 - boss.hp) * 0.45);
             playSfx('slam'); shakeTimer = 10; shakeIntensity = 9;
         }
