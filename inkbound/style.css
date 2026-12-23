@@ -556,3 +556,18 @@ input, select, button {
     box-shadow: none;
     background: #d49b35;
 }
+@media (max-width: 768px) {
+    #touch-controls .tc-btn {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 1.05rem !important;
+    }
+    #touch-controls .tc-pill {
+        padding: 5px 10px !important;
+        font-size: 0.72rem !important;
+    }
+    #touch-controls .tc-dpad, #touch-controls .tc-actions {
+        bottom: 12px !important;
+        gap: 8px !important;
+    }
+}

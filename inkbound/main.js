@@ -288,8 +288,9 @@ document.getElementById('btn-reset').addEventListener('click', () => {
     boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
     showCredits = false;
     player.x = saveData.spawnX; player.y = saveData.spawnY; player.vx = 0; player.vy = 0; player.hp = player.maxHp;
-    camera.x = player.x - canvas.width / 2;
-    camera.y = player.y - canvas.height * 0.56;
+    const vsM = (typeof getViewSize === 'function') ? getViewSize() : { w: canvas.width, h: canvas.height };
+    camera.x = player.x - vsM.w / 2;
+    camera.y = player.y - vsM.h * 0.56;
     promptHeroName();
 });
 

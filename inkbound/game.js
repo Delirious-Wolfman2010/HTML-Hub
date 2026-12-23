@@ -5,6 +5,16 @@ const overlay = document.getElementById('overlay');
 
 function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
 function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+function getViewScale() {
+    const w = canvas.width || window.innerWidth;
+    const h = canvas.height || window.innerHeight;
+    return Math.min(1, Math.max(0.44, Math.min(w / 1020, h / 600)));
+}
+function getViewSize() {
+    const s = getViewScale();
+    return { w: canvas.width / s, h: canvas.height / s, scale: s };
+}
+
 window.addEventListener('resize', resize);
 resize();
 
@@ -84,7 +94,7 @@ const player = {
 };
 
 let particles = [], flyingCranes = [], rematchCooldown = 0, bannerText = '', bannerTimer = 0, shakeTimer = 0, shakeIntensity = 9, currentRegion = '', isPlaying = false, showCredits = false;
-let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
+let camera = { x: player.x - getViewSize().w / 2, y: player.y - getViewSize().h / 2 };
 const DEFAULT_KEYBINDS = {
     left: ['KeyA', 'ArrowLeft'],
     right: ['KeyD', 'ArrowRight'],
@@ -749,8 +759,9 @@ function update() {
     }
     if (bannerTimer > 0) bannerTimer--;
 
-    camera.x += (player.x - canvas.width / 2 - camera.x) * 0.1;
-    camera.y += (player.y - canvas.height * 0.56 - camera.y) * 0.1;
+    const vs = getViewSize();
+    camera.x += (player.x - vs.w / 2 - camera.x) * 0.1;
+    camera.y += (player.y - vs.h * 0.56 - camera.y) * 0.1;
 }
 
 function calculateFinalScore() {

@@ -1,5 +1,7 @@
 function draw() {
     const w = canvas.width, h = canvas.height;
+    const viewScale = (typeof getViewScale === 'function') ? getViewScale() : 1;
+    const viewW = w / viewScale, viewH = h / viewScale;
     const inCelestial = player.x >= 10880;
     const inDepths = !inCelestial && ((player.x >= 4450 && player.x < 6350) || player.y > 540);
     const inCitadel = !inCelestial && player.x >= 8350;
@@ -26,10 +28,11 @@ function draw() {
 
     ctx.save(); let sx = 0, sy = 0;
     if (typeof shakeTimer !== 'undefined' && shakeTimer > 0) { const mag = (typeof shakeIntensity !== 'undefined' ? shakeIntensity : 9); shakeTimer--; sx = (Math.random() - 0.5) * mag; sy = (Math.random() - 0.5) * mag; }
+    ctx.scale(viewScale, viewScale);
     ctx.translate(-camera.x + sx, -camera.y + sy);
     const time = Date.now() * 0.004;
 
-    const viewL = camera.x - 180, viewR = camera.x + w + 180;
+    const viewL = camera.x - 180, viewR = camera.x + viewW + 180;
     for (const u of updrafts) {
         if (u.x + u.w < viewL || u.x > viewR) continue;
         ctx.strokeStyle = 'rgba(43, 138, 120, 0.35)'; ctx.lineWidth = 3;
