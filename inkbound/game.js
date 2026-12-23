@@ -70,7 +70,22 @@ const ACHIEVEMENTS = [
     { id: 'secret_sky', title: 'Sky-High Signature', desc: 'Ascend to the highest floating paper island in the Celestial Realm.', secret: true }
 ];
 
-let achToast = null, achToastTimer = 0;
+const achQueue = [];
+let achShowing = false;
+function processAchQueue() {
+    if (achShowing || achQueue.length === 0) return;
+    const item = achQueue.shift();
+    const el = document.getElementById('ach-toast');
+    if (!el) return;
+    achShowing = true;
+    document.getElementById('ach-toast-title').textContent = item.title;
+    document.getElementById('ach-toast-desc').textContent = item.desc;
+    el.classList.remove('hidden');
+    setTimeout(() => {
+        el.classList.add('hidden');
+        setTimeout(() => { achShowing = false; processAchQueue(); }, 400);
+    }, 3400);
+}
 function unlockAchievement(id) {
     if (!saveData.achievements) saveData.achievements = [];
     if (saveData.achievements.includes(id)) return;
@@ -78,9 +93,9 @@ function unlockAchievement(id) {
     if (!item) return;
     saveData.achievements.push(id);
     persistSave();
-    achToast = item;
-    achToastTimer = 210;
     playSfx('seal');
+    achQueue.push(item);
+    processAchQueue();
 }
 
 const keys = {};
