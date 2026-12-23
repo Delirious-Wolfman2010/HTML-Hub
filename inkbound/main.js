@@ -168,17 +168,45 @@ document.getElementById('btn-confirm-name').addEventListener('click', finishName
 nameInput.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') finishNameEntry(); });
 
 const MAX_FPS = 120;
-const MIN_FRAME_MS = 1000 / MAX_FPS;
+const FIXED_STEP_MS = 1000 / 60;
 let lastFrameTime = performance.now();
+let physicsAccum = 0;
+let lastDrawTime = 0;
+let lastDrawDuration = 0;
+let skipBudget = 0;
 let fpsFrames = 0;
 let fpsLastSample = performance.now();
-let currentFps = 120;
+let currentFps = 60;
 
 function loop(now = performance.now()) {
     requestAnimationFrame(loop);
-    const elapsed = now - lastFrameTime;
-    if (elapsed < 4.5) return;
+    const frameDelta = Math.min(now - lastFrameTime, 100);
     lastFrameTime = now;
+
+    // Fixed 60Hz physics accumulator so game speed never slows down or speeds up
+    physicsAccum += frameDelta;
+    let steps = 0;
+    while (physicsAccum >= FIXED_STEP_MS && steps < 4) {
+        update();
+        physicsAccum -= FIXED_STEP_MS;
+        steps++;
+    }
+
+    // Skip unnecessary renders if over 120 FPS cap or if previous render exceeded VSync budget
+    const sinceLastDraw = now - lastDrawTime;
+    if (sinceLastDraw < (1000 / MAX_FPS) - 0.5) return;
+    if (skipBudget > 0) {
+        skipBudget--;
+        return;
+    }
+
+    const drawStart = performance.now();
+    draw();
+    lastDrawDuration = performance.now() - drawStart;
+    lastDrawTime = now;
+
+    // If a heavy frame took >14ms, skip 1 redundant render frame instead of stalling VSync
+    if (lastDrawDuration > 14.5) skipBudget = 1;
 
     fpsFrames++;
     if (now - fpsLastSample >= 500) {
@@ -186,9 +214,6 @@ function loop(now = performance.now()) {
         fpsFrames = 0;
         fpsLastSample = now;
     }
-
-    update();
-    draw();
 }
 
 document.getElementById('btn-play').addEventListener('click', () => {
