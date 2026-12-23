@@ -20,7 +20,7 @@ function draw() {
     drawParallaxPeaks(0.28, h * 0.89, 95, inCitadel ? 'rgba(36,12,13,0.9)' : inDepths ? 'rgba(26,22,20,0.9)' : 'rgba(118,102,84,0.45)', 6.9, 115);
 
     ctx.save(); let sx = 0, sy = 0;
-    if (typeof shakeTimer !== 'undefined' && shakeTimer > 0) { shakeTimer--; sx = (Math.random() - 0.5) * 9; sy = (Math.random() - 0.5) * 9; }
+    if (typeof shakeTimer !== 'undefined' && shakeTimer > 0) { const mag = (typeof shakeIntensity !== 'undefined' ? shakeIntensity : 9); shakeTimer--; sx = (Math.random() - 0.5) * mag; sy = (Math.random() - 0.5) * mag; }
     ctx.translate(-camera.x + sx, -camera.y + sy);
     const time = Date.now() * 0.004;
 

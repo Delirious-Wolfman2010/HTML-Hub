@@ -36,7 +36,7 @@ const player = {
     grounded: false, coyoteTimer: 0, gliding: false, slamming: false, dashTimer: 0, dashCooldown: 0, runCycle: 0, idleTimer: 0, goldenRobe: false
 };
 
-let particles = [], bannerText = '', bannerTimer = 0, shakeTimer = 0, currentRegion = '', isPlaying = false, showCredits = false;
+let particles = [], bannerText = '', bannerTimer = 0, shakeTimer = 0, shakeIntensity = 9, currentRegion = '', isPlaying = false, showCredits = false;
 let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
 const DEFAULT_KEYBINDS = {
     left: ['KeyA', 'ArrowLeft'],
@@ -303,7 +303,7 @@ function update() {
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, p.x, p.y, p.w, p.h)) {
             if (player.vy > 0) {
                 if (player.slamming && p.style === 'cracked') {
-                    saveData.brokenFloors.push(p.id); persistSave(); playSfx('slam'); shakeTimer = 9;
+                    saveData.brokenFloors.push(p.id); persistSave(); playSfx('slam'); shakeTimer = 10; shakeIntensity = 9;
                     spawnParticles(p.x + p.w / 2, p.y + 10, '#2b2623', 28, 7); continue;
                 }
                 player.y = p.y - player.h / 2;
@@ -311,7 +311,7 @@ function update() {
                 if (!wasGrounded) {
                     player.squashX = player.slamming ? 1.45 : 1.25;
                     player.squashY = player.slamming ? 0.6 : 0.78;
-                    if (player.slamming) playSfx('slam'); shakeTimer = 9;
+                    if (player.slamming) { playSfx('slam'); shakeTimer = 10; shakeIntensity = 9; } else { shakeTimer = 3; shakeIntensity = 2; }
                     spawnParticles(player.x, p.y, '#dfd2b8', player.slamming ? 16 : 6, 3.5);
                 }
                 player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
@@ -393,7 +393,7 @@ function update() {
         if (boss.attackTimer <= 0) {
             boss.attackTimer = 110; boss.vy = -11;
             boss.vx = (player.x < boss.x ? -1 : 1) * (3.2 + (5 - boss.hp) * 0.45);
-            playSfx('slam'); shakeTimer = 9;
+            playSfx('slam'); shakeTimer = 10; shakeIntensity = 9;
         }
         boss.vy += 0.55; boss.y += boss.vy;
         if (boss.y >= -255) { boss.y = -255; boss.vy = 0; }
