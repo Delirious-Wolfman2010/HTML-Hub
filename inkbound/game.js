@@ -33,12 +33,14 @@ let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 :
 const player = {
     x: saveData.spawnX, y: saveData.spawnY, vx: 0, vy: 0, w: 30, h: 42,
     hp: 3, maxHp: 3, invuln: 0, facing: 1, flipScale: 1, squashX: 1, squashY: 1,
-    grounded: false, coyoteTimer: 0, gliding: false, slamming: false, dashTimer: 0, dashCooldown: 0, runCycle: 0
+    grounded: false, coyoteTimer: 0, gliding: false, slamming: false, dashTimer: 0, dashCooldown: 0, runCycle: 0, idleTimer: 0, goldenRobe: false
 };
 
 let particles = [], bannerText = '', bannerTimer = 0, currentRegion = '', isPlaying = false, showCredits = false;
 let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
 const keys = {};
+const konamiSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
+let konamiIdx = 0;
 
 function showBanner(text, duration = 200) { bannerText = text; bannerTimer = duration; }
 
@@ -75,6 +77,19 @@ function damagePlayer(knockDir) {
 
 window.addEventListener('keydown', e => {
     keys[e.code] = true;
+    if (e.code === konamiSeq[konamiIdx]) {
+        konamiIdx++;
+        if (konamiIdx === konamiSeq.length) {
+            konamiIdx = 0;
+            player.goldenRobe = !player.goldenRobe;
+            saveData.secretBonus = (saveData.secretBonus || 0) + 500;
+            persistSave();
+            playSfx('chime');
+            spawnParticles(player.x, player.y, '#f5b041', 36, 6.5);
+        }
+    } else {
+        konamiIdx = (e.code === konamiSeq[0]) ? 1 : 0;
+    }
     if (!isPlaying) return;
     if (showCredits) {
         if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
@@ -231,6 +246,31 @@ function update() {
         }
     }
 
+    if (player.grounded && Math.abs(player.vx) < 0.15 && !player.slamming && !player.gliding) {
+        player.idleTimer = (player.idleTimer || 0) + 1;
+        if (player.idleTimer === 720) {
+            playSfx('chime');
+            spawnParticles(player.x, player.y - 30, '#f5b041', 14, 3);
+        }
+    } else {
+        player.idleTimer = 0;
+    }
+
+    if (player.vy >= 0) {
+        // Far-left Paper Boat secret (x: -760 to -520, y: 520)
+        if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, -760, 520, 240, 28)) {
+            player.y = 520 - player.h / 2;
+            if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, 520, '#fffaf0', 12, 3); }
+            player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
+        }
+        // High Crimson Citadel Bonsai Alcove (x: 9030 to 9270, y: -820)
+        if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 9030, -820, 240, 26)) {
+            player.y = -820 - player.h / 2;
+            if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, -820, '#f5b041', 12, 3); }
+            player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
+        }
+    }
+
     if (player.grounded) {
         player.coyoteTimer = 8;
         if (Math.abs(player.vx) > 0.6) {
@@ -355,5 +395,5 @@ function calculateFinalScore() {
     const jumpPts = (saveData.jumps || 0) * 1;
     const dmgPenalty = (saveData.damageTaken || 0) * 60;
     const deathPenalty = (saveData.deaths || 0) * 150;
-    return Math.max(0, sealsPts + killsPts + bossPts + scrollsPts + shrinesPts + jumpPts - dmgPenalty - deathPenalty);
+    return Math.max(0, sealsPts + killsPts + bossPts + scrollsPts + shrinesPts + jumpPts + (saveData.secretBonus || 0) - dmgPenalty - deathPenalty);
 }

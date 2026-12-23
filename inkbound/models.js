@@ -14,11 +14,25 @@ function drawPlayer(time) {
         ctx.fillStyle = '#b8332a';
         ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill();
     } else if (player.slamming) {
-        // Heavy Folded Origami Boulder
-        ctx.fillStyle = '#d8cbb3'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(22, -4); ctx.lineTo(14, 21); ctx.lineTo(-14, 21); ctx.lineTo(-22, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#b8332a';
-        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(8, -4); ctx.lineTo(0, 21); ctx.lineTo(-8, -4); ctx.closePath(); ctx.fill();
+        // Spinning 4-Point Origami Shuriken Meteor + Slipstream Air Blades
+        ctx.strokeStyle = 'rgba(255, 250, 240, 0.75)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-22, -10); ctx.lineTo(-22, -42); ctx.moveTo(22, -10); ctx.lineTo(22, -42); ctx.stroke();
+        ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-12, -18); ctx.lineTo(-12, -52); ctx.moveTo(12, -18); ctx.lineTo(12, -52); ctx.stroke();
+
+        ctx.rotate(time * 28);
+        for (let k = 0; k < 4; k++) {
+            ctx.rotate(Math.PI / 2);
+            // Shaded fold half
+            ctx.fillStyle = '#e6d8be'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -28); ctx.lineTo(10, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Crimson sharp blade half
+            ctx.fillStyle = player.goldenRobe ? '#f5b041' : '#b8332a';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -28); ctx.lineTo(-10, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // Center Origami Pin & Gold Core
+        ctx.fillStyle = '#f5b041'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else {
         const bob = Math.abs(Math.sin(player.runCycle)) * 4;
         ctx.translate(0, -bob);
@@ -33,7 +47,7 @@ function drawPlayer(time) {
         ctx.beginPath(); ctx.moveTo(-2, -10); ctx.lineTo(-15, 20); ctx.lineTo(2, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
 
         // Front Crisp Parchment Robe Facet
-        ctx.fillStyle = '#fffaf0';
+        ctx.fillStyle = player.goldenRobe ? '#f9d976' : '#fffaf0';
         ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(15, 20); ctx.lineTo(-3, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
 
         // Folded Origami Samurai/Traveler Hood
@@ -45,6 +59,17 @@ function drawPlayer(time) {
         // Expressive Eye
         ctx.fillStyle = '#1f1914';
         ctx.beginPath(); ctx.arc(7, -10, 2.3, 0, Math.PI * 2); ctx.fill();
+
+        // Easter Egg: Tiny perched origami crane when meditating still for 12s
+        if ((player.idleTimer || 0) >= 720) {
+            const cb = Math.sin(time * 3) * 1.5;
+            ctx.save(); ctx.translate(0, -28 + cb);
+            ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(-8, 2); ctx.lineTo(0, -4); ctx.lineTo(9, 1); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(9, -7); ctx.lineTo(13, -5); ctx.lineTo(8, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-10, -7); ctx.lineTo(-2, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+        }
     }
     ctx.restore();
 }

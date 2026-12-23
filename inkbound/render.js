@@ -88,6 +88,35 @@ function draw() {
         ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
     }
 
+    // Secret 1: Far-Left Origami Paper Boat on Ink Horizon (x = -640, y = 520)
+    ctx.save();
+    const by = 520 + Math.sin(time * 2.2) * 4;
+    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-760, by); ctx.lineTo(-520, by); ctx.lineTo(-555, by + 34); ctx.lineTo(-725, by + 34); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e6d8be';
+    ctx.beginPath(); ctx.moveTo(-640, by - 58); ctx.lineTo(-575, by); ctx.lineTo(-705, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b8332a';
+    ctx.beginPath(); ctx.moveTo(-640, by - 58); ctx.lineTo(-615, by - 46); ctx.lineTo(-640, by - 36); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Secret 2: High Crimson Citadel Bonsai Pedestal (x = 9150, y = -820)
+    ctx.save();
+    ctx.fillStyle = '#2c2725'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2.2;
+    ctx.fillRect(9030, -820, 240, 26); ctx.strokeRect(9030, -820, 240, 26);
+    // Origami Bonsai Tree
+    ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(9150, -820); ctx.quadraticCurveTo(9135, -855, 9160, -885); ctx.stroke();
+    ctx.fillStyle = '#2b8a78'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2;
+    [[9160,-895,28],[9132,-872,22],[9182,-868,20]].forEach(([bx,by2,br]) => {
+        ctx.beginPath(); ctx.moveTo(bx, by2 - br); ctx.lineTo(bx + br, by2 + br * 0.6); ctx.lineTo(bx - br, by2 + br * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    // Tiny Scroll Plaque
+    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 1.8;
+    ctx.fillRect(9045, -856, 86, 26); ctx.strokeRect(9045, -856, 86, 26);
+    ctx.fillStyle = '#1f1914'; ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('404: No Gravity', 9088, -839);
+    ctx.restore();
+
     if (unlockedCelestial) {
         const ix = 12050, hw = 1000, iy = -7800 + Math.sin(time * 1.4) * 6;
         ctx.save();
