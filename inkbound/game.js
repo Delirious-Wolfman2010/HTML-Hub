@@ -40,6 +40,17 @@ let persistentAchievements = Array.from(new Set([
 ]));
 saveData.achievements = [...persistentAchievements];
 localStorage.setItem('inkbound_achievements', JSON.stringify(persistentAchievements));
+const rawLifetime = JSON.parse(localStorage.getItem('inkbound_lifetime_stats') || '{}') || {};
+let lifetimeStats = {
+    jumps: Math.max(Number(rawLifetime.jumps) || 0, Number(saveData.jumps) || 0),
+    kills: Math.max(Number(rawLifetime.kills) || 0, Number(saveData.kills) || 0),
+    shogunRespawns: Math.max(Number(rawLifetime.shogunRespawns) || 0, Number(saveData.shogunRespawns) || 0),
+    killedBy: Array.from(new Set([
+        ...(Array.isArray(rawLifetime.killedBy) ? rawLifetime.killedBy : []),
+        ...(Array.isArray(saveData.killedBy) ? saveData.killedBy : [])
+    ]))
+};
+localStorage.setItem('inkbound_lifetime_stats', JSON.stringify(lifetimeStats));
 if (Array.isArray(saveData.seals) && saveData.seals.length >= 15 && !saveData.runCompleted && !(saveData.runTimeMs > 0)) {
     saveData.runCompleted = true;
 }
@@ -49,7 +60,15 @@ function persistSave() {
         ...(Array.isArray(saveData.achievements) ? saveData.achievements : [])
     ]));
     saveData.achievements = [...persistentAchievements];
+    lifetimeStats.jumps = Math.max(lifetimeStats.jumps, Number(saveData.jumps) || 0);
+    lifetimeStats.kills = Math.max(lifetimeStats.kills, Number(saveData.kills) || 0);
+    lifetimeStats.shogunRespawns = Math.max(lifetimeStats.shogunRespawns, Number(saveData.shogunRespawns) || 0);
+    lifetimeStats.killedBy = Array.from(new Set([
+        ...lifetimeStats.killedBy,
+        ...(Array.isArray(saveData.killedBy) ? saveData.killedBy : [])
+    ]));
     localStorage.setItem('inkbound_achievements', JSON.stringify(persistentAchievements));
+    localStorage.setItem('inkbound_lifetime_stats', JSON.stringify(lifetimeStats));
     localStorage.setItem('inkbound_save', JSON.stringify(saveData));
 }
 window.addEventListener('beforeunload', () => { if (isPlaying) persistSave(); });
@@ -218,11 +237,17 @@ function damagePlayer(knockDir, sourceType = null) {
     if (player.hp <= 0) {
         if (sourceType && ALL_ENEMY_TYPES.includes(sourceType)) {
             if (!saveData.killedBy) saveData.killedBy = [];
+            let deathUpdated = false;
             if (!saveData.killedBy.includes(sourceType)) {
                 saveData.killedBy.push(sourceType);
-                persistSave();
+                deathUpdated = true;
             }
-            if (ALL_ENEMY_TYPES.every(t => saveData.killedBy.includes(t))) {
+            if (!lifetimeStats.killedBy.includes(sourceType)) {
+                lifetimeStats.killedBy.push(sourceType);
+                deathUpdated = true;
+            }
+            if (deathUpdated) persistSave();
+            if (ALL_ENEMY_TYPES.every(t => lifetimeStats.killedBy.includes(t))) {
                 unlockAchievement('secret_all_deaths');
             }
         }
@@ -278,7 +303,7 @@ function triggerDashAction() {
 function triggerJumpPress() {
     const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
     if (player.coyoteTimer > 0 || inCelestial) {
-        player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold'); if ((saveData.jumps || 0) >= 500) unlockAchievement('secret_thousand_folds');
+        player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; lifetimeStats.jumps = (lifetimeStats.jumps || 0) + 1; unlockAchievement('first_fold'); if (lifetimeStats.jumps >= 500) unlockAchievement('secret_thousand_folds');
         player.squashX = 0.72; player.squashY = 1.32;
         playSfx('jump');
         spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
@@ -578,7 +603,7 @@ function update() {
         if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
         if (Math.hypot(player.x - en.x, player.y - en.y) < 32) {
             if (en.type !== 'spiky' && player.vy > 0 && player.y < en.y - 8) {
-                en.alive = false; en.flatTimer = 45; saveData.kills = (saveData.kills || 0) + 1; unlockAchievement('paper_cut'); if (saveData.kills >= 5) unlockAchievement('pest_control'); if (saveData.kills >= 25) unlockAchievement('ink_exterminator'); persistSave(); player.vy = -12.5;
+                en.alive = false; en.flatTimer = 45; saveData.kills = (saveData.kills || 0) + 1; lifetimeStats.kills = (lifetimeStats.kills || 0) + 1; unlockAchievement('paper_cut'); if (lifetimeStats.kills >= 5) unlockAchievement('pest_control'); if (lifetimeStats.kills >= 25) unlockAchievement('ink_exterminator'); persistSave(); player.vy = -12.5;
                 player.slamming = false; player.gliding = false;
                 player.squashX = 0.75; player.squashY = 1.3; playSfx('stomp');
                 spawnParticles(en.x, en.y, '#1f1914', 18, 5);
@@ -603,8 +628,9 @@ function update() {
                 minX: 10120, maxX: 10760, groundY: -255, isRematch: true
             };
             saveData.shogunRespawns = (saveData.shogunRespawns || 0) + 1;
+            lifetimeStats.shogunRespawns = (lifetimeStats.shogunRespawns || 0) + 1;
             persistSave();
-            if (saveData.shogunRespawns >= 3) unlockAchievement('secret_shogun_rematch');
+            if (lifetimeStats.shogunRespawns >= 3) unlockAchievement('secret_shogun_rematch');
             playSfx('shrine');
             shakeTimer = 14; shakeIntensity = 10;
             spawnParticles(player.x, player.y, '#fdf8ee', 26, 6);
@@ -747,6 +773,11 @@ function syncSaveAchievements() {
     if (saveData.canGlide && saveData.canSlam && saveData.canDash) unlockAchievement('no_gravity');
     if (Array.isArray(saveData.seals) && saveData.seals.length >= 15) unlockAchievement('seal_team');
     if (saveData.bossDefeated) unlockAchievement('shogun_slayer');
+    if (lifetimeStats.jumps >= 500) unlockAchievement('secret_thousand_folds');
+    if (lifetimeStats.kills >= 5) unlockAchievement('pest_control');
+    if (lifetimeStats.kills >= 25) unlockAchievement('ink_exterminator');
+    if (lifetimeStats.shogunRespawns >= 3) unlockAchievement('secret_shogun_rematch');
+    if (ALL_ENEMY_TYPES.every(t => lifetimeStats.killedBy.includes(t))) unlockAchievement('secret_all_deaths');
 }
 setTimeout(syncSaveAchievements, 250);
 
