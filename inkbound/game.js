@@ -203,7 +203,7 @@ window.addEventListener('keydown', e => {
         if (player.coyoteTimer > 0 || inCelestial) {
             player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold');
             player.squashX = 0.72; player.squashY = 1.32;
-            playSfx(jump);
+            playSfx('jump');
             spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
         } else if (saveData.canGlide && !player.slamming && player.dashTimer <= 0 && player.vy > -2 && !player.gliding) {
             player.gliding = true; playSfx('fold');

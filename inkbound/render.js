@@ -74,6 +74,7 @@ function draw() {
 
     for (const s of shrines) {
         if (s.id === 9 && !unlockedCelestial) continue;
+        if (s.x < viewL || s.x > viewR) continue;
         const isLit = saveData.activeShrine === s.id;
         ctx.fillStyle = '#3b2b20'; ctx.fillRect(s.x - 4, s.y - 45, 8, 45); ctx.fillRect(s.x - 16, s.y - 6, 32, 6);
         ctx.save(); ctx.translate(s.x, s.y - 52 + Math.sin(time * 1.5 + s.id) * 3);
@@ -84,6 +85,7 @@ function draw() {
     }
 
     for (const sc of scrolls) {
+        if (sc.x < viewL || sc.x > viewR) continue;
         if ((sc.id === 'glide' && saveData.canGlide) || (sc.id === 'slam' && saveData.canSlam) || (sc.id === 'dash' && saveData.canDash)) continue;
         ctx.save(); ctx.translate(sc.x, sc.y + Math.sin(time * 2) * 6);
         ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = sc.color; ctx.lineWidth = 3;
@@ -92,6 +94,7 @@ function draw() {
     }
 
     for (const seal of goldSeals) {
+        if (seal.x < viewL || seal.x > viewR) continue;
         if (seal.id === 15 && boss.hp > 0) continue;
         if (saveData.seals.includes(seal.id)) continue;
         ctx.save(); ctx.translate(seal.x, seal.y + Math.sin(time * 2 + seal.id) * 5);
@@ -101,6 +104,7 @@ function draw() {
     }
 
     // Secret 1: Far-Left Multi-Crease Origami Paper Sailboat (x = -640, y = 520)
+    if (-800 <= viewR && -480 >= viewL) {
     ctx.save();
     const by = 520 + Math.sin(time * 2.2) * 4;
     ctx.lineJoin = 'round';
@@ -141,8 +145,10 @@ function draw() {
     ctx.moveTo(-640, by + 4); ctx.lineTo(-512, by - 4); ctx.lineTo(-552, by + 34); ctx.lineTo(-640, by + 34);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
+    }
 
     // Secret 2: High Crimson Citadel Bonsai Pedestal (x = 9150, y = -820)
+    if (9000 <= viewR && 9300 >= viewL) {
     ctx.save();
     ctx.fillStyle = '#2c2725'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2.2;
     ctx.fillRect(9030, -820, 240, 26); ctx.strokeRect(9030, -820, 240, 26);
@@ -159,8 +165,9 @@ function draw() {
     ctx.fillStyle = '#1f1914'; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center';
     ctx.fillText('404: No Gravity', 9095, -840);
     ctx.restore();
+    }
 
-    if (unlockedCelestial) {
+    if (unlockedCelestial && 11000 <= viewR && 13100 >= viewL) {
         const ix = 12050, hw = 1000, iy = -7800 + Math.sin(time * 1.4) * 6;
         ctx.save();
         // Wide floating folded origami paper island spanning the Celestial Realm
@@ -191,7 +198,7 @@ function draw() {
     }
 
     drawEnemiesAndBoss(time);
-    for (const npc of npcs) drawOrigamiNPC(npc, time);
+    for (const npc of npcs) if (npc.x >= viewL && npc.x <= viewR) drawOrigamiNPC(npc, time);
     if (player.invuln === 0 || Math.floor(player.invuln / 4) % 2 === 0) drawPlayer(time);
 
     for (const pt of particles) {
