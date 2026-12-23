@@ -1,3 +1,198 @@
+const I18N = {
+    en: {
+        subtitle: "A Folded Paper Adventure",
+        play: "Play / Continue", newSave: "New Save", confirmReset: "Confirm Reset?",
+        controls: "Move: A/D or Arrows • Jump/Glide: W/Up/Space • Slam: S/Down • Dash: Shift/K • Shrine: R • Music: M",
+        seals: "Seals", saved: "Progress Inked at Shrine", bossDefeated: "THE INK SHOGUN IS UNRAVELED!",
+        abilities: { glide: "Scroll Found: Wind-Dart Glider (Hold Jump in Air)", slam: "Scroll Found: Stone-Crease Slam (Press Down in Air)", dash: "Scroll Found: Gale-Dash (Press Shift or K)" },
+        regions: { meadow: "Sunlit Meadow", bamboo: "Whispering Bamboo", lantern: "Lantern Ravine", citadel: "Crimson Citadel", sky: "Celestial Paper Realm", secret: "Forgotten Origami Cove" },
+        npcs: {
+            elder: "Elder Fold: Beware the Ink Blots ahead, little crane. Three ancient scrolls lie hidden across the realm.",
+            weaver: "Paper Weaver: The wind rises in Lantern Ravine—seek the Glider Scroll on the high pagoda.",
+            monk: "Ink Monk: Heavy stone-creases shatter brittle ink floors. Look beneath the bamboo roots.",
+            scout: "Origami Scout: A true master can dash through the gale itself. Only the swift breach the Crimson Citadel."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Crafted in Folded Paper & Sumi Ink",
+        creditsLines: ["Thank you for playing!", "All 15 Gold Seals & Ancient Scrolls await the boldest origami travelers.", "Press R or Menu to continue exploring."]
+    },
+    es: {
+        subtitle: "Una Aventura de Papel Plegado",
+        play: "Jugar / Continuar", newSave: "Nueva Partida", confirmReset: "¿Confirmar Reinicio?",
+        controls: "Mover: A/D o Flechas • Saltar/Planear: W/Arriba/Espacio • Golpe: S/Abajo • Impulso: Shift/K • Santuario: R • Música: M",
+        seals: "Sellos", saved: "Progreso Guardado en el Santuario", bossDefeated: "¡EL SHOGÚN DE TINTA HA SIDO DESHILACHADO!",
+        abilities: { glide: "Pergamino: Planeador Flecha de Viento (Mantén Salto en el aire)", slam: "Pergamino: Golpe Rompepiedras (Pulsa Abajo en el aire)", dash: "Pergamino: Impulso Vendaval (Pulsa Shift o K)" },
+        regions: { meadow: "Pradera Soleada", bamboo: "Bambú Susurrante", lantern: "Barranco de Faroles", citadel: "Ciudadela Carmesí", sky: "Reino Celestial de Papel", secret: "Cala Origami Olvidada" },
+        npcs: {
+            elder: "Anciano Pliegue: Cuidado con las Manchas de Tinta, pequeño viajero. Tres pergaminos ancestrales aguardan.",
+            weaver: "Tejedora de Papel: El viento sube en el Barranco de Faroles; busca el Planeador en la pagoda alta.",
+            monk: "Monje de Tinta: Un golpe pesado rompe los suelos frágiles de tinta bajo el bambú.",
+            scout: "Explorador Origami: Solo quienes dominan el Impulso Vendaval cruzan la Ciudadela Carmesí."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Creado en Papel Plegado y Tinta Sumi",
+        creditsLines: ["¡Gracias por jugar!", "Los 15 Sellos de Oro y pergaminos esperan a los viajeros más valientes.", "Pulsa R o Menú para seguir explorando."]
+    },
+    de: {
+        subtitle: "Ein Gefaltetes Papier-Abenteuer",
+        play: "Spielen / Fortsetzen", newSave: "Neuer Spielstand", confirmReset: "Zurücksetzen bestätigen?",
+        controls: "Bewegen: A/D oder Pfeile • Sprung/Gleiten: W/Hoch/Leertaste • Stampfer: S/Runter • Spurt: Shift/K • Schrein: R • Musik: M",
+        seals: "Siegel", saved: "Fortschritt am Schrein gespeichert", bossDefeated: "DER TINTEN-SHOGUN IST ENTFALTET!",
+        abilities: { glide: "Schriftrolle: Windpfeil-Gleiter (Sprung in der Luft halten)", slam: "Schriftrolle: Steinbruch-Stampfer (Runter in der Luft)", dash: "Schriftrolle: Sturm-Spurt (Shift oder K drücken)" },
+        regions: { meadow: "Sonnenwiese", bamboo: "Flüsternder Bambus", lantern: "Laternenschlucht", citadel: "Purpur-Zitadelle", sky: "Himmels-Papierreich", secret: "Vergessene Origami-Bucht" },
+        npcs: {
+            elder: "Ältester Falt: Hüte dich vor den Tintenklecksen. Drei uralte Schriftrollen sind im Reich verborgen.",
+            weaver: "Papierweberin: In der Laternenschlucht weht starker Wind – suche den Gleiter auf der hohen Pagode.",
+            monk: "Tintenmönch: Ein schwerer Sturzstampfer zerschmettert brüchige Tintenböden.",
+            scout: "Origami-Späher: Nur mit dem Sturm-Spurt gelangst du tief in die Purpur-Zitadelle."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Erschaffen aus Gefaltetem Papier & Sumi-Tusche",
+        creditsLines: ["Danke fürs Spielen!", "Alle 15 Goldsiegel & Schriftrollen warten auf mutige Reisende.", "Drücke R oder Menü, um weiter zu erkunden."]
+    },
+    nl: {
+        subtitle: "Een Gevouwen Papieren Avontuur",
+        play: "Spelen / Doorgaan", newSave: "Nieuw Spel", confirmReset: "Reset Bevestigen?",
+        controls: "Beweeg: A/D of Pijlen • Spring/Zweef: W/Omhoog/Spatie • Klap: S/Omlaag • Sprint: Shift/K • Altaar: R • Muziek: M",
+        seals: "Zegels", saved: "Voortgang opgeslagen bij Altaar", bossDefeated: "DE INKT-SHOGUN IS ONTRAFELD!",
+        abilities: { glide: "Rol: Windpijl-Zwever (Houd Spring vast in de lucht)", slam: "Rol: Steenbreker-Klap (Druk Omlaag in de lucht)", dash: "Rol: Storm-Sprint (Druk op Shift of K)" },
+        regions: { meadow: "Zonnige Weide", bamboo: "Fluisterend Bamboe", lantern: "Lantaarnkloof", citadel: "Karmozijnen Citadel", sky: "Hemels Papierrijk", secret: "Vergeten Origami-Baai" },
+        npcs: {
+            elder: "Oudste Vouw: Pas op voor de Inktvlekken. Drie oude rollen liggen verborgen in het rijk.",
+            weaver: "Papierwever: De wind stijgt in de Lantaarnkloof—zoek de Zwever op de hoge pagode.",
+            monk: "Inktmonnik: Een zware klap breekt broze inktvloeren onder het bamboe.",
+            scout: "Origami-Verkenner: Alleen met de Storm-Sprint bereik je het hart van de Karmozijnen Citadel."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Gemaakt van Gevouwen Papier & Sumi-Inkt",
+        creditsLines: ["Bedankt voor het spelen!", "Alle 15 Gouden Zegels & Rollen wachten op dappere reizigers.", "Druk op R of Menu om verder te verkennen."]
+    },
+    pt: {
+        subtitle: "Uma Aventura de Papel Dobrado",
+        play: "Jogar / Continuar", newSave: "Novo Jogo", confirmReset: "Confirmar Reinício?",
+        controls: "Mover: A/D ou Setas • Pulo/Planar: W/Cima/Espaço • Impacto: S/Baixo • Impulso: Shift/K • Santuário: R • Música: M",
+        seals: "Selos", saved: "Progresso Salvo no Santuário", bossDefeated: "O XOGUM DA TINTA FOI DESFEITO!",
+        abilities: { glide: "Pergaminho: Planador Dardo de Vento (Segure Pulo no ar)", slam: "Pergaminho: Impacto Quebra-Pedra (Aperte Baixo no ar)", dash: "Pergaminho: Impulso Vendaval (Aperte Shift ou K)" },
+        regions: { meadow: "Prado Ensolarado", bamboo: "Bambu Sussurrante", lantern: "Ravina das Lanternas", citadel: "Cidadela Carmesim", sky: "Reino Celestial de Papel", secret: "Enseada Origami Esquecida" },
+        npcs: {
+            elder: "Ancião Dobra: Cuidado com as Manchas de Tinta. Três pergaminhos ancestrais estão escondidos pelo reino.",
+            weaver: "Tecelã de Papel: O vento sobe na Ravina das Lanternas—procure o Planador no topo do pagode.",
+            monk: "Monge da Tinta: Um impacto pesado quebra pisos frágeis de tinta sob o bambu.",
+            scout: "Batedor Origami: Apenas os velozes atravessam a Cidadela Carmesim com o Impulso Vendaval."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Feito em Papel Dobrado e Tinta Sumi",
+        creditsLines: ["Obrigado por jogar!", "Todos os 15 Selos de Ouro aguardam os viajantes mais corajosos.", "Pressione R ou Menu para continuar explorando."]
+    },
+    fr: {
+        subtitle: "Une Aventure de Papier Plié",
+        play: "Jouer / Continuer", newSave: "Nouvelle Partie", confirmReset: "Confirmer la Réinitialisation ?",
+        controls: "Bouger: A/D ou Flèches • Saut/Planer: W/Haut/Espace • Frappe: S/Bas • Ruée: Shift/K • Sanctuaire: R • Musique: M",
+        seals: "Sceaux", saved: "Progrès Gravé au Sanctuaire", bossDefeated: "LE SHOGUN D’ENCRE EST DÉFAIT !",
+        abilities: { glide: "Parchemin : Planeur Flèche-Vent (Maintenir Saut en l’air)", slam: "Parchemin : Frappe Brise-Pierre (Bas en l’air)", dash: "Parchemin : Ruée Bourrasque (Shift ou K)" },
+        regions: { meadow: "Prairie Ensoleillée", bamboo: "Bambou Murmurant", lantern: "Ravin des Lanternes", citadel: "Citadelle Cramoisie", sky: "Royaume Céleste de Papier", secret: "Crique Origami Oubliée" },
+        npcs: {
+            elder: "Ancien Pli : Méfie-toi des Taches d’Encre. Trois parchemins anciens sont cachés dans le royaume.",
+            weaver: "Tisserande de Papier : Le vent souffle dans le Ravin des Lanternes—cherche le Planeur en haut de la pagode.",
+            monk: "Moine d’Encre : Une frappe lourde brise les sols d’encre fragiles sous les bambous.",
+            scout: "Éclaireur Origami : Seule la Ruée Bourrasque permet de franchir la Citadelle Cramoisie."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Façonné en Papier Plié et Encre Sumi",
+        creditsLines: ["Merci d’avoir joué !", "Les 15 Sceaux d’Or et parchemins attendent les voyageurs audacieux.", "Appuyez sur R ou Menu pour continuer l’exploration."]
+    },
+    it: {
+        subtitle: "Un’Avventura di Carta Piegata",
+        play: "Gioca / Continua", newSave: "Nuova Partita", confirmReset: "Confermi il Reset?",
+        controls: "Muovi: A/D o Frecce • Salto/Plana: W/Su/Spazio • Schianto: S/Giù • Scatto: Shift/K • Santuario: R • Musica: M",
+        seals: "Sigilli", saved: "Progressi Salvati al Santuario", bossDefeated: "LO SHOGUN D’INCHIOSTRO È STATO SCONFITTO!",
+        abilities: { glide: "Pergamena: Aliante Dardo di Vento (Tieni Salto in aria)", slam: "Pergamena: Schianto Spaccapietra (Premi Giù in aria)", dash: "Pergamena: Scatto Raffica (Premi Shift o K)" },
+        regions: { meadow: "Prato Soleggiato", bamboo: "Bambù Sussurrante", lantern: "Burrone delle Lanterne", citadel: "Cittadella Cremisi", sky: "Regno Celeste di Carta", secret: "Baia Origami Dimenticata" },
+        npcs: {
+            elder: "Anziano Piega: Attento alle Macchie d’Inchiostro. Tre antiche pergamene sono nascoste nel regno.",
+            weaver: "Tessitrice di Carta: Il vento sale nel Burrone delle Lanterne—cerca l’Aliante sull’alta pagoda.",
+            monk: "Monaco d’Inchiostro: Uno schianto pesante frantuma i pavimenti fragili d’inchiostro.",
+            scout: "Esploratore Origami: Solo lo Scatto Raffica apre la via nella Cittadella Cremisi."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Creato in Carta Piegata e Inchiostro Sumi",
+        creditsLines: ["Grazie per aver giocato!", "Tutti i 15 Sigilli d’Oro attendono i viaggiatori più audaci.", "Premi R o Menu per continuare a esplorare."]
+    },
+    tr: {
+        subtitle: "Katlanmış Kağıt Macerası",
+        play: "Oyna / Devam Et", newSave: "Yeni Kayıt", confirmReset: "Sıfırlamayı Onayla?",
+        controls: "Hareket: A/D veya Oklar • Zıpla/Süzül: W/Yukarı/Boşluk • Çarpma: S/Aşağı • Atılma: Shift/K • Tapınak: R • Müzik: M",
+        seals: "Mühürler", saved: "İlerleme Tapınağa İşlendi", bossDefeated: "MÜREKKEP ŞOGUNU ÇÖZÜLDÜ!",
+        abilities: { glide: "Parşömen: Rüzgar Oku Planör (Havada Zıplamayı Basılı Tut)", slam: "Parşömen: Taş Kıran Çarpma (Havada Aşağı Bas)", dash: "Parşömen: Fırtına Atılımı (Shift veya K Bas)" },
+        regions: { meadow: "Güneşli Çayır", bamboo: "Fısıldayan Bambu", lantern: "Fener Geçidi", citadel: "Kızıl Kale", sky: "Göksel Kağıt Diyarı", secret: "Unutulmuş Origami Koyu" },
+        npcs: {
+            elder: "Bilge Katlama: Mürekkep Lekelerine dikkat et. Diyarda üç kadim parşömen gizli.",
+            weaver: "Kağıt Dokuyucu: Fener Geçidi’nde rüzgar yükseliyor—yüksek pagodada Planörü ara.",
+            monk: "Mürekkep Keşişi: Ağır çarpma kırılgan mürekkep zeminleri parçalar.",
+            scout: "Origami İzci: Kızıl Kale’yi yalnızca Fırtına Atılımı ustaları aşabilir."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Katlanmış Kağıt ve Sumi Mürekkebiyle Hazırlandı",
+        creditsLines: ["Oynadığınız için teşekkürler!", "15 Altın Mühür ve kadim parşömenler cesur gezginleri bekliyor.", "Keşfetmeye devam etmek için R veya Menü tuşuna basın."]
+    },
+    ru: {
+        subtitle: "Приключение в Мире Оригами",
+        play: "Играть / Продолжить", newSave: "Новая Игра", confirmReset: "Подтвердить Сброс?",
+        controls: "Движ.: A/D или Стрелки • Прыжок/Полёт: W/Вверх/Пробел • Удар: S/Вниз • Рывок: Shift/K • Святилище: R • Музыка: M",
+        seals: "Печати", saved: "Прогресс сохранён у Святилища", bossDefeated: "СЁГУН ТУШИ ПОВЕРЖЕН!",
+        abilities: { glide: "Свиток: Планер Стрелы Ветра (Удерживайте прыжок в воздухе)", slam: "Свиток: Каменный Удар (Вниз в воздухе)", dash: "Свиток: Штормовой Рывок (Shift или K)" },
+        regions: { meadow: "Солнечный Луг", bamboo: "Шепчущий Бамбук", lantern: "Ущелье Фонарей", citadel: "Багровая Цитадель", sky: "Небесный Бумажный Мир", secret: "Забытая Бухта Оригами" },
+        npcs: {
+            elder: "Старейшина Складка: Остерегайся Чернильных Клякс. В королевстве спрятаны три древних свитка.",
+            weaver: "Ткачиха Бумаги: В Ущелье Фонарей поднимается ветер — ищи Планер на высокой пагоде.",
+            monk: "Чернильный Монах: Тяжёлый удар пробивает хрупкие чернильные полы под бамбуком.",
+            scout: "Разведчик Оригами: Лишь Штормовой Рывок откроет путь в Багровую Цитадель."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "Создано из Сложенной Бумаги и Туши Суми",
+        creditsLines: ["Спасибо за игру!", "Все 15 Золотых Печатей ждут самых смелых путешественников.", "Нажмите R или Меню, чтобы продолжить исследование."]
+    },
+    ko: {
+        subtitle: "접힌 종이 속의 모험",
+        play: "플레이 / 계속하기", newSave: "새로 저장", confirmReset: "초기화할까요?",
+        controls: "이동: A/D 또는 방향키 • 점프/활강: W/위/스페이스 • 찍기: S/아래 • 질풍: Shift/K • 신단: R • 음악: M",
+        seals: "인장", saved: "신단에 진행 상황이 기록되었습니다", bossDefeated: "먹물 쇼군이 쓰러졌습니다!",
+        abilities: { glide: "두루마리: 바람화살 활강 (공중에서 점프 유지)", slam: "두루마리: 바위깨기 찍기 (공중에서 아래키)", dash: "두루마리: 질풍 돌진 (Shift 또는 K)" },
+        regions: { meadow: "햇살 초원", bamboo: "속삭이는 대나무숲", lantern: "등불 협곡", citadel: "진홍빛 성채", sky: "천상의 종이 세계", secret: "잊혀진 종이접기 만" },
+        npcs: {
+            elder: "접기 장로: 앞길의 먹물 방울들을 조심하거라. 왕국 곳곳에 세 개의 고대 두루마리가 숨겨져 있단다.",
+            weaver: "종이 직조공: 등불 협곡에 바람이 불어온다네—높은 탑에서 활강 두루마리를 찾아보게.",
+            monk: "먹물 수도승: 묵직한 내려찍기는 대나무 아래 약한 먹물 바닥을 부술 수 있지.",
+            scout: "종이접기 정찰병: 진홍빛 성채를 돌파하려면 질풍 돌진을 익혀야만 해."
+        },
+        creditsTitle: "INKBOUND", creditsSub: "접힌 종이와 먹물로 빚어낸 세계",
+        creditsLines: ["플레이해 주셔서 감사합니다!", "15개의 황금 인장과 고대 두루마리가 용감한 여행자를 기다립니다.", "계속 탐험하려면 R 또는 메뉴를 누르세요."]
+    },
+    ja: {
+        subtitle: "折り紙と墨の冒険譚",
+        play: "プレイ / 続きから", newSave: "最初から", confirmReset: "本当にリセットしますか？",
+        controls: "移動: A/D・矢印 • ジャンプ/滑空: W/上/Space • 急降下: S/下 • 疾風: Shift/K • 祠へ: R • 音楽: M",
+        seals: "印章", saved: "祠に記録を刻みました", bossDefeated: "墨将軍を打ち倒した！",
+        abilities: { glide: "巻物習得：風矢の滑空（空中でジャンプ長押し）", slam: "巻物習得：石割りの急降下（空中で下キー）", dash: "巻物習得：疾風駆け（Shift または K）" },
+        regions: { meadow: "陽だまりの草原", bamboo: "ささやきの竹林", lantern: "灯籠の渓谷", citadel: "紅蓮の城塞", sky: "天上の折り紙界", secret: "忘れられた折り紙の入り江" },
+        npcs: {
+            elder: "折り長老：墨の魔物に気をつけるのじゃ。王国には三つの古代巻物が隠されておる。",
+            weaver: "紙織り師：灯籠の渓谷では風が吹き上がっておる。高い塔で滑空の巻物を探すがよい。",
+            monk: "墨僧侶：重き急降下は脆い墨の床を砕くことができるぞ。",
+            scout: "折り紙斥候：紅蓮の城塞へ踏み込むには、疾風駆けの技が欠かせぬ。"
+        },
+        creditsTitle: "INKBOUND", creditsSub: "折り紙と墨絵で紡ぐ物語",
+        creditsLines: ["遊んでくれてありがとう！", "15個の金の印章と古代の巻物が冒険者を待っています。", "Rキーまたはメニューで探索を続けられます。"]
+    },
+    zh: {
+        subtitle: "折纸与水墨的奇幻冒险",
+        play: "开始 / 继续游戏", newSave: "新存档", confirmReset: "确认重置存档？",
+        controls: "移动: A/D或方向键 • 跳跃/滑翔: W/上/空格 • 下砸: S/下 • 冲刺: Shift/K • 神社: R • 音乐: M",
+        seals: "印章", saved: "进度已铭刻于神社", bossDefeated: "墨将军已被击败！",
+        abilities: { glide: "获得卷轴：风矢滑翔（空中按住跳跃）", slam: "获得卷轴：碎石下砸（空中按下方向键）", dash: "获得卷轴：疾风冲刺（按 Shift 或 K）" },
+        regions: { meadow: "晴空草甸", bamboo: "低语竹林", lantern: "灯笼峡谷", citadel: "绯红要塞", sky: "天界折纸王国", secret: "遗忘折纸湾" },
+        npcs: {
+            elder: "折纸长老：小心前方的墨团怪物，小旅人。王国中隐藏着三卷古老卷轴。",
+            weaver: "织纸师：灯笼峡谷气流涌动——去高处的宝塔寻找滑翔卷轴吧。",
+            monk: "墨水行者：沉重的千斤下砸能震碎竹林下方脆弱的墨水地面。",
+            scout: "折纸斥候：唯有掌握疾风冲刺，才能突破绯红要塞的防线。"
+        },
+        creditsTitle: "INKBOUND", creditsSub: "以折纸与水墨匠心呈现",
+        creditsLines: ["感谢游玩！", "全部15枚金印章与古老卷轴正等待最勇敢的旅人。", "按 R 键或打开菜单即可继续探索。"]
+    }
+};
+
 
 const EXTRA_I18N = {
     en: {
