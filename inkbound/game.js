@@ -34,10 +34,24 @@ function formatSpeedrunTime(ms) {
     return `${min}:${sec}.${cs}`;
 }
 let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
+let persistentAchievements = Array.from(new Set([
+    ...(JSON.parse(localStorage.getItem('inkbound_achievements') || '[]') || []),
+    ...(Array.isArray(saveData.achievements) ? saveData.achievements : [])
+]));
+saveData.achievements = [...persistentAchievements];
+localStorage.setItem('inkbound_achievements', JSON.stringify(persistentAchievements));
 if (Array.isArray(saveData.seals) && saveData.seals.length >= 15 && !saveData.runCompleted && !(saveData.runTimeMs > 0)) {
     saveData.runCompleted = true;
 }
-function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
+function persistSave() {
+    persistentAchievements = Array.from(new Set([
+        ...persistentAchievements,
+        ...(Array.isArray(saveData.achievements) ? saveData.achievements : [])
+    ]));
+    saveData.achievements = [...persistentAchievements];
+    localStorage.setItem('inkbound_achievements', JSON.stringify(persistentAchievements));
+    localStorage.setItem('inkbound_save', JSON.stringify(saveData));
+}
 window.addEventListener('beforeunload', () => { if (isPlaying) persistSave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && isPlaying) persistSave(); });
 
@@ -145,11 +159,14 @@ function processAchQueue() {
 }
 function unlockAchievement(id) {
     if (!saveData.achievements) saveData.achievements = [];
-    if (saveData.achievements.includes(id)) return;
+    if (persistentAchievements.includes(id) || saveData.achievements.includes(id)) return;
     const item = ACHIEVEMENTS.find(a => a.id === id);
     if (!item) return;
-    saveData.achievements.push(id);
+    persistentAchievements.push(id);
+    saveData.achievements = [...persistentAchievements];
     persistSave();
+    if (typeof renderAchievementsUI === 'function') renderAchievementsUI();
+    if (typeof updateCrownBadge === 'function') updateCrownBadge();
     playSfx('seal');
     achQueue.push(item);
     processAchQueue();

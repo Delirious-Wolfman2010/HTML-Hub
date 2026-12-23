@@ -280,7 +280,10 @@ document.getElementById('btn-reset').addEventListener('click', () => {
     applyLanguage(currentLang);
     playSfx('fold');
     saveData = cloneObj(DEFAULT_SAVE);
+    saveData.achievements = [...persistentAchievements];
     persistSave();
+    renderAchievementsUI();
+    updateCrownBadge();
     enemies = cloneObj(initialEnemies);
     boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
     showCredits = false;
