@@ -34,7 +34,12 @@ function formatSpeedrunTime(ms) {
     return `${min}:${sec}.${cs}`;
 }
 let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
+if (Array.isArray(saveData.seals) && saveData.seals.length >= 15 && !saveData.runCompleted && !(saveData.runTimeMs > 0)) {
+    saveData.runCompleted = true;
+}
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
+window.addEventListener('beforeunload', () => { if (isPlaying) persistSave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && isPlaying) persistSave(); });
 
 let enemies = cloneObj(initialEnemies);
 let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 : 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
@@ -397,6 +402,11 @@ function update() {
 
     if (!saveData.runCompleted) {
         saveData.runTimeMs = (saveData.runTimeMs || 0) + (1000 / 60);
+        window._runSaveFrames = (window._runSaveFrames || 0) + 1;
+        if (window._runSaveFrames >= 60) {
+            window._runSaveFrames = 0;
+            persistSave();
+        }
     }
     const moveLeft = isActionHeld('left') || virtualInput.left || gpState.left;
     const moveRight = isActionHeld('right') || virtualInput.right || gpState.right;
