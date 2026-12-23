@@ -218,6 +218,19 @@ function update() {
         }
     }
 
+    if (unlockedCelestial && player.vy >= 0) {
+        const iy = -1580 + Math.sin(Date.now() * 0.004 * 1.4) * 6;
+        if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 12225, iy, 270, 26)) {
+            player.y = iy - player.h / 2;
+            if (!wasGrounded) {
+                player.squashX = 1.22; player.squashY = 0.8;
+                playSfx('chime');
+                spawnParticles(player.x, iy, '#f5b041', 14, 3.5);
+            }
+            player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
+        }
+    }
+
     if (player.grounded) {
         player.coyoteTimer = 8;
         if (Math.abs(player.vx) > 0.6) {

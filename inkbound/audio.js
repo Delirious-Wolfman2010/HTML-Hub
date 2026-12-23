@@ -116,7 +116,18 @@ function playSfx(type) {
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
             osc.connect(gain); gain.connect(audioCtx.destination);
             osc.start(now); osc.stop(now + 0.35);
-        } else if (type === 'shrine') {
+        } else if (type === 'chime') {
+        [1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.65);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.68);
+        });
+    } else if (type === 'shrine') {
             osc.type = 'sine';
             osc.frequency.setValueAtTime(440, now);
             osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
