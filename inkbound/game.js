@@ -68,7 +68,7 @@ const ACHIEVEMENTS = [
     { id: 'secret_crane', title: 'Statue Mode', desc: 'Stand completely still until a paper crane perches on your hood.', secret: true },
     { id: 'secret_bonsai', title: '404: Gravity Not Found', desc: 'Discover the secret bonsai pedestal high above the Citadel.', secret: true },
     { id: 'secret_sky', title: 'Sky-High Signature', desc: 'Ascend to the highest floating paper island in the Celestial Realm.', secret: true },
-    { id: 'secret_all_deaths', title: 'Equal Opportunity Victim', desc: 'Get defeated by every enemy type in the realm (Blot, Spiky, Frog, Crane, Wasp, and the Ink Shogun).', secret: true }
+    { id: 'secret_all_deaths', title: 'Equal Opportunity Victim', desc: 'Get defeated by every enemy type in the realm (Blot, Spiky, Wasp, and the Ink Shogun).', secret: true }
 ];
 
 const achQueue = [];
@@ -127,7 +127,7 @@ function spawnParticles(x, y, color, count = 10, speed = 4) {
 }
 
 function respawnAtShrine(isManual = false) {
-    if (!isManual) { saveData.deaths = (saveData.deaths || 0) + 1; unlockAchievement('void_tourist'); persistSave(); }
+    if (!isManual) { saveData.deaths = (saveData.deaths || 0) + 1; persistSave(); }
     playSfx('fold');
     player.x = saveData.spawnX; player.y = saveData.spawnY - 20;
     player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.invuln = 40;
@@ -137,7 +137,7 @@ function respawnAtShrine(isManual = false) {
     spawnParticles(player.x, player.y, '#fdf8ee', 18, 5);
 }
 
-const ALL_ENEMY_TYPES = ['blot', 'spiky', 'frog', 'crane', 'wasp', 'boss'];
+const ALL_ENEMY_TYPES = ['blot', 'spiky', 'wasp', 'boss'];
 function damagePlayer(knockDir, sourceType = null) {
     if (player.invuln > 0 || player.dashTimer > 0) return;
     player.hp--; saveData.damageTaken = (saveData.damageTaken || 0) + 1; persistSave(); player.invuln = 65; player.vy = -9; player.vx = knockDir * 7;
@@ -413,7 +413,7 @@ function update() {
         }
     }
 
-    if (player.y > 1150) respawnAtShrine();
+    if (player.y > 1150) { unlockAchievement('void_tourist'); respawnAtShrine(); }
 
     let newRegion = 'meadows';
     if (player.x >= 10880) newRegion = 'celestial';

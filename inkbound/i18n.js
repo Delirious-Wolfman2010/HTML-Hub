@@ -278,7 +278,7 @@ const EXTRA_I18N = {
             secret_crane: ["Statue Mode", "Stand completely still until a paper crane perches on your hood."],
             secret_bonsai: ["404: Gravity Not Found", "Discover the secret bonsai pedestal high above the Citadel."],
             secret_sky: ["Sky-High Signature", "Ascend to the highest floating paper island in the Celestial Realm."],
-            secret_all_deaths: ["Equal Opportunity Victim", "Get defeated by every enemy type in the realm (Blot, Spiky, Frog, Crane, Wasp, and the Ink Shogun)."]
+            secret_all_deaths: ["Equal Opportunity Victim", "Get defeated by every enemy type in the realm (Blot, Spiky, Wasp, and the Ink Shogun)."]
         }
     },
     fr: {
@@ -305,7 +305,7 @@ const EXTRA_I18N = {
             secret_crane: ["Mode Statue", "Restez immobile jusqu’à ce qu’une grue en papier se pose sur vous."],
             secret_bonsai: ["404 : Gravité Introuvable", "Découvrez le piédestal bonsaï secret au-dessus de la Citadelle."],
             secret_sky: ["Signature Céleste", "Montez jusqu’à la plus haute île flottante du Royaume Céleste."],
-            secret_all_deaths: ["Victime Égalitaire", "Soyez vaincu par chaque type d’ennemi du royaume (Tache, Épineux, Grenouille, Grue, Guêpe et Shogun d’Encre)."]
+            secret_all_deaths: ["Victime Égalitaire", "Soyez vaincu par chaque type d’ennemi du royaume (Tache, Épineux, Guêpe et Shogun d’Encre)."]
         }
     },
     it: {
@@ -332,7 +332,7 @@ const EXTRA_I18N = {
             secret_crane: ["Modalità Statua", "Resta immobile finché una gru di carta non si posa sul tuo cappuccio."],
             secret_bonsai: ["404: Gravità Non Trovata", "Scopri il piedistallo bonsai segreto sopra la Cittadella."],
             secret_sky: ["Firma ad Alta Quota", "Sali sull’isola di carta più alta del Regno Celeste."],
-            secret_all_deaths: ["Vittima Pari Opportunità", "Fatti sconfiggere da ogni tipo di nemico del regno (Macchia, Spinoso, Rana, Gru, Vespa e Shogun d’Inchiostro)."]
+            secret_all_deaths: ["Vittima Pari Opportunità", "Fatti sconfiggere da ogni tipo di nemico del regno (Macchia, Spinoso, Vespa e Shogun d’Inchiostro)."]
         }
     },
     nl: {
@@ -359,7 +359,7 @@ const EXTRA_I18N = {
             secret_crane: ["Standbeeldmodus", "Blijf helemaal stilstaan tot een papieren kraanvogel op je landt."],
             secret_bonsai: ["404: Zwaartekracht Niet Gevonden", "Ontdek het geheime bonsai-voetstuk hoog boven de Citadel."],
             secret_sky: ["Hemelhoge Handtekening", "Stijg op naar het hoogste zwevende papiereiland in het Hemelrijk."],
-            secret_all_deaths: ["Slachtoffer van Gelijke Kansen", "Word verslagen door elk vijandtype in het rijk (Vlek, Stekel, Kikker, Kraanvogel, Wesp en Inkt-Shogun)."]
+            secret_all_deaths: ["Slachtoffer van Gelijke Kansen", "Word verslagen door elk vijandtype in het rijk (Vlek, Stekel, Wesp en Inkt-Shogun)."]
         }
     },
     de: {
@@ -386,7 +386,7 @@ const EXTRA_I18N = {
             secret_crane: ["Statuen-Modus", "Stehe völlig still, bis ein Papierkranich auf deiner Kapuze landet."],
             secret_bonsai: ["404: Schwerkraft Nicht Gefunden", "Entdecke den geheimen Bonsai-Sockel hoch über der Zitadelle."],
             secret_sky: ["Himmelhohe Signatur", "Steige zur höchsten schwebenden Papierinsel im Himmelsreich auf."],
-            secret_all_deaths: ["Chancengleiches Opfer", "Werde von jedem Gegnertyp im Reich besiegt (Klecks, Stachler, Frosch, Kranich, Wespe und Tinten-Shogun)."]
+            secret_all_deaths: ["Chancengleiches Opfer", "Werde von jedem Gegnertyp im Reich besiegt (Klecks, Stachler, Wespe und Tinten-Shogun)."]
         }
     },
     es: {
@@ -413,7 +413,7 @@ const EXTRA_I18N = {
             secret_crane: ["Modo Estatua", "Quédate quieto hasta que una grulla de papel se pose en tu capucha."],
             secret_bonsai: ["404: Gravedad No Encontrada", "Descubre el pedestal bonsái secreto sobre la Ciudadela."],
             secret_sky: ["Firma en las Alturas", "Asciende hasta la isla flotante más alta del Reino Celestial."],
-            secret_all_deaths: ["Víctima de Igualdad de Oportunidades", "Sé derrotado por cada tipo de enemigo del reino (Mancha, Espinoso, Rana, Grulla, Avispa y Shogún de Tinta)."]
+            secret_all_deaths: ["Víctima de Igualdad de Oportunidades", "Sé derrotado por cada tipo de enemigo del reino (Mancha, Espinoso, Avispa y Shogún de Tinta)."]
         }
     },
     ru: {
@@ -440,7 +440,7 @@ const EXTRA_I18N = {
             secret_crane: ["Режим Статуи", "Стойте неподвижно, пока бумажный журавлик не сядет на ваш капюшон."],
             secret_bonsai: ["404: Гравитация Не Найдена", "Найдите тайный пьедестал бонсай высоко над Цитаделью."],
             secret_sky: ["Автограф в Облаках", "Поднимитесь на самый высокий парящий остров Небесного Мира."],
-            secret_all_deaths: ["Жертва Равных Возможностей", "Потерпите поражение от каждого вида врагов (Клякса, Шипастый, Лягушка, Журавль, Оса и Сёгун Туши)."]
+            secret_all_deaths: ["Жертва Равных Возможностей", "Потерпите поражение от каждого вида врагов (Клякса, Шипастый, Оса и Сёгун Туши)."]
         }
     },
     pt: {
@@ -467,7 +467,7 @@ const EXTRA_I18N = {
             secret_crane: ["Modo Estátua", "Fique totalmente imóvel até um grou de papel pousar no seu capuz."],
             secret_bonsai: ["404: Gravidade Não Encontrada", "Descubra o pedestal bonsai secreto bem acima da Cidadela."],
             secret_sky: ["Assinatura nas Alturas", "Suba até a ilha flutuante mais alta do Reino Celestial."],
-            secret_all_deaths: ["Vítima de Oportunidades Iguais", "Seja derrotado por cada tipo de inimigo do reino (Mancha, Espinhoso, Sapo, Grou, Vespa e Xogum da Tinta)."]
+            secret_all_deaths: ["Vítima de Oportunidades Iguais", "Seja derrotado por cada tipo de inimigo do reino (Mancha, Espinhoso, Vespa e Xogum da Tinta)."]
         }
     },
     ja: {
@@ -494,7 +494,7 @@ const EXTRA_I18N = {
             secret_crane: ["銅像モード", "折り鶴がフードに止まるまで微動だにせず立ち続ける。"],
             secret_bonsai: ["404: 重力が見つかりません", "城塞の上空にある秘密の盆栽台座を発見する。"],
             secret_sky: ["天空のサイン", "天上の折り紙界で最も高い浮島へ昇りつめる。"],
-            secret_all_deaths: ["平等なる犠牲者", "王国中の全種類の敵（墨玉・トゲ・カエル・鶴・ハチ・墨将軍）に倒される。"]
+            secret_all_deaths: ["平等なる犠牲者", "王国中の全種類の敵（墨玉・トゲ・ハチ・墨将軍）に倒される。"]
         }
     },
     zh: {
@@ -521,7 +521,7 @@ const EXTRA_I18N = {
             secret_crane: ["雕塑模式", "原地一动不动，直到一只纸鹤停在你的兜帽上。"],
             secret_bonsai: ["404：未找到重力", "在要塞高空发现隐藏的盆栽石台。"],
             secret_sky: ["云端留名", "登上天界折纸王国最高的浮空纸岛。"],
-            secret_all_deaths: ["雨露均沾的受害者", "被王国中每一种敌人（墨团、尖刺怪、青蛙、纸鹤、黄蜂和墨将军）击败过一次。"]
+            secret_all_deaths: ["雨露均沾的受害者", "被王国中每一种敌人（墨团、尖刺怪、黄蜂和墨将军）击败过一次。"]
         }
     },
     ko: {
@@ -548,7 +548,7 @@ const EXTRA_I18N = {
             secret_crane: ["동상 모드", "종이학이 후드 위에 내려앉을 때까지 미동도 없이 서 있으세요."],
             secret_bonsai: ["404: 중력을 찾을 수 없음", "성채 높은 곳에 숨겨진 분재 받침대를 발견하세요."],
             secret_sky: ["하늘 끝 서명", "천상의 종이 세계에서 가장 높은 부유섬에 오르세요."],
-            secret_all_deaths: ["기회균등 피해자", "왕국의 모든 적 유형(먹물, 가시, 개구리, 학, 말벌, 먹물 쇼군)에게 패배하세요."]
+            secret_all_deaths: ["기회균등 피해자", "왕국의 모든 적 유형(먹물, 가시, 말벌, 먹물 쇼군)에게 패배하세요."]
         }
     },
     tr: {
@@ -575,7 +575,7 @@ const EXTRA_I18N = {
             secret_crane: ["Heykel Modu", "Kapüşonuna bir kağıt turna konana kadar kıpırdamadan dur."],
             secret_bonsai: ["404: Yerçekimi Bulunamadı", "Kalenin yükseklerindeki gizli bonsai kaidesini keşfet."],
             secret_sky: ["Gökyüzü İmzası", "Göksel Kağıt Diyarı’ndaki en yüksek uçan adaya çık."],
-            secret_all_deaths: ["Eşit Fırsat Kurbanı", "Diyardaki her düşman türüne (Leke, Dikenli, Kurbağa, Turna, Eşek Arısı ve Mürekkep Şogunu) yenil."]
+            secret_all_deaths: ["Eşit Fırsat Kurbanı", "Diyardaki her düşman türüne (Leke, Dikenli, Eşek Arısı ve Mürekkep Şogunu) yenil."]
         }
     }
 };
