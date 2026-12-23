@@ -335,15 +335,7 @@ function update() {
         }
     }
 
-    if (player.grounded && Math.abs(player.vx) < 0.15 && !player.slamming && !player.gliding) {
-        player.idleTimer = (player.idleTimer || 0) + 1;
-        if (player.idleTimer === 720) { unlockAchievement('secret_crane');
-            playSfx('chime');
-            spawnParticles(player.x, player.y - 30, '#f5b041', 14, 3);
-        }
-    } else {
-        player.idleTimer = 0;
-    }
+
 
     if (player.vy >= 0) {
         // Far-left Paper Boat secret (x: -760 to -520, y: 520)
@@ -358,6 +350,17 @@ function update() {
             unlockAchievement('secret_bonsai'); if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, -820, '#f5b041', 12, 3); }
             player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
         }
+    }
+
+    if (player.grounded && Math.abs(player.vx) < 0.15 && !player.slamming && !player.gliding) {
+        player.idleTimer = (player.idleTimer || 0) + 1;
+        if (player.idleTimer === 480) {
+            unlockAchievement('secret_crane');
+            playSfx('chime');
+            spawnParticles(player.x, player.y - 30, '#f5b041', 14, 3);
+        }
+    } else {
+        player.idleTimer = 0;
     }
 
     if (player.grounded) {

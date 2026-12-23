@@ -11,7 +11,7 @@ function ensureAudio() {
         audioCtx = new AudioCtx();
         masterGain = audioCtx.createGain();
         masterGain.gain.value = masterVolume;
-        masterGain.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
 }
