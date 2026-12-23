@@ -438,14 +438,17 @@ function update() {
     for (const sc of scrolls) {
         if (Math.hypot(player.x - sc.x, player.y - sc.y) < 42) {
             if (sc.id === 'glide' && !saveData.canGlide) {
-                saveData.canGlide = true; persistSave(); playSfx('shrine');
+                saveData.canGlide = true; unlockAchievement('frequent_flyer'); persistSave(); playSfx('shrine');
                 spawnParticles(sc.x, sc.y, '#2b8a78', 25, 5); showBanner(I18N[currentLang].abilities.glide, 280);
             } else if (sc.id === 'slam' && !saveData.canSlam) {
-                saveData.canSlam = true; persistSave(); playSfx('shrine');
+                saveData.canSlam = true; unlockAchievement('heavy_metal'); persistSave(); playSfx('shrine');
                 spawnParticles(sc.x, sc.y, '#b8332a', 25, 5); showBanner(I18N[currentLang].abilities.slam, 280);
             } else if (sc.id === 'dash' && !saveData.canDash) {
-                saveData.canDash = true; persistSave(); playSfx('shrine');
+                saveData.canDash = true; unlockAchievement('now_you_see_me'); persistSave(); playSfx('shrine');
                 spawnParticles(sc.x, sc.y, '#d49b35', 25, 5); showBanner(I18N[currentLang].abilities.dash, 280);
+            }
+            if (saveData.canGlide && saveData.canSlam && saveData.canDash) {
+                unlockAchievement('no_gravity');
             }
         }
     }
@@ -456,6 +459,7 @@ function update() {
             saveData.seals.push(seal.id); persistSave(); playSfx('seal');
             spawnParticles(seal.x, seal.y, '#f5b041', 26, 5.5);
             if (saveData.seals.length === 15) {
+                unlockAchievement('seal_team');
                 playSfx('shrine');
                 showCredits = true;
             }
@@ -489,3 +493,15 @@ function calculateFinalScore() {
     const deathPenalty = (saveData.deaths || 0) * 150;
     return Math.max(0, sealsPts + killsPts + bossPts + scrollsPts + shrinesPts + jumpPts + (saveData.secretBonus || 0) - dmgPenalty - deathPenalty);
 }
+
+
+function syncSaveAchievements() {
+    if (!saveData) return;
+    if (saveData.canGlide) unlockAchievement('frequent_flyer');
+    if (saveData.canSlam) unlockAchievement('heavy_metal');
+    if (saveData.canDash) unlockAchievement('now_you_see_me');
+    if (saveData.canGlide && saveData.canSlam && saveData.canDash) unlockAchievement('no_gravity');
+    if (Array.isArray(saveData.seals) && saveData.seals.length >= 15) unlockAchievement('seal_team');
+    if (saveData.bossDefeated) unlockAchievement('shogun_slayer');
+}
+setTimeout(syncSaveAchievements, 250);
