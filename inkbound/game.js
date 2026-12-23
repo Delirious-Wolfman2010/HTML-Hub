@@ -113,7 +113,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyR') { respawnAtShrine(true); return; }
     if (e.code === 'KeyB' && !enteringKonamiB) { toggleMusic(); return; }
 
-    if ((e.code === 'KeyE' || e.code === 'KeyF') && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
+    if ((e.code === 'KeyQ' || e.code === 'KeyE') && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
         player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
         player.vy = 0; player.vx = player.facing * 16;
         player.squashX = 1.45; player.squashY = 0.68;

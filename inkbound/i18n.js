@@ -4,7 +4,7 @@ const I18N = {
         namePrompt: "Hero, what is your name?", namePlaceholder: "Enter your name...", startJourney: "Begin Journey",
         defaultHero: "Traveler",
         seals: "Gold Seals", saved: "Shrine Saved!", bossName: "THE INK SHOGUN", bossDefeated: "THE INK SHOGUN VANQUISHED!",
-        controls: "Move: A/D • Jump: W/Space • Glide: Hold Jump • Slam: S/Down • Dash: E/F • Shrine: R • Music: B • Menu: M",
+        controls: "Move: A/D • Jump: W/Space • Glide: Hold Jump • Slam: S/Down • Dash: Q/E • Shrine: R • Music: B • Menu: M",
         creditsTitle: "INKBOUND — GRAND MASTER",
         creditsLines: [
             "Congratulations, {NAME}!",
@@ -38,7 +38,7 @@ const I18N = {
         namePrompt: "Héroe, ¿cuál es tu nombre?", namePlaceholder: "Escribe tu nombre...", startJourney: "Comenzar Viaje",
         defaultHero: "Viajero",
         seals: "Sellos de Oro", saved: "¡Santuario Guardado!", bossName: "EL SHOGÚN DE TINTA", bossDefeated: "¡SHOGÚN DE TINTA DERROTADO!",
-        controls: "Mover: A/D • Saltar: W/Espacio • Planear: Mantén Salto • Golpe: S/Abajo • Impulso: E/F • Santuario: R • Música: B • Menú: M",
+        controls: "Mover: A/D • Saltar: W/Espacio • Planear: Mantén Salto • Golpe: S/Abajo • Impulso: Q/E • Santuario: R • Música: B • Menú: M",
         creditsTitle: "INKBOUND — GRAN MAESTRO",
         creditsLines: [
             "¡Felicidades, {NAME}!",
@@ -72,7 +72,7 @@ const I18N = {
         namePrompt: "Held, wat is je naam?", namePlaceholder: "Voer je naam in...", startJourney: "Start Reis",
         defaultHero: "Reiziger",
         seals: "Gouden Zegels", saved: "Altaar Opgeslagen!", bossName: "DE INKTSHOGUN", bossDefeated: "DE INKTSHOGUN VERSLAGEN!",
-        controls: "Bewegen: A/D • Springen: W/Spatie • Zweven: Houd Spring vast • Beuk: S/Omlaag • Dash: E/F • Altaar: R • Muziek: B • Menu: M",
+        controls: "Bewegen: A/D • Springen: W/Spatie • Zweven: Houd Spring vast • Beuk: S/Omlaag • Dash: Q/E • Altaar: R • Muziek: B • Menu: M",
         creditsTitle: "INKBOUND — GROOTMEESTER",
         creditsLines: [
             "Gefeliciteerd, {NAME}!",
@@ -106,7 +106,7 @@ const I18N = {
         namePrompt: "Held, wie lautet dein Name?", namePlaceholder: "Namen eingeben...", startJourney: "Reise Beginnen",
         defaultHero: "Reisender",
         seals: "Goldsiegel", saved: "Schrein Gespeichert!", bossName: "DER TINTEN-SHOGUN", bossDefeated: "DER TINTEN-SHOGUN BESIEGT!",
-        controls: "Bewegen: A/D • Springen: W/Leertaste • Gleiten: Sprung halten • Stampfer: S/Runter • Sprint: E/F • Schrein: R • Musik: B • Menü: M",
+        controls: "Bewegen: A/D • Springen: W/Leertaste • Gleiten: Sprung halten • Stampfer: S/Runter • Sprint: Q/E • Schrein: R • Musik: B • Menü: M",
         creditsTitle: "INKBOUND — GROSSMEISTER",
         creditsLines: [
             "Herzlichen Glückwunsch, {NAME}!",
@@ -140,7 +140,7 @@ const I18N = {
         namePrompt: "英雄，请问你的名字是？", namePlaceholder: "输入你的名字...", startJourney: "踏上旅程",
         defaultHero: "旅人",
         seals: "金色印章", saved: "神社进度已保存！", bossName: "墨渊将军", bossDefeated: "墨渊将军已被击败！",
-        controls: "移动: A/D • 跳跃: W/空格 • 滑翔: 空中长按跳跃 • 重击: S/下键 • 疾风冲刺: E/F • 回神社: R • 音乐: B • 菜单: M",
+        controls: "移动: A/D • 跳跃: W/空格 • 滑翔: 空中长按跳跃 • 重击: S/下键 • 疾风冲刺: Q/E • 回神社: R • 音乐: B • 菜单: M",
         creditsTitle: "INKBOUND — 折纸宗师",
         creditsLines: [
             "恭喜你，{NAME}！",
