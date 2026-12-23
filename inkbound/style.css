@@ -260,3 +260,49 @@ h1 { font-size: 4rem; letter-spacing: 8px; color: #1f1914; text-shadow: 2px 2px 
     color: #fffaf0;
     border-color: #8a2019;
 }
+.lifetime-stats-card {
+    margin-top: 12px;
+    background: #fffaf0;
+    border: 2px solid #d49b35;
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: left;
+}
+.lifetime-stats-title {
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #5c4b3b;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #dfd3bc;
+    padding-bottom: 4px;
+}
+.lifetime-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.lifetime-stat-item {
+    background: #f5eedf;
+    border: 1px solid #d5c6ab;
+    border-radius: 6px;
+    padding: 6px 8px;
+    text-align: center;
+}
+.lifetime-stat-val {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #1f1914;
+    font-variant-numeric: tabular-nums;
+}
+.lifetime-stat-lbl {
+    font-size: 0.74rem;
+    color: #5c4b3b;
+    margin-top: 2px;
+}
+@media (max-width: 560px) {
+    .lifetime-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
