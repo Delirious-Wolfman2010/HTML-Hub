@@ -200,40 +200,41 @@ function draw() {
     drawEnemiesAndBoss(time);
     for (const npc of npcs) if (npc.x >= viewL && npc.x <= viewR) drawOrigamiNPC(npc, time);
     if (unlockedCelestial && 11900 <= viewR && 12750 >= viewL) {
-        // Hidden Boss Rematch Chamber Backdrop & Crimson Summoning Altar (x=12020..12660, y=-335..-180)
+        const insideSecret = player.x >= 12018 && player.x <= 12700 && player.y >= -345 && player.y <= -170;
         ctx.save();
-        ctx.fillStyle = '#241112';
-        ctx.fillRect(12020, -335, 640, 155);
-        ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2;
-        ctx.strokeRect(12020, -335, 640, 155);
+        if (insideSecret) {
+            // Reveal the hidden Crimson Boss Rematch Chamber once player slips past the wall!
+            ctx.fillStyle = '#241112';
+            ctx.fillRect(12020, -335, 640, 155);
+            ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2;
+            ctx.strokeRect(12020, -335, 640, 155);
 
-        // Subtle vertical origami crease curtain at hidden entrance (x=12020) when player is outside
-        if (player.x < 12015) {
-            ctx.fillStyle = 'rgba(253, 248, 238, 0.86)';
-            ctx.fillRect(12020, -335, 10, 155);
-            ctx.strokeStyle = '#3b3026'; ctx.lineWidth = 1.5;
-            ctx.setLineDash([6, 5]);
-            ctx.beginPath(); ctx.moveTo(12020, -335); ctx.lineTo(12020, -180); ctx.stroke();
-            ctx.setLineDash([]);
+            // Crimson Shogun Rematch Altar at x=12520, y=-180
+            const ax = 12520, ay = -180;
+            const altarReady = boss.hp <= 0 && rematchCooldown <= 0;
+            ctx.fillStyle = '#3b2b20'; ctx.fillRect(ax - 22, ay - 10, 44, 10);
+            ctx.fillStyle = '#1f1914'; ctx.fillRect(ax - 6, ay - 52, 12, 42);
+            ctx.save();
+            ctx.translate(ax, ay - 62 + Math.sin(time * 2) * 3);
+            if (altarReady) {
+                ctx.fillStyle = 'rgba(184, 51, 42, 0.32)';
+                ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = altarReady ? '#b8332a' : '#6e6259';
+            ctx.strokeStyle = '#f5b041'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(16, 0); ctx.lineTo(0, 18); ctx.lineTo(-16, 0); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+        } else {
+            // Completely seamless solid parchment facade so the secret wall is 100% invisible outside!
+            ctx.fillStyle = '#fdf8ee';
+            ctx.fillRect(12020, -336, 680, 157);
+            ctx.strokeStyle = '#3b3026'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(12020, -336); ctx.lineTo(12020, -179);
+            ctx.moveTo(12700, -336); ctx.lineTo(12700, -179);
+            ctx.stroke();
         }
-
-        // Crimson Shogun Rematch Altar at x=12520, y=-180
-        const ax = 12520, ay = -180;
-        const altarReady = boss.hp <= 0 && rematchCooldown <= 0;
-        ctx.fillStyle = '#3b2b20'; ctx.fillRect(ax - 22, ay - 10, 44, 10);
-        ctx.fillStyle = '#1f1914'; ctx.fillRect(ax - 6, ay - 52, 12, 42);
-        ctx.save();
-        ctx.translate(ax, ay - 62 + Math.sin(time * 2) * 3);
-        if (altarReady) {
-            ctx.fillStyle = 'rgba(184, 51, 42, 0.32)';
-            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
-        }
-        // Origami Kabuto Crest Emblem
-        ctx.fillStyle = altarReady ? '#b8332a' : '#6e6259';
-        ctx.strokeStyle = '#f5b041'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(16, 0); ctx.lineTo(0, 18); ctx.lineTo(-16, 0); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.restore();
         ctx.restore();
     }
 

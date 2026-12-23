@@ -177,8 +177,8 @@ let currentFps = 120;
 function loop(now = performance.now()) {
     requestAnimationFrame(loop);
     const elapsed = now - lastFrameTime;
-    if (elapsed < MIN_FRAME_MS - 0.5) return;
-    lastFrameTime = now - (elapsed % MIN_FRAME_MS);
+    if (elapsed < 7.2) return;
+    lastFrameTime = now;
 
     fpsFrames++;
     if (now - fpsLastSample >= 500) {
