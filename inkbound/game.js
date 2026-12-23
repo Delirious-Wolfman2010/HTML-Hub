@@ -3,11 +3,13 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const overlay = document.getElementById('overlay');
 
+function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
 function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resize);
 resize();
 
 function applyLanguage(lang) {
+    if (!I18N[lang]) lang = 'en';
     currentLang = lang;
     localStorage.setItem('inkbound_lang', lang);
     const t = I18N[lang];
@@ -21,11 +23,11 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { heroName: "", spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [] };
-let saveData = JSON.parse(localStorage.getItem('inkbound_save') || 'null') || structuredClone(DEFAULT_SAVE);
+const DEFAULT_SAVE = { heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [] };
+let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
 
-let enemies = structuredClone(initialEnemies);
+let enemies = cloneObj(initialEnemies);
 let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 : 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
 
 const player = {
@@ -34,7 +36,7 @@ const player = {
     grounded: false, coyoteTimer: 0, gliding: false, slamming: false, dashTimer: 0, dashCooldown: 0, runCycle: 0
 };
 
-let particles = [], bannerText = '', bannerTimer = 0, currentRegion = '', isPlaying = false, showCredits = false, creditsScroll = 0;
+let particles = [], bannerText = '', bannerTimer = 0, currentRegion = '', isPlaying = false, showCredits = false;
 let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
 const keys = {};
 
@@ -56,7 +58,7 @@ function respawnAtShrine() {
     player.x = saveData.spawnX; player.y = saveData.spawnY - 20;
     player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.invuln = 40;
     player.gliding = false; player.slamming = false; player.dashTimer = 0;
-    enemies = structuredClone(initialEnemies);
+    enemies = cloneObj(initialEnemies);
     if (!saveData.bossDefeated) boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
     spawnParticles(player.x, player.y, '#fdf8ee', 18, 5);
 }
@@ -84,7 +86,6 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyR') { respawnAtShrine(); return; }
     if (e.code === 'KeyB') { toggleMusic(); return; }
 
-    // Dash on E or F (no Shift conflict with hub!)
     if ((e.code === 'KeyE' || e.code === 'KeyF') && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
         player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
         player.vy = 0; player.vx = player.facing * 16;
@@ -126,7 +127,6 @@ function rectIntersect(x1, y1, w1, h1, x2, y2, w2, h2) {
 function update() {
     if (!isPlaying) return;
     if (showCredits) {
-        creditsScroll += 0.9;
         if (Math.random() < 0.35) {
             spawnParticles(player.x + (Math.random() - 0.5) * 600, player.y - 260, Math.random() < 0.5 ? '#f5b041' : '#b8332a', 3, 4);
         }
@@ -312,7 +312,6 @@ function update() {
             if (saveData.seals.length === 15) {
                 playSfx('shrine');
                 showCredits = true;
-                creditsScroll = 0;
             }
         }
     }

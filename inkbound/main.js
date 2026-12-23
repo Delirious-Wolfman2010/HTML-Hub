@@ -1,5 +1,5 @@
 function drawHudAndMinimap(w, h, inDepths, inCitadel) {
-    const t = I18N[currentLang];
+    const t = I18N[currentLang] || I18N.en;
     const heroName = (saveData.heroName && saveData.heroName.trim()) ? saveData.heroName.trim() : t.defaultHero;
     ctx.font = 'bold 16px system-ui, sans-serif';
     const sealText = `${heroName} • ${t.seals}: ${saveData.seals.length} / ${goldSeals.length}`;
@@ -94,7 +94,6 @@ function drawParallaxPeaks(factor, baseY, amp, color, seed = 1.7, step = 180) {
     for (const pt of pts) ctx.lineTo(pt.x, pt.y);
     ctx.lineTo(canvas.width, canvas.height); ctx.closePath(); ctx.fill();
 
-    // Subtle origami paper-fold crease lines from ridge peaks
     ctx.strokeStyle = 'rgba(255, 250, 240, 0.14)'; ctx.lineWidth = 1.5;
     for (let i = 1; i < pts.length - 1; i++) {
         if (pts[i].y < pts[i - 1].y && pts[i].y < pts[i + 1].y) {
@@ -153,9 +152,9 @@ document.getElementById('btn-play').addEventListener('click', () => {
 
 document.getElementById('btn-reset').addEventListener('click', () => {
     playSfx('fold');
-    saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    saveData = cloneObj(DEFAULT_SAVE);
     persistSave();
-    enemies = JSON.parse(JSON.stringify(initialEnemies));
+    enemies = cloneObj(initialEnemies);
     boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90 };
     showCredits = false;
     player.x = saveData.spawnX; player.y = saveData.spawnY; player.vx = 0; player.vy = 0; player.hp = player.maxHp;
