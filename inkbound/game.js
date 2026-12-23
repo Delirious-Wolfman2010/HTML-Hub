@@ -23,7 +23,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { achievements: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0 };
+const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0 };
 let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
 
@@ -67,7 +67,8 @@ const ACHIEVEMENTS = [
     { id: 'secret_boat', title: 'Smooth Sailing', desc: 'Find the secret origami sailboat beyond the western cliff.', secret: true },
     { id: 'secret_crane', title: 'Statue Mode', desc: 'Stand completely still until a paper crane perches on your hood.', secret: true },
     { id: 'secret_bonsai', title: '404: Gravity Not Found', desc: 'Discover the secret bonsai pedestal high above the Citadel.', secret: true },
-    { id: 'secret_sky', title: 'Sky-High Signature', desc: 'Ascend to the highest floating paper island in the Celestial Realm.', secret: true }
+    { id: 'secret_sky', title: 'Sky-High Signature', desc: 'Ascend to the highest floating paper island in the Celestial Realm.', secret: true },
+    { id: 'secret_all_deaths', title: 'Equal Opportunity Victim', desc: 'Get defeated by every enemy type in the realm (Blot, Spiky, Frog, Crane, Wasp, and the Ink Shogun).', secret: true }
 ];
 
 const achQueue = [];
@@ -133,13 +134,26 @@ function respawnAtShrine(isManual = false) {
     spawnParticles(player.x, player.y, '#fdf8ee', 18, 5);
 }
 
-function damagePlayer(knockDir) {
+const ALL_ENEMY_TYPES = ['blot', 'spiky', 'frog', 'crane', 'wasp', 'boss'];
+function damagePlayer(knockDir, sourceType = null) {
     if (player.invuln > 0 || player.dashTimer > 0) return;
     player.hp--; saveData.damageTaken = (saveData.damageTaken || 0) + 1; persistSave(); player.invuln = 65; player.vy = -9; player.vx = knockDir * 7;
     player.gliding = false; player.slamming = false;
     playSfx('hurt');
     spawnParticles(player.x, player.y, '#b8332a', 14, 4);
-    if (player.hp <= 0) respawnAtShrine();
+    if (player.hp <= 0) {
+        if (sourceType && ALL_ENEMY_TYPES.includes(sourceType)) {
+            if (!saveData.killedBy) saveData.killedBy = [];
+            if (!saveData.killedBy.includes(sourceType)) {
+                saveData.killedBy.push(sourceType);
+                persistSave();
+            }
+            if (ALL_ENEMY_TYPES.every(t => saveData.killedBy.includes(t))) {
+                unlockAchievement('secret_all_deaths');
+            }
+        }
+        respawnAtShrine();
+    }
 }
 
 window.addEventListener('keydown', e => {
@@ -361,7 +375,7 @@ function update() {
                 player.slamming = false; player.gliding = false;
                 player.squashX = 0.75; player.squashY = 1.3; playSfx('stomp');
                 spawnParticles(en.x, en.y, '#1f1914', 18, 5);
-            } else damagePlayer(player.x < en.x ? -1 : 1);
+            } else damagePlayer(player.x < en.x ? -1 : 1, en.type);
         }
     }
 
@@ -392,7 +406,7 @@ function update() {
                     spawnParticles(boss.x, boss.y, '#b8332a', 45, 8);
                     showBanner(I18N[currentLang].bossDefeated, 260);
                 }
-            } else if (boss.hurtTimer <= 0) damagePlayer(player.x < boss.x ? -1 : 1);
+            } else if (boss.hurtTimer <= 0) damagePlayer(player.x < boss.x ? -1 : 1, 'boss');
         }
     }
 
