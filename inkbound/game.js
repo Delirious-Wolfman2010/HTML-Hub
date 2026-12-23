@@ -113,7 +113,7 @@ const ACHIEVEMENTS = [
     { id: 'shogun_slayer', title: 'Shogun’s Worst Nightmare', desc: 'Defeat the Ink Shogun in the Crimson Citadel.', secret: false },
     { id: 'void_tourist', title: 'Void Tourist', desc: 'Take an unplanned sightseeing trip into the abyss.', secret: false },
     { id: 'ink_exterminator', title: 'Ink Exterminator', desc: 'Flatten 25 ink creatures across the realm.', secret: false },
-    { id: 'master_speedster', title: 'Origami Windrunner', desc: 'Complete a full 15-Seal run in under 3 minutes.', secret: false },
+    { id: 'master_speedster', title: 'Origami Windrunner', desc: 'Complete a full 15-Seal run in under 45 seconds.', secret: false },
     { id: 'secret_konami', title: 'Up, Up, Down, Down...', desc: 'Enter the legendary code to don the Golden Master Robe.', secret: true },
     { id: 'secret_boat', title: 'Smooth Sailing', desc: 'Find the secret origami sailboat beyond the western cliff.', secret: true },
     { id: 'secret_crane', title: 'Statue Mode', desc: 'Stand completely still until a paper crane perches on your hood.', secret: true },
@@ -679,7 +679,7 @@ function update() {
                 if (!saveData.runCompleted) {
                     saveData.runCompleted = true;
                     const finalMs = Math.round(saveData.runTimeMs || 0);
-                    if (finalMs > 0 && finalMs < 180000) unlockAchievement('master_speedster');
+                    if (finalMs > 0 && finalMs < 45000) unlockAchievement('master_speedster');
                     if (finalMs > 0 && (bestTimeMs === 0 || finalMs < bestTimeMs)) {
                         bestTimeMs = finalMs;
                         localStorage.setItem('inkbound_best_time', String(bestTimeMs));
