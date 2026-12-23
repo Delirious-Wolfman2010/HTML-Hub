@@ -20,7 +20,7 @@ function drawPlayer(time) {
         ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(-12, -18); ctx.lineTo(-12, -52); ctx.moveTo(12, -18); ctx.lineTo(12, -52); ctx.stroke();
 
-        ctx.rotate(time * 28);
+        ctx.rotate((performance.now() * 0.024) % (Math.PI * 2));
         for (let k = 0; k < 4; k++) {
             ctx.rotate(Math.PI / 2);
             // Shaded fold half
@@ -60,14 +60,43 @@ function drawPlayer(time) {
         ctx.fillStyle = '#1f1914';
         ctx.beginPath(); ctx.arc(7, -10, 2.3, 0, Math.PI * 2); ctx.fill();
 
-        // Easter Egg: Tiny perched origami crane when meditating still for 12s
+        // Easter Egg: Authentic multi-facet origami crane perched on hood after 12s stillness
         if ((player.idleTimer || 0) >= 720) {
-            const cb = Math.sin(time * 3) * 1.5;
-            ctx.save(); ctx.translate(0, -28 + cb);
-            ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(-8, 2); ctx.lineTo(0, -4); ctx.lineTo(9, 1); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(9, -7); ctx.lineTo(13, -5); ctx.lineTo(8, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-10, -7); ctx.lineTo(-2, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+            const cb = Math.sin(performance.now() * 0.004) * 1.2;
+            const wingFlap = Math.sin(performance.now() * 0.006) * 2.5;
+            ctx.save();
+            ctx.translate(0, -31 + cb);
+            ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.35; ctx.lineJoin = 'round';
+
+            // Back swept origami wing
+            ctx.fillStyle = '#d95338';
+            ctx.beginPath();
+            ctx.moveTo(-2, 0); ctx.lineTo(-15, -10 + wingFlap * 0.6); ctx.lineTo(-6, -3); ctx.lineTo(2, 1);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // Tall slender pointed tail
+            ctx.fillStyle = '#e86446';
+            ctx.beginPath();
+            ctx.moveTo(-3, 2); ctx.lineTo(-11, -15); ctx.lineTo(-7, 3);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // Folded central diamond body
+            ctx.fillStyle = '#f26d4b';
+            ctx.beginPath();
+            ctx.moveTo(-7, 3); ctx.lineTo(0, -4); ctx.lineTo(7, 3); ctx.lineTo(0, 7);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // Long angled neck & sharp folded beak
+            ctx.fillStyle = '#e86446';
+            ctx.beginPath();
+            ctx.moveTo(4, 2); ctx.lineTo(9, -11); ctx.lineTo(14, -8); ctx.lineTo(9, -8); ctx.lineTo(7, 3);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // Foreground swept origami wing with crease line
+            ctx.fillStyle = '#ff7b59';
+            ctx.beginPath();
+            ctx.moveTo(-3, 0); ctx.lineTo(13, 6 - wingFlap); ctx.lineTo(4, 4); ctx.lineTo(-5, 3);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
             ctx.restore();
         }
     }

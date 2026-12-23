@@ -88,15 +88,46 @@ function draw() {
         ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
     }
 
-    // Secret 1: Far-Left Origami Paper Boat on Ink Horizon (x = -640, y = 520)
+    // Secret 1: Far-Left Multi-Crease Origami Paper Sailboat (x = -640, y = 520)
     ctx.save();
     const by = 520 + Math.sin(time * 2.2) * 4;
-    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(-760, by); ctx.lineTo(-520, by); ctx.lineTo(-555, by + 34); ctx.lineTo(-725, by + 34); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e6d8be';
-    ctx.beginPath(); ctx.moveTo(-640, by - 58); ctx.lineTo(-575, by); ctx.lineTo(-705, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineJoin = 'round';
+
+    // Gentle ink-wash water ripples beneath hull
+    ctx.strokeStyle = 'rgba(43, 33, 24, 0.35)'; ctx.lineWidth = 2;
+    const rip = Math.sin(time * 3) * 8;
+    ctx.beginPath(); ctx.moveTo(-775 - rip, by + 38); ctx.lineTo(-505 + rip, by + 38); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-745 + rip, by + 45); ctx.lineTo(-535 - rip, by + 45); ctx.stroke();
+
+    // Central mast
+    ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-640, by + 2); ctx.lineTo(-640, by - 86); ctx.stroke();
+
+    // Rear shaded origami jib sail
+    ctx.fillStyle = '#e6d8be'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-643, by - 76); ctx.lineTo(-718, by - 6); ctx.lineTo(-643, by - 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Main crisp parchment origami sail
+    ctx.fillStyle = '#fffaf0';
+    ctx.beginPath(); ctx.moveTo(-637, by - 82); ctx.lineTo(-552, by - 6); ctx.lineTo(-637, by - 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Fluttering crimson pennant flag at masthead
+    const flagWave = Math.sin(time * 6) * 3;
     ctx.fillStyle = '#b8332a';
-    ctx.beginPath(); ctx.moveTo(-640, by - 58); ctx.lineTo(-615, by - 46); ctx.lineTo(-640, by - 36); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-640, by - 86); ctx.lineTo(-610, by - 79 + flagWave); ctx.lineTo(-640, by - 71); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Two-tone folded origami boat hull with bow/stern peaks
+    ctx.fillStyle = '#fffaf0'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-768, by - 4); ctx.lineTo(-640, by + 4); ctx.lineTo(-512, by - 4);
+    ctx.lineTo(-552, by + 34); ctx.lineTo(-728, by + 34);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Lower hull origami crease shadow
+    ctx.fillStyle = '#e6d8be';
+    ctx.beginPath();
+    ctx.moveTo(-640, by + 4); ctx.lineTo(-512, by - 4); ctx.lineTo(-552, by + 34); ctx.lineTo(-640, by + 34);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
 
     // Secret 2: High Crimson Citadel Bonsai Pedestal (x = 9150, y = -820)
@@ -110,11 +141,11 @@ function draw() {
     [[9160,-895,28],[9132,-872,22],[9182,-868,20]].forEach(([bx,by2,br]) => {
         ctx.beginPath(); ctx.moveTo(bx, by2 - br); ctx.lineTo(bx + br, by2 + br * 0.6); ctx.lineTo(bx - br, by2 + br * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
     });
-    // Tiny Scroll Plaque
-    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 1.8;
-    ctx.fillRect(9045, -856, 86, 26); ctx.strokeRect(9045, -856, 86, 26);
-    ctx.fillStyle = '#1f1914'; ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.fillText('404: No Gravity', 9088, -839);
+    // Scroll Plaque with generous padding
+    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(9036, -858, 118, 28, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1f1914'; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('404: No Gravity', 9095, -840);
     ctx.restore();
 
     if (unlockedCelestial) {
