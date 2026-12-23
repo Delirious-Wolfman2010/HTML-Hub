@@ -170,3 +170,87 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 applyLanguage(currentLang);
 loop();
+
+const optionsModal = document.getElementById('options-modal');
+const achModal = document.getElementById('achievements-modal');
+const volSlider = document.getElementById('volume-slider');
+const volVal = document.getElementById('volume-val');
+
+volSlider.value = Math.round(masterVolume * 100);
+volVal.textContent = `${volSlider.value}%`;
+volSlider.addEventListener('input', () => {
+    const pct = parseInt(volSlider.value, 10);
+    volVal.textContent = `${pct}%`;
+    setMasterVolume(pct / 100);
+});
+
+const ACTION_LABELS = {
+    left: 'Move Left', right: 'Move Right', jump: 'Jump / Glide',
+    slam: 'Downward Slam', dash: 'Gale-Dash', respawn: 'Respawn at Shrine', music: 'Toggle Soundtrack'
+};
+let listeningAction = null;
+
+function formatKeyCode(c) {
+    return c.replace('Key', '').replace('Arrow', '');
+}
+
+function renderKeybindsUI() {
+    const box = document.getElementById('keybinds-list');
+    box.innerHTML = '';
+    Object.keys(ACTION_LABELS).forEach(act => {
+        const row = document.createElement('div');
+        row.className = 'kb-row';
+        const label = document.createElement('span');
+        label.textContent = ACTION_LABELS[act];
+        const btn = document.createElement('button');
+        btn.className = 'kb-btn' + (listeningAction === act ? ' listening' : '');
+        btn.textContent = listeningAction === act ? 'Press a key...' : (keybinds[act] || []).map(formatKeyCode).join(' / ');
+        btn.onclick = () => { playSfx('fold'); listeningAction = act; renderKeybindsUI(); };
+        row.appendChild(label); row.appendChild(btn); box.appendChild(row);
+    });
+}
+
+window.addEventListener('keydown', e => {
+    if (!listeningAction) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') return;
+    if (e.code !== 'Escape') {
+        keybinds[listeningAction] = [e.code];
+        saveKeybinds();
+    }
+    listeningAction = null;
+    playSfx('seal');
+    renderKeybindsUI();
+}, true);
+
+document.getElementById('btn-options').onclick = () => { playSfx('fold'); listeningAction = null; renderKeybindsUI(); optionsModal.classList.remove('hidden'); };
+document.getElementById('btn-close-options').onclick = () => { playSfx('fold'); listeningAction = null; optionsModal.classList.add('hidden'); };
+document.getElementById('btn-reset-keys').onclick = () => {
+    playSfx('fold');
+    keybinds = cloneObj(DEFAULT_KEYBINDS);
+    saveKeybinds();
+    listeningAction = null;
+    renderKeybindsUI();
+};
+
+function renderAchievementsUI() {
+    const unlocked = saveData.achievements || [];
+    document.getElementById('ach-count').textContent = `(${unlocked.length} / ${ACHIEVEMENTS.length})`;
+    const grid = document.getElementById('achievements-list');
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(a => {
+        const isUnlocked = unlocked.includes(a.id);
+        const card = document.createElement('div');
+        card.className = 'ach-card' + (isUnlocked ? '' : (a.secret ? ' secret-locked' : ' locked'));
+        const tEl = document.createElement('div');
+        tEl.className = 'ach-title';
+        tEl.textContent = (!isUnlocked && a.secret) ? '???' : (isUnlocked ? `★ ${a.title}` : a.title);
+        const dEl = document.createElement('div');
+        dEl.className = 'ach-desc';
+        dEl.textContent = (!isUnlocked && a.secret) ? '???' : a.desc;
+        card.appendChild(tEl); card.appendChild(dEl); grid.appendChild(card);
+    });
+}
+
+document.getElementById('btn-achievements').onclick = () => { playSfx('fold'); renderAchievementsUI(); achModal.classList.remove('hidden'); };
+document.getElementById('btn-close-ach').onclick = () => { playSfx('fold'); achModal.classList.add('hidden'); };

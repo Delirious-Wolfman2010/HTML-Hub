@@ -24,6 +24,10 @@
             <button id="btn-play" class="btn-main">Play / Continue</button>
             <button id="btn-reset" class="btn-secondary">New Save</button>
         </div>
+        <div class="menu-actions" style="margin-top: 12px;">
+            <button id="btn-options" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Options & Keybinds</button>
+            <button id="btn-achievements" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Achievements</button>
+        </div>
         <p class="copyright-tag">© 2026 StriderTheLiar</p>
     </div>
 
@@ -33,6 +37,31 @@
             <input type="text" id="hero-name-input" maxlength="20" placeholder="Enter your name..." autocomplete="off">
             <div class="menu-actions" style="justify-content:center;">
                 <button id="btn-confirm-name" class="btn-main">Begin Journey</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="options-modal" class="modal-backdrop hidden">
+        <div class="modal-panel">
+            <h2>Options & Keybinds</h2>
+            <div class="vol-row">
+                <label for="volume-slider">Master Volume: <span id="volume-val">80%</span></label>
+                <input type="range" id="volume-slider" min="0" max="100" value="80">
+            </div>
+            <div id="keybinds-list" class="keybinds-grid"></div>
+            <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
+                <button id="btn-reset-keys" class="btn-secondary" style="padding: 10px 18px;">Reset Defaults</button>
+                <button id="btn-close-options" class="btn-main" style="padding: 10px 24px; font-size: 1rem;">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="achievements-modal" class="modal-backdrop hidden">
+        <div class="modal-panel" style="max-width: 660px;">
+            <h2>Achievements <span id="ach-count" style="font-size: 1rem; color: #5c4b3b;"></span></h2>
+            <div id="achievements-list" class="ach-grid"></div>
+            <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
+                <button id="btn-close-ach" class="btn-main" style="padding: 10px 26px; font-size: 1rem;">Close</button>
             </div>
         </div>
     </div>

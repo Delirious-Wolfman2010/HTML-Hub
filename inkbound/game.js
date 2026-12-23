@@ -23,7 +23,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0 };
+const DEFAULT_SAVE = { achievements: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0 };
 let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
 function persistSave() { localStorage.setItem('inkbound_save', JSON.stringify(saveData)); }
 
@@ -38,6 +38,51 @@ const player = {
 
 let particles = [], bannerText = '', bannerTimer = 0, currentRegion = '', isPlaying = false, showCredits = false;
 let camera = { x: player.x - canvas.width / 2, y: player.y - canvas.height / 2 };
+const DEFAULT_KEYBINDS = {
+    left: ['KeyA', 'ArrowLeft'],
+    right: ['KeyD', 'ArrowRight'],
+    jump: ['Space', 'KeyW', 'ArrowUp'],
+    slam: ['KeyS', 'ArrowDown'],
+    dash: ['KeyQ', 'KeyE'],
+    respawn: ['KeyR'],
+    music: ['KeyB']
+};
+let keybinds = Object.assign(cloneObj(DEFAULT_KEYBINDS), JSON.parse(localStorage.getItem('inkbound_keybinds') || '{}'));
+function saveKeybinds() { localStorage.setItem('inkbound_keybinds', JSON.stringify(keybinds)); }
+function isActionKey(action, code) { return (keybinds[action] || []).includes(code); }
+function isActionHeld(action) { return (keybinds[action] || []).some(c => keys[c]); }
+
+const ACHIEVEMENTS = [
+    { id: 'first_fold', title: 'First Fold', desc: 'Take your very first leap into the paper world.', secret: false },
+    { id: 'paper_cut', title: 'Paper Cut', desc: 'Squash your first ink blot enemy.', secret: false },
+    { id: 'pest_control', title: 'Pest Control', desc: 'Flatten 5 ink creatures across the realm.', secret: false },
+    { id: 'frequent_flyer', title: 'Frequent Flyer', desc: 'Unfurl the Origami Glider scroll.', secret: false },
+    { id: 'heavy_metal', title: 'Heavy Metal Origami', desc: 'Master the Stone-Crease Slam scroll.', secret: false },
+    { id: 'now_you_see_me', title: 'Now You See Me', desc: 'Learn the Gale-Dash technique.', secret: false },
+    { id: 'no_gravity', title: 'Gravity? Never Heard of Her', desc: 'Collect all 3 ancient ability scrolls.', secret: false },
+    { id: 'seal_team', title: 'Seal Team 15', desc: 'Gather all 15 Gold Seals hidden across the world.', secret: false },
+    { id: 'shogun_slayer', title: 'Shogun’s Worst Nightmare', desc: 'Defeat the Ink Shogun in the Crimson Citadel.', secret: false },
+    { id: 'void_tourist', title: 'Void Tourist', desc: 'Take an unplanned sightseeing trip into the abyss.', secret: false },
+    { id: 'secret_konami', title: 'Up, Up, Down, Down...', desc: 'Enter the legendary code to don the Golden Master Robe.', secret: true },
+    { id: 'secret_boat', title: 'Smooth Sailing', desc: 'Find the secret origami sailboat beyond the western cliff.', secret: true },
+    { id: 'secret_crane', title: 'Statue Mode', desc: 'Stand completely still until a paper crane perches on your hood.', secret: true },
+    { id: 'secret_bonsai', title: '404: Gravity Not Found', desc: 'Discover the secret bonsai pedestal high above the Citadel.', secret: true },
+    { id: 'secret_sky', title: 'Sky-High Signature', desc: 'Ascend to the highest floating paper island in the Celestial Realm.', secret: true }
+];
+
+let achToast = null, achToastTimer = 0;
+function unlockAchievement(id) {
+    if (!saveData.achievements) saveData.achievements = [];
+    if (saveData.achievements.includes(id)) return;
+    const item = ACHIEVEMENTS.find(a => a.id === id);
+    if (!item) return;
+    saveData.achievements.push(id);
+    persistSave();
+    achToast = item;
+    achToastTimer = 210;
+    playSfx('seal');
+}
+
 const keys = {};
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const konamiSteps = [
@@ -63,7 +108,7 @@ function spawnParticles(x, y, color, count = 10, speed = 4) {
 }
 
 function respawnAtShrine(isManual = false) {
-    if (!isManual) { saveData.deaths = (saveData.deaths || 0) + 1; persistSave(); }
+    if (!isManual) { saveData.deaths = (saveData.deaths || 0) + 1; unlockAchievement('void_tourist'); persistSave(); }
     playSfx('fold');
     player.x = saveData.spawnX; player.y = saveData.spawnY - 20;
     player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.invuln = 40;
@@ -92,7 +137,7 @@ window.addEventListener('keydown', e => {
         konamiIdx++;
         if (konamiIdx === konamiSteps.length) {
             konamiIdx = 0;
-            player.goldenRobe = !player.goldenRobe;
+            player.goldenRobe = !player.goldenRobe; unlockAchievement('secret_konami');
             saveData.secretBonus = (saveData.secretBonus || 0) + 500;
             persistSave();
             playSfx('chime');
@@ -110,10 +155,10 @@ window.addEventListener('keydown', e => {
         return;
     }
     if (e.code === 'KeyM') { isPlaying = false; overlay.classList.remove('hidden'); return; }
-    if (e.code === 'KeyR') { respawnAtShrine(true); return; }
-    if (e.code === 'KeyB' && !enteringKonamiB) { toggleMusic(); return; }
+    if (isActionKey('respawn', e.code)) { respawnAtShrine(true); return; }
+    if (isActionKey('music', e.code) && !enteringKonamiB) { toggleMusic(); return; }
 
-    if ((e.code === 'KeyQ' || e.code === 'KeyE') && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
+    if (isActionKey('dash', e.code) && saveData.canDash && player.dashCooldown <= 0 && !player.slamming) {
         player.dashTimer = 11; player.dashCooldown = 36; player.gliding = false;
         player.vy = 0; player.vx = player.facing * 16;
         player.squashX = 1.45; player.squashY = 0.68;
@@ -121,10 +166,10 @@ window.addEventListener('keydown', e => {
         spawnParticles(player.x, player.y, '#d49b35', 14, 4);
     }
 
-    if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+    if (isActionKey('jump', e.code)) {
         const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
         if (player.coyoteTimer > 0 || inCelestial) {
-            player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1;
+            player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; unlockAchievement('first_fold');
             player.squashX = 0.72; player.squashY = 1.32;
             playSfx(jump);
             spawnParticles(player.x, player.y + player.h / 2, inCelestial ? '#f5b041' : '#e8dcc4', 8, 3);
@@ -133,7 +178,7 @@ window.addEventListener('keydown', e => {
             spawnParticles(player.x, player.y, '#ffffff', 8, 2.5);
         }
     }
-    if ((e.code === 'KeyS' || e.code === 'ArrowDown') && !player.grounded && saveData.canSlam && !player.slamming) {
+    if (isActionKey('slam', e.code) && !player.grounded && saveData.canSlam && !player.slamming) {
         player.slamming = true; player.gliding = false; player.dashTimer = 0; player.vx = 0; player.vy = 21;
         player.squashX = 1.25; player.squashY = 0.75; playSfx('fold');
     }
@@ -141,7 +186,7 @@ window.addEventListener('keydown', e => {
 
 window.addEventListener('keyup', e => {
     keys[e.code] = false;
-    if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+    if (isActionKey('jump', e.code)) {
         if (player.vy < -5.5) player.vy *= 0.55;
         if (player.gliding) { player.gliding = false; playSfx('fold'); }
     }
@@ -174,8 +219,8 @@ function update() {
         mp.dx = mp.x - oldX;
     }
 
-    const moveLeft = keys['KeyA'] || keys['ArrowLeft'];
-    const moveRight = keys['KeyD'] || keys['ArrowRight'];
+    const moveLeft = isActionHeld('left');
+    const moveRight = isActionHeld('right');
 
     if (player.dashTimer > 0) {
         player.dashTimer--; player.vx = player.facing * 15.5; player.vy = 0;
@@ -248,6 +293,7 @@ function update() {
         const iy = -7800 + Math.sin(Date.now() * 0.004 * 1.4) * 6;
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 11050, iy, 2000, 32)) {
             player.y = iy - player.h / 2;
+            unlockAchievement('secret_sky');
             if (!wasGrounded) {
                 player.squashX = 1.22; player.squashY = 0.8;
                 playSfx('chime');
@@ -259,7 +305,7 @@ function update() {
 
     if (player.grounded && Math.abs(player.vx) < 0.15 && !player.slamming && !player.gliding) {
         player.idleTimer = (player.idleTimer || 0) + 1;
-        if (player.idleTimer === 720) {
+        if (player.idleTimer === 720) { unlockAchievement('secret_crane');
             playSfx('chime');
             spawnParticles(player.x, player.y - 30, '#f5b041', 14, 3);
         }
@@ -271,13 +317,13 @@ function update() {
         // Far-left Paper Boat secret (x: -760 to -520, y: 520)
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, -760, 520, 240, 28)) {
             player.y = 520 - player.h / 2;
-            if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, 520, '#fffaf0', 12, 3); }
+            unlockAchievement('secret_boat'); if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, 520, '#fffaf0', 12, 3); }
             player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
         }
         // High Crimson Citadel Bonsai Alcove (x: 9030 to 9270, y: -820)
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 9030, -820, 240, 26)) {
             player.y = -820 - player.h / 2;
-            if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, -820, '#f5b041', 12, 3); }
+            unlockAchievement('secret_bonsai'); if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, -820, '#f5b041', 12, 3); }
             player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
         }
     }
@@ -296,7 +342,7 @@ function update() {
         if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
         if (Math.hypot(player.x - en.x, player.y - en.y) < 32) {
             if (en.type !== 'spiky' && player.vy > 0 && player.y < en.y - 8) {
-                en.alive = false; en.flatTimer = 45; saveData.kills = (saveData.kills || 0) + 1; persistSave(); player.vy = -12.5;
+                en.alive = false; en.flatTimer = 45; saveData.kills = (saveData.kills || 0) + 1; unlockAchievement('paper_cut'); if (saveData.kills >= 5) unlockAchievement('pest_control'); persistSave(); player.vy = -12.5;
                 player.slamming = false; player.gliding = false;
                 player.squashX = 0.75; player.squashY = 1.3; playSfx('stomp');
                 spawnParticles(en.x, en.y, '#1f1914', 18, 5);
@@ -327,7 +373,7 @@ function update() {
                 playSfx('stomp');
                 spawnParticles(boss.x, boss.y - 30, '#f5b041', 24, 6);
                 if (boss.hp <= 0) {
-                    saveData.bossDefeated = true; persistSave(); playSfx('shrine');
+                    saveData.bossDefeated = true; unlockAchievement('shogun_slayer'); persistSave(); playSfx('shrine');
                     spawnParticles(boss.x, boss.y, '#b8332a', 45, 8);
                     showBanner(I18N[currentLang].bossDefeated, 260);
                 }
