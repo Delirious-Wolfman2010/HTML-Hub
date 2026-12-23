@@ -48,7 +48,9 @@
         p1: { name: 'Player 1', robe: 'crimson', trim: 'gold', hat: 'kabuto', eyes: 'determined', trail: 'petals' },
         p2: { name: 'Player 2', robe: 'cobalt',  trim: 'ivory', hat: 'kasa',   eyes: 'fierce',     trail: 'ink' }
     };
-    let duelConfig = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROFILES)), JSON.parse(localStorage.getItem('inkbound_duel_profiles') || '{}'));
+    const savedRawDuel = localStorage.getItem('inkbound_duel_profiles');
+    let duelConfig = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROFILES)), JSON.parse(savedRawDuel || '{}'));
+    if (!savedRawDuel && ('ontouchstart' in window || window.innerWidth <= 820)) duelConfig.mode = 'bot';
     duelConfig.p1 = Object.assign({}, DEFAULT_PROFILES.p1, duelConfig.p1 || {});
     duelConfig.p2 = Object.assign({}, DEFAULT_PROFILES.p2, duelConfig.p2 || {});
     const saveDuelConfig = () => localStorage.setItem('inkbound_duel_profiles', JSON.stringify(duelConfig));
@@ -196,6 +198,17 @@
                     <div class="duel-hud-side p2"><span id="duel-hud-p2-wins" class="duel-wins"></span><span id="duel-hud-p2-hp" class="duel-hearts"></span><span id="duel-hud-p2-name"></span></div>
                 </div>
                 <canvas id="duel-canvas" width="900" height="470"></canvas>
+                <div class="duel-touch-bar" aria-label="Duel Touch Controls">
+                    <div class="duel-touch-group">
+                        <button type="button" class="duel-tbtn" data-key="KeyA">◀</button>
+                        <button type="button" class="duel-tbtn" data-key="KeyD">▶</button>
+                    </div>
+                    <div class="duel-touch-group">
+                        <button type="button" class="duel-tbtn" data-key="KeyS">SLAM</button>
+                        <button type="button" class="duel-tbtn" data-key="KeyE">DASH</button>
+                        <button type="button" class="duel-tbtn" data-key="KeyW">JUMP</button>
+                    </div>
+                </div>
                 <div class="menu-actions" style="justify-content:center;margin-top:10px;gap:10px;">
                     <button id="btn-duel-customize" class="btn-secondary" style="padding:8px 16px;font-size:0.9rem;">Customize Fighters</button>
                     <button id="btn-duel-rematch" class="btn-main hidden" style="padding:8px 20px;font-size:0.95rem;">Rematch</button>
@@ -296,6 +309,19 @@
         if (duelRunning && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', e => keysDown.delete(e.code));
+
+    modal.querySelectorAll('.duel-tbtn').forEach(btn => {
+        const code = btn.getAttribute('data-key');
+        const press = e => { e.preventDefault(); keysDown.add(code); };
+        const release = e => { e.preventDefault(); keysDown.delete(code); };
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+        btn.addEventListener('touchcancel', release, { passive: false });
+        btn.addEventListener('mousedown', press);
+        btn.addEventListener('mouseup', release);
+        btn.addEventListener('mouseleave', release);
+    });
+
 
     function createFighter(idx, x, y) {
         const prof = idx === 0 ? duelConfig.p1 : duelConfig.p2;
