@@ -8,8 +8,10 @@
     const PUBLIC_SLOTS = Array.from({ length: 12 }, (_, i) => `inkbound-origami-duel-global-slot-${i + 1}`);
     const ICE_SERVERS = [
         { urls: 'stun:stun.l.' + 'google.com' + ':19302' },
-        { urls: 'stun:stun.l.' + 'google.com' + ':19302' },
-        { urls: 'stun:stun.' + 'cloudflare.com' + ':3478' }
+        { urls: 'stun:stun.' + 'cloudflare.com' + ':3478' },
+        { urls: 'turn:openrelay.' + 'metered.ca' + ':80', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.' + 'metered.ca' + ':443', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.' + 'metered.ca' + ':443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
     ];
 
     const DEFAULT_PROFILES = {
@@ -54,7 +56,7 @@
     // --- PeerJS Loader & Global Online Matchmaking ---
     let peer = null, conn = null, netRole = null; // 'host' | 'guest' | null
     let remoteProfile = null, remoteInput = { left: false, right: false, jump: false, slam: false, dash: false };
-    let netState = null, pingMs = null, pingTimer = null, searchCancelled = false;
+    let netState = null, pingMs = null, pingTimer = null, searchCancelled = false, waitingLabel = '';
 
     function loadPeerJS() {
         if (window.Peer) return Promise.resolve(window.Peer);
@@ -99,15 +101,16 @@
         remoteProfile = null;
         netState = null;
         pingMs = null;
+        waitingLabel = '';
         if (!keepStatus) setOnlineStatus('Ready for global matchmaking (US / EU / Worldwide)');
     }
 
     function wireConnection(c, role) {
         conn = c;
         netRole = role;
-        let handshakeTimer = null;
+        let handshakeTimer = null, matchStarted = false;
         const sendHello = () => {
-            if (!conn || !conn.open || duelRunning) {
+            if (!conn || !conn.open || matchStarted) {
                 if (handshakeTimer) { clearInterval(handshakeTimer); handshakeTimer = null; }
                 return;
             }
@@ -122,14 +125,16 @@
             if (msg.type === 'hello') {
                 remoteProfile = msg.profile || DEFAULT_PROFILES.p2;
                 if (role === 'guest' && msg.arena) duelConfig.arena = msg.arena;
-                setOnlineStatus(`Connected to ${remoteProfile.name}! Launching full-screen arena...`);
-                if (role === 'host') {
-                    setTimeout(() => {
-                        if (conn && conn.open) conn.send({ type: 'start', arena: duelConfig.arena, hostProfile: duelConfig.p1 });
-                        launchArenaView();
-                    }, 350);
+                setOnlineStatus(`Connected to ${remoteProfile.name}! Starting duel...`);
+                if (role === 'host' && !matchStarted) {
+                    matchStarted = true;
+                    waitingLabel = '';
+                    if (conn && conn.open) conn.send({ type: 'start', arena: duelConfig.arena, hostProfile: duelConfig.p1 });
+                    launchArenaView();
                 }
             } else if (msg.type === 'start') {
+                matchStarted = true;
+                waitingLabel = '';
                 if (msg.arena) duelConfig.arena = msg.arena;
                 if (msg.hostProfile) remoteProfile = msg.hostProfile;
                 launchArenaView();
@@ -215,11 +220,13 @@
             if (hosted) {
                 peer = hosted;
                 netRole = 'host';
-                setOnlineStatus('Waiting for an online challenger anywhere in the world...');
+                waitingLabel = `GLOBAL LOBBY #${i + 1} — WARMUP (Waiting for challenger...)`;
+                setOnlineStatus('Hosting public arena — warming up while waiting for challenger...');
                 peer.on('connection', c => {
                     if (conn && conn.open) { c.close(); return; }
                     wireConnection(c, 'host');
                 });
+                launchArenaView();
                 return;
             }
         }
@@ -238,11 +245,13 @@
         if (!hosted) { setOnlineStatus('Could not reserve room code, try again.', true); return; }
         peer = hosted;
         netRole = 'host';
-        setOnlineStatus(`Room ${code} live! Share this code with your friend (US/EU/Global).`);
+        waitingLabel = `ROOM ${code} — WARMUP (Share Code: ${code})`;
+        setOnlineStatus(`Room ${code} live! Share code ${code} with your friend.`);
         peer.on('connection', c => {
             if (conn && conn.open) { c.close(); return; }
             wireConnection(c, 'host');
         });
+        launchArenaView();
     }
 
     async function joinPrivateRoom() {
@@ -671,8 +680,8 @@
         duelHazards = [];
         hazardTimer = 60;
         const t = dt();
-        duelBanner = `${t.roundWord} ${duelState.round} — ${t.fightWord}`;
-        duelBannerTimer = 95;
+        duelBanner = waitingLabel || `${t.roundWord} ${duelState.round} — ${t.fightWord}`;
+        duelBannerTimer = waitingLabel ? 160 : 95;
         updateDuelHud();
     }
 
@@ -682,12 +691,12 @@
         const profs = getActiveProfiles();
         const f1 = duelState.fighters[0], f2 = duelState.fighters[1];
         document.getElementById('duel-hud-p1-name').textContent = profs.p1.name;
-        document.getElementById('duel-hud-p2-name').textContent = duelConfig.mode === 'bot' ? `${profs.p2.name} (AI)` : profs.p2.name;
+        document.getElementById('duel-hud-p2-name').textContent = waitingLabel ? 'Waiting...' : (duelConfig.mode === 'bot' ? `${profs.p2.name} (AI)` : profs.p2.name);
         document.getElementById('duel-hud-p1-hp').textContent = '♥'.repeat(Math.max(0, f1.hp)) + '♡'.repeat(Math.max(0, 3 - f1.hp));
         document.getElementById('duel-hud-p2-hp').textContent = '♥'.repeat(Math.max(0, f2.hp)) + '♡'.repeat(Math.max(0, 3 - f2.hp));
         document.getElementById('duel-hud-p1-wins').textContent = '★'.repeat(f1.wins) + '☆'.repeat(Math.max(0, 3 - f1.wins));
         document.getElementById('duel-hud-p2-wins').textContent = '★'.repeat(f2.wins) + '☆'.repeat(Math.max(0, 3 - f2.wins));
-        document.getElementById('duel-round-label').textContent = `${t.roundWord} ${duelState.round}`;
+        document.getElementById('duel-round-label').textContent = waitingLabel || `${t.roundWord} ${duelState.round}`;
         document.getElementById('duel-ping-label').textContent = (duelConfig.mode === 'online' && pingMs) ? `${pingMs}ms` : '';
     }
 
@@ -781,7 +790,7 @@
             hazardTimer += 0.03;
         }
 
-        [f1, f2].forEach((f, idx) => {
+        (waitingLabel ? [f1] : [f1, f2]).forEach((f, idx) => {
             const inp = idx === 0 ? in1 : in2;
             const prof = idx === 0 ? profs.p1 : profs.p2;
             if (f.invuln > 0) f.invuln--;
@@ -880,7 +889,7 @@
         }
 
         drawSamurai(cx, f1.x, f1.y, f1.w, f1.h, f1.facing, profs.p1, f1.anim, f1.invuln, f1.slamming, f1.dashTimer > 0);
-        drawSamurai(cx, f2.x, f2.y, f2.w, f2.h, f2.facing, profs.p2, f2.anim, f2.invuln, f2.slamming, f2.dashTimer > 0);
+        if (!waitingLabel) drawSamurai(cx, f2.x, f2.y, f2.w, f2.h, f2.facing, profs.p2, f2.anim, f2.invuln, f2.slamming, f2.dashTimer > 0);
 
         for (let i = duelParticles.length - 1; i >= 0; i--) {
             const pt = duelParticles[i];
