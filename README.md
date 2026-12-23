@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://github.io">
+    <img src="https://shields.io▶_Play_Inkbound!-b8332a?style=for-the-badge&labelColor=1f1914" alt="Play Inkbound!" height="42">
+  </a>
+</p>
+
 # HTML Hub — Browser Game Collection
 
 **Jump to Language / Choisir la langue / Selezione lingua / Taal kiezen / Sprache wählen / Elegir idioma / Выбрать язык / Escolher idioma / 言語を選択 / 选择语言 / 언어 선택 / Dil seçin:**
