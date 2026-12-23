@@ -219,7 +219,7 @@ applyLanguage = function(lang) {
         rstBtn.style.background = "";
         rstBtn.style.color = "";
     }
-    if (typeof listeningAction !== "undefined") listeningAction = null;
+    listeningAction = null;
     ["options-modal", "achievements-modal", "name-modal"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add("hidden");
@@ -258,7 +258,7 @@ const ACTION_LABELS = {
     left: 'Move Left', right: 'Move Right', jump: 'Jump / Glide',
     slam: 'Downward Slam', dash: 'Gale-Dash', respawn: 'Respawn at Shrine', music: 'Toggle Soundtrack'
 };
-let listeningAction = null;
+var listeningAction = null;
 
 function formatKeyCode(c) {
     return c.replace('Key', '').replace('Arrow', '');
