@@ -89,21 +89,21 @@ function draw() {
     }
 
     if (unlockedCelestial) {
-        const ix = 12360, iy = -7800 + Math.sin(time * 1.4) * 6;
+        const ix = 12050, hw = 1000, iy = -7800 + Math.sin(time * 1.4) * 6;
         ctx.save();
-        // Floating folded origami paper island
+        // Wide floating folded origami paper island spanning the Celestial Realm
         ctx.fillStyle = '#fdf8ee'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(ix - 135, iy); ctx.lineTo(ix + 135, iy);
-        ctx.lineTo(ix + 95, iy + 34); ctx.lineTo(ix, iy + 68); ctx.lineTo(ix - 95, iy + 34);
+        ctx.moveTo(ix - hw, iy); ctx.lineTo(ix + hw, iy);
+        ctx.lineTo(ix + hw - 180, iy + 48); ctx.lineTo(ix, iy + 96); ctx.lineTo(ix - hw + 180, iy + 48);
         ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#e6d8be';
         ctx.beginPath();
-        ctx.moveTo(ix, iy); ctx.lineTo(ix + 135, iy); ctx.lineTo(ix + 95, iy + 34); ctx.lineTo(ix, iy + 68);
+        ctx.moveTo(ix, iy); ctx.lineTo(ix + hw, iy); ctx.lineTo(ix + hw - 180, iy + 48); ctx.lineTo(ix, iy + 96);
         ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#f5b041';
-        ctx.fillRect(ix - 135, iy, 270, 7);
-        ctx.strokeRect(ix - 135, iy, 270, 7);
+        ctx.fillRect(ix - hw, iy, hw * 2, 8);
+        ctx.strokeRect(ix - hw, iy, hw * 2, 8);
 
         // Angled sign post & tilted plaque reading "Stroyidah"
         ctx.translate(ix, iy);
