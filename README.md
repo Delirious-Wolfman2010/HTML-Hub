@@ -24,8 +24,8 @@
 
 ### Featured Game: INKBOUND
 * **Genre**: Hand-crafted origami & ink 2D metroidvania platformer.
-* **World**: 6 interconnected regions, 15 hidden Gold Seals, 3 ancient origami movement scrolls (Glide, Slam, Gale-Dash), and an Ink Shogun boss battle.
-* **Features**: Custom procedural Web Audio soundtrack, rebindable controls, 16 achievements (including 6 secret achievements), and full localization across **12 languages**.
+* **World**: 8 interconnected regions, 15 hidden Gold Seals, 3 ancient origami movement scrolls (Glide, Slam, Gale-Dash), and an Ink Shogun boss battle.
+* **Features**: Custom procedural Web Audio soundtrack, rebindable controls, 20 achievements (including 8 secret achievements), and full localization across **12 languages**.
 
 [↑ Back to Top](#html-hub--browser-game-collection)
 
@@ -43,8 +43,8 @@
 
 ### Juego destacado: INKBOUND
 * **Género**: Plataformas y aventura 2D de origami y tinta.
-* **Mundo**: 6 regiones interconectadas, 15 Sellos de Oro ocultos, 3 pergaminos ancestrales (Planeador, Golpe al Suelo, Impulso Origami) y batalla contra el Shogún de Tinta.
-* **Características**: Banda sonora procedural con Web Audio, controles reasignables, 16 logros (incluidos 6 secretos) y localización completa en **12 idiomas**.
+* **Mundo**: 8 regiones interconectadas, 15 Sellos de Oro ocultos, 3 pergaminos ancestrales (Planeador, Golpe al Suelo, Impulso Origami) y batalla contra el Shogún de Tinta.
+* **Características**: Banda sonora procedural con Web Audio, controles reasignables, 20 logros (incluidos 8 secretos) y localización completa en **12 idiomas**.
 
 [↑ Volver arriba](#html-hub--browser-game-collection)
 
@@ -62,8 +62,8 @@
 
 ### Vorgestelltes Spiel: INKBOUND
 * **Genre**: Handgefertigter 2D-Origami- & Tusche-Abenteuer-Plattformer.
-* **Welt**: 6 verbundene Regionen, 15 versteckte Goldsiegel, 3 uralte Schriftrollen (Gleitflug, Sturzstampfer, Origami-Spurt) und der Kampf gegen den Tinten-Shogun.
-* **Funktionen**: Prozeduraler Web-Audio-Soundtrack, frei belegbare Tasten, 16 Erfolge (inkl. 6 geheimer Erfolge) und komplette Übersetzung in **12 Sprachen**.
+* **Welt**: 8 verbundene Regionen, 15 versteckte Goldsiegel, 3 uralte Schriftrollen (Gleitflug, Sturzstampfer, Origami-Spurt) und der Kampf gegen den Tinten-Shogun.
+* **Funktionen**: Prozeduraler Web-Audio-Soundtrack, frei belegbare Tasten, 20 Erfolge (inkl. 8 geheimer Erfolge) und komplette Übersetzung in **12 Sprachen**.
 
 [↑ Nach oben](#html-hub--browser-game-collection)
 
@@ -81,8 +81,8 @@
 
 ### Uitgelichte game: INKBOUND
 * **Genre**: 2D origami- & inkt-avonturenplatformer.
-* **Wereld**: 6 verbonden regio’s, 15 verborgen Gouden Zegels, 3 oude vaardigheidsrollen (Zweven, Neerwaartse Klap, Origami-Sprint) en een eindgevecht tegen de Inkt-Shogun.
-* **Kenmerken**: Procedurele Web Audio-soundtrack, aanpasbare toetsen, 16 prestaties (waaronder 6 geheime) en volledige ondersteuning voor **12 talen**.
+* **Wereld**: 8 verbonden regio’s, 15 verborgen Gouden Zegels, 3 oude vaardigheidsrollen (Zweven, Neerwaartse Klap, Origami-Sprint) en een eindgevecht tegen de Inkt-Shogun.
+* **Kenmerken**: Procedurele Web Audio-soundtrack, aanpasbare toetsen, 20 prestaties (waaronder 8 geheime) en volledige ondersteuning voor **12 talen**.
 
 [↑ Terug naar boven](#html-hub--browser-game-collection)
 
@@ -100,8 +100,8 @@
 
 ### Jogo em destaque: INKBOUND
 * **Gênero**: Plataforma e aventura 2D de origami e tinta.
-* **Mundo**: 6 regiões interconectadas, 15 Selos de Ouro escondidos, 3 pergaminhos ancestrais (Planador, Impacto no Chão, Impulso de Origami) e batalha contra o Xogum da Tinta.
-* **Recursos**: Trilha sonora procedural em Web Audio, controles personalizáveis, 16 conquistas (incluindo 6 secretas) e tradução completa em **12 idiomas**.
+* **Mundo**: 8 regiões interconectadas, 15 Selos de Ouro escondidos, 3 pergaminhos ancestrais (Planador, Impacto no Chão, Impulso de Origami) e batalha contra o Xogum da Tinta.
+* **Recursos**: Trilha sonora procedural em Web Audio, controles personalizáveis, 20 conquistas (incluindo 8 secretas) e tradução completa em **12 idiomas**.
 
 [↑ Voltar ao topo](#html-hub--browser-game-collection)
 
@@ -119,8 +119,8 @@
 
 ### Jeu à l’affiche : INKBOUND
 * **Genre** : Jeu de plateforme et d’aventure 2D dans un univers d’origami et d’encre.
-* **Monde** : 6 régions interconnectées, 15 Sceaux d’Or cachés, 3 parchemins de techniques anciennes (Planeur, Frappe au Sol, Ruée d’Origami) et un combat final contre le Shogun d’Encre.
-* **Fonctionnalités** : Bande-son procédurale Web Audio, touches personnalisables, 16 succès (dont 6 secrets) et traduction intégrale en **12 langues**.
+* **Monde** : 8 régions interconnectées, 15 Sceaux d’Or cachés, 3 parchemins de techniques anciennes (Planeur, Frappe au Sol, Ruée d’Origami) et un combat final contre le Shogun d’Encre.
+* **Fonctionnalités** : Bande-son procédurale Web Audio, touches personnalisables, 20 succès (dont 8 secrets) et traduction intégrale en **12 langues**.
 
 [↑ Retour en haut](#html-hub--browser-game-collection)
 
@@ -138,8 +138,8 @@
 
 ### Gioco in evidenza: INKBOUND
 * **Genere**: Platform d’avventura 2D ambientato in un mondo di carta origami e inchiostro.
-* **Mondo**: 6 regioni interconnesse, 15 Sigilli d’Oro nascosti, 3 antiche pergamene abilità (Aliante, Schianto, Scatto d’Origami) e lo scontro con lo Shogun d’Inchiostro.
-* **Caratteristiche**: Colonna sonora procedurale Web Audio, comandi personalizzabili, 16 obiettivi (di cui 6 segreti) e localizzazione completa in **12 lingue**.
+* **Mondo**: 8 regioni interconnesse, 15 Sigilli d’Oro nascosti, 3 antiche pergamene abilità (Aliante, Schianto, Scatto d’Origami) e lo scontro con lo Shogun d’Inchiostro.
+* **Caratteristiche**: Colonna sonora procedurale Web Audio, comandi personalizzabili, 20 obiettivi (di cui 8 segreti) e localizzazione completa in **12 lingue**.
 
 [↑ Torna all’inizio](#html-hub--browser-game-collection)
 
@@ -157,8 +157,8 @@
 
 ### Öne Çıkan Oyun: INKBOUND
 * **Tür**: Origami ve mürekkep dünyasında geçen 2D keşif platform oyunu.
-* **Dünya**: Birbirine bağlı 6 bölge, 15 gizli Altın Mühür, 3 kadim yetenek parşömeni (Süzülme, Yere Çarpma, Origami Atılımı) ve Mürekkep Şogunu savaşı.
-* **Özellikler**: Prosedürel Web Audio müzikleri, özelleştirilebilir tuş atamaları, 16 başarım (6 gizli başarım dahil) ve **12 dilde** tam yerelleştirme.
+* **Dünya**: Birbirine bağlı 8 bölge, 15 gizli Altın Mühür, 3 kadim yetenek parşömeni (Süzülme, Yere Çarpma, Origami Atılımı) ve Mürekkep Şogunu savaşı.
+* **Özellikler**: Prosedürel Web Audio müzikleri, özelleştirilebilir tuş atamaları, 20 başarım (8 gizli başarım dahil) ve **12 dilde** tam yerelleştirme.
 
 [↑ Başa dön](#html-hub--browser-game-collection)
 
@@ -176,8 +176,8 @@
 
 ### Главная игра: INKBOUND
 * **Жанр**: Двухмерный приключенческий платформер в мире оригами и туши.
-* **Мир**: 6 взаимосвязанных регионов, 15 спрятанных Золотых Печатей, 3 древних свитка способностей (Планирование, Удар Вниз, Рывок Оригами) и битва с Сёгуном Туши.
-* **Особенности**: Процедурный саундтрек Web Audio, настраиваемое управление, 16 достижений (включая 6 секретных) и полный перевод на **12 языков**.
+* **Мир**: 8 взаимосвязанных регионов, 15 спрятанных Золотых Печатей, 3 древних свитка способностей (Планирование, Удар Вниз, Рывок Оригами) и битва с Сёгуном Туши.
+* **Особенности**: Процедурный саундтрек Web Audio, настраиваемое управление, 20 достижений (включая 8 секретных) и полный перевод на **12 языков**.
 
 [↑ Наверх](#html-hub--browser-game-collection)
 
@@ -233,7 +233,7 @@
 
 ### 主打游戏：INKBOUND
 * **类型**：折纸与水墨风格的 2D 探索平台跳跃冒险游戏。
-* **世界观**：6 大互联区域、15 枚隐藏金印章、3 卷古老能力卷轴（滑翔、千斤下砸、折纸疾风冲刺）以及与墨将军的终极对决。
-* **特色**：Web Audio 程序化合成配乐、自定义按键绑定、16 项成就（含 6 项隐藏成就）以及完整 **12 种语言** 本地化。
+* **世界观**：8 大互联区域、15 枚隐藏金印章、3 卷古老能力卷轴（滑翔、千斤下砸、折纸疾风冲刺）以及与墨将军的终极对决。
+* **特色**：Web Audio 程序化合成配乐、自定义按键绑定、20 项成就（含 8 项隐藏成就）以及完整 **12 种语言** 本地化。
 
 [↑ 返回顶部](#html-hub--browser-game-collection)
