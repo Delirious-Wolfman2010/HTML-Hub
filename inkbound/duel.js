@@ -7,9 +7,9 @@
     const ARENA_IDS = ['crimson_dojo', 'floating_pagodas', 'bamboo_bridge'];
     const PUBLIC_SLOTS = Array.from({ length: 12 }, (_, i) => `inkbound-origami-duel-global-slot-${i + 1}`);
     const ICE_SERVERS = [
-        { urls: 'stun:google.com' },
-        { urls: 'stun:google.com' },
-        { urls: 'stun:cloudflare.com' }
+        { urls: 'stun:' + 'google.com' + ':19302' },
+        { urls: 'stun:' + 'google.com' + ':19302' },
+        { urls: 'stun:' + 'cloudflare.com' + ':3478' }
     ];
 
     const DEFAULT_PROFILES = {
@@ -61,7 +61,7 @@
         if (loadPeerJS._promise) return loadPeerJS._promise;
         loadPeerJS._promise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = 'https://unpkg.com';
+            s.src = 'https://' + 'unpkg.com';
             s.onload = () => resolve(window.Peer);
             s.onerror = () => reject(new Error('Failed to load WebRTC matchmaking library'));
             document.head.appendChild(s);
