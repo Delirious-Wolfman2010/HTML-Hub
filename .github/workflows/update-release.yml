@@ -3,7 +3,6 @@ name: Update DOWNLOAD HERE Release
 on:
   push:
     branches: [ main ]
-    tags: [ 'DOWNLOAD-HERE' ]
   workflow_dispatch:
 
 permissions:
