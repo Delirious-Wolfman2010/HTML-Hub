@@ -68,41 +68,22 @@
     <div class="bubble-container" id="hub"></div>
 
     <script>
-        let lastSnapshot = '';
+        const PROJECTS = [
+            { name: "inkbound", path: "inkbound/index.html" }
+        ];
 
-        async function loadProjects() {
-            const hub = document.getElementById('hub');
-            try {
-                const response = await fetch('/api/projects');
-                const projects = await response.json();
-                const snapshot = JSON.stringify(projects);
-
-                // Only re-render if a file or folder was added, renamed, or deleted
-                if (snapshot === lastSnapshot) return;
-                lastSnapshot = snapshot;
-
-                hub.innerHTML = '';
-                if (projects.length === 0) {
-                    hub.innerHTML = '<p style="color: #8b949e;">No projects found yet. Add a folder with an HTML file!</p>';
-                    return;
-                }
-
-                projects.forEach(proj => {
-                    const bubble = document.createElement('a');
-                    bubble.className = 'bubble';
-                    bubble.href = proj.path;
-                    bubble.textContent = proj.name;
-                    hub.appendChild(bubble);
-                });
-            } catch (err) {
-                if (!lastSnapshot) {
-                    hub.innerHTML = '<p style="color: #f85149;">Run "hub" in Terminal to load your project bubbles.</p>';
-                }
-            }
+        const hub = document.getElementById('hub');
+        if (PROJECTS.length === 0) {
+            hub.innerHTML = '<p style="color: #8b949e;">No projects found yet.</p>';
+        } else {
+            PROJECTS.forEach(proj => {
+                const bubble = document.createElement('a');
+                bubble.className = 'bubble';
+                bubble.href = proj.path;
+                bubble.textContent = proj.name;
+                hub.appendChild(bubble);
+            });
         }
-
-        loadProjects();
-        setInterval(loadProjects, 300000);
     </script>
 </body>
 </html>
