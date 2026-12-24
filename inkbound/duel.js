@@ -311,7 +311,7 @@
                 if (!pkt || pkt.from === myPeerId || !pkt.d) return;
                 if (pkt.d.type === 'presence') {
                     electRolesAndStart(pkt.from, pkt.d.profile);
-                } else {
+                } else if (opponentId && pkt.from === opponentId) {
                     handleIncomingMsg(pkt.d);
                 }
             } catch (e) {}
@@ -337,7 +337,7 @@
         roomHeartbeat = setInterval(sendPresence, 1000);
 
         pingTimer = setInterval(() => {
-            if (conn && conn.open) conn.send({ type: 'ping', t: performance.now() });
+            if (opponentId && conn && conn.open) conn.send({ type: 'ping', t: performance.now() });
         }, 2000);
 
         launchArenaView();
