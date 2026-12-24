@@ -840,8 +840,13 @@
 
         let in1, in2;
         if (duelConfig.mode === 'online') {
-            in1 = readLocalSoloInput();
-            in2 = remoteInput;
+            if (netRole === 'guest') {
+                in1 = remoteInput;
+                in2 = readLocalSoloInput();
+            } else {
+                in1 = readLocalSoloInput();
+                in2 = remoteInput;
+            }
         } else if (duelConfig.mode === 'bot') {
             in1 = readLocalSoloInput();
             in2 = getBotInput(f2, f1);
@@ -1032,12 +1037,14 @@
                     if (netState.f1.hp < lastGuestHp) {
                         f1.x = netState.f1.x; f1.y = netState.f1.y;
                         f1.vx = netState.f1.vx; f1.vy = netState.f1.vy;
+                        f1.invuln = 48;
                         sfx('hurt');
                     } else if (netState.round !== duelState.round) {
                         f1.x = netState.f1.x; f1.y = netState.f1.y; f1.vx = 0; f1.vy = 0;
+                        f1.invuln = 45;
                     }
                     lastGuestHp = netState.f1.hp;
-                    f1.hp = netState.f1.hp; f1.wins = netState.f1.wins; f1.invuln = netState.f1.invuln;
+                    f1.hp = netState.f1.hp; f1.wins = netState.f1.wins;
                     duelState.round = netState.round;
                     duelState.matchOver = netState.matchOver;
                     if (netState.banner && netState.banner !== duelBanner) {
