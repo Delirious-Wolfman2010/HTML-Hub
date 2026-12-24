@@ -221,9 +221,16 @@
                 const amCaller = myPeerId < otherId;
                 const myRtcId = `ib-rtc-${roomKey}-${myPeerId}`;
                 const targetRtcId = `ib-rtc-${roomKey}-${otherId}`;
-                const p = new PeerCls(myRtcId, { pingInterval: 5000, config: { iceServers: ICE_SERVERS } });
+                const fastIce = [
+                    { urls: 'stun:google.com' },
+                    { urls: 'stun:google.com' },
+                    { urls: 'stun:google.com' },
+                    { urls: 'stun:cloudflare.com' }
+                ];
+                const p = new PeerCls(myRtcId, { pingInterval: 3000, config: { iceServers: fastIce } });
                 peer = p;
                 const bindP2P = (dc) => {
+                    if (!dc) return;
                     dc.on('open', () => {
                         if (!opponentId || searchCancelled) { try { dc.close(); } catch (e) {} return; }
                         try { dc.send({ type: 'p2p_ping', t: performance.now() }); } catch (e) {}
@@ -234,7 +241,6 @@
                             if (activeTransport !== 'p2p') {
                                 conn = dc;
                                 activeTransport = 'p2p';
-                                pingMs = 0;
                                 setOnlineStatus(`Upgraded to ⚡ Direct P2P with ${remoteProfile ? remoteProfile.name : 'Opponent'}!`);
                             }
                             return;
@@ -257,11 +263,15 @@
                 };
                 p.on('connection', incoming => bindP2P(incoming));
                 if (amCaller) {
-                    setTimeout(() => {
-                        if (!peer || searchCancelled) return;
-                        const dc = p.connect(targetRtcId, { reliable: true });
-                        bindP2P(dc);
-                    }, 900);
+                    [500, 1500, 3000, 5000].forEach(delay => {
+                        setTimeout(() => {
+                            if (!peer || searchCancelled || activeTransport === 'p2p') return;
+                            try {
+                                const dc = p.connect(targetRtcId, { reliable: false });
+                                bindP2P(dc);
+                            } catch (e) {}
+                        }, delay);
+                    });
                 }
             } catch (e) {}
         };
@@ -274,6 +284,7 @@
             } else if (msg.type === 'guest_pose' && netRole === 'host' && duelState && msg.pose) {
                 const f2 = duelState.fighters[1];
                 f2._tx = msg.pose.x; f2._ty = msg.pose.y;
+                f2._vx = msg.pose.vx || 0; f2._vy = msg.pose.vy || 0;
                 f2.facing = msg.pose.facing; f2.dashTimer = msg.pose.dashTimer; f2.slamming = msg.pose.slamming;
             } else if (msg.type === 'guest_hit' && netRole === 'host' && duelState) {
                 damageFighter(duelState.fighters[0], duelState.fighters[1], msg.dir || -1);
@@ -943,21 +954,40 @@
             f.x = Math.max(20, Math.min(W - f.w - 20, f.x));
         });
 
-        // Smooth 60fps interpolation for the remote fighter in online mode
+        // Smooth 60fps velocity-predicted interpolation for the remote fighter in online mode
         if (duelConfig.mode === 'online' && !waitingLabel) {
             const remoteF = netRole === 'guest' ? f1 : f2;
             if (typeof remoteF._tx === 'number') {
+                remoteF._tx = Math.max(20, Math.min(W - remoteF.w - 20, remoteF._tx + (remoteF._vx || 0) * 0.75));
+                remoteF._ty += (remoteF._vy || 0) * 0.45;
                 const dist = Math.hypot(remoteF._tx - remoteF.x, remoteF._ty - remoteF.y);
-                if (dist > 220) { remoteF.x = remoteF._tx; remoteF.y = remoteF._ty; }
-                else { remoteF.x += (remoteF._tx - remoteF.x) * 0.38; remoteF.y += (remoteF._ty - remoteF.y) * 0.38; }
-                if (Math.abs(remoteF._tx - remoteF.x) > 1.2) remoteF.anim += 0.25;
+                if (dist > 210) { remoteF.x = remoteF._tx; remoteF.y = remoteF._ty; }
+                else { remoteF.x += (remoteF._tx - remoteF.x) * 0.55; remoteF.y += (remoteF._ty - remoteF.y) * 0.55; }
+                if (Math.abs(remoteF._tx - remoteF.x) > 1.0 || Math.abs(remoteF._vx || 0) > 0.6) remoteF.anim += 0.25;
             }
         }
 
-        if (!(duelConfig.mode === 'online' && netRole === 'guest')) {
-            const overlapX = Math.abs((f1.x + 15) - (f2.x + 15)) < 34;
-            const overlapY = Math.abs((f1.y + 21) - (f2.y + 21)) < 38;
-            if (overlapX && overlapY) {
+        const overlapX = Math.abs((f1.x + 15) - (f2.x + 15)) < 38;
+        const overlapY = Math.abs((f1.y + 21) - (f2.y + 21)) < 42;
+        if (overlapX && overlapY) {
+            if (duelConfig.mode === 'online' && netRole === 'guest') {
+                // Guest confirms its own dash/slam hits on f1 immediately and notifies Host
+                if (!duelState.matchOver && f1.invuln <= 0) {
+                    if (f2.dashTimer > 0 && f1.dashTimer <= 0) {
+                        f1.invuln = 55; sfx('hurt');
+                        spawnDuelParticles(f1.x + 15, f1.y + 20, '#b8332a', 18);
+                        if (conn && conn.open) conn.send({ type: 'guest_hit', dir: f2.facing });
+                    } else if (f2.slamming && f2.y < f1.y) {
+                        f1.invuln = 55; sfx('hurt');
+                        spawnDuelParticles(f1.x + 15, f1.y + 20, '#b8332a', 18);
+                        if (conn && conn.open) conn.send({ type: 'guest_hit', dir: f2.x < f1.x ? 1 : -1 });
+                    }
+                }
+            } else if (duelConfig.mode === 'online' && netRole === 'host') {
+                // Host confirms its own dash/slam hits on f2 (Guest confirms f2's hits)
+                if (f1.dashTimer > 0 && f2.dashTimer <= 0) damageFighter(f2, f1, f1.facing);
+                else if (f1.slamming && f1.y < f2.y) damageFighter(f2, f1, f1.x < f2.x ? 1 : -1);
+            } else {
                 if (f1.dashTimer > 0 && f2.dashTimer <= 0) damageFighter(f2, f1, f1.facing);
                 else if (f2.dashTimer > 0 && f1.dashTimer <= 0) damageFighter(f1, f2, f2.facing);
                 else if (f1.slamming && f1.y < f2.y) damageFighter(f2, f1, f1.x < f2.x ? 1 : -1);
@@ -1031,6 +1061,7 @@
             if (netRole === 'guest') {
                 if (netState) {
                     f0._tx = netState.f0.x; f0._ty = netState.f0.y;
+                    f0._vx = netState.f0.vx || 0; f0._vy = netState.f0.vy || 0;
                     f0.facing = netState.f0.facing; f0.hp = netState.f0.hp; f0.wins = netState.f0.wins;
                     f0.dashTimer = netState.f0.dashTimer; f0.slamming = netState.f0.slamming; f0.invuln = netState.f0.invuln;
                     // Apply authoritative HP/wins/knockback from host to f1 without rubber-banding normal movement
@@ -1053,14 +1084,14 @@
                     }
                     updateDuelHud();
                 }
-                if (conn && conn.open && now - lastNetSend >= 40) {
+                if (conn && conn.open && now - lastNetSend >= 16) {
                     lastNetSend = now;
                     conn.send({
                         type: 'guest_pose',
                         pose: { x: Math.round(f1.x), y: Math.round(f1.y), vx: +f1.vx.toFixed(1), vy: +f1.vy.toFixed(1), facing: f1.facing, dashTimer: f1.dashTimer, slamming: f1.slamming }
                     });
                 }
-            } else if (netRole === 'host' && conn && conn.open && now - lastNetSend >= 40) {
+            } else if (netRole === 'host' && conn && conn.open && now - lastNetSend >= 16) {
                 lastNetSend = now;
                 const profs = getActiveProfiles();
                 conn.send({
@@ -1068,7 +1099,7 @@
                     state: {
                         p1: profs.p1,
                         p2: profs.p2,
-                        f0: { x: Math.round(f0.x), y: Math.round(f0.y), facing: f0.facing, hp: f0.hp, wins: f0.wins, dashTimer: f0.dashTimer, slamming: f0.slamming, invuln: f0.invuln },
+                        f0: { x: Math.round(f0.x), y: Math.round(f0.y), vx: +f0.vx.toFixed(1), vy: +f0.vy.toFixed(1), facing: f0.facing, hp: f0.hp, wins: f0.wins, dashTimer: f0.dashTimer, slamming: f0.slamming, invuln: f0.invuln },
                         f1: { x: Math.round(f1.x), y: Math.round(f1.y), vx: +f1.vx.toFixed(1), vy: +f1.vy.toFixed(1), hp: f1.hp, wins: f1.wins, invuln: f1.invuln },
                         round: duelState.round,
                         matchOver: duelState.matchOver,
