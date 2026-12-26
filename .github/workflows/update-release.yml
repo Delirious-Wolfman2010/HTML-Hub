@@ -28,7 +28,7 @@ jobs:
           git push -f origin DOWNLOAD-HERE
           if gh release view DOWNLOAD-HERE >/dev/null 2>&1; then
             gh release upload DOWNLOAD-HERE HTML-Hub.zip --clobber
-            gh release edit DOWNLOAD-HERE --title "DOWNLOAD HERE" --notes "Latest build of HTML Hub & INKBOUND (© $(date +'%Y') StriderTheLiar). Download HTML-Hub.zip below to run locally."
+            gh release edit DOWNLOAD-HERE --title "DOWNLOAD HERE" --notes "Latest build of HTML Hub (© $(date +'%Y') StriderTheLiar). Download HTML-Hub.zip below to run locally, or play INKBOUND online at https://github.io."
           else
-            gh release create DOWNLOAD-HERE HTML-Hub.zip --title "DOWNLOAD HERE" --notes "Latest build of HTML Hub & INKBOUND (© $(date +'%Y') StriderTheLiar). Download HTML-Hub.zip below to run locally."
+            gh release create DOWNLOAD-HERE HTML-Hub.zip --title "DOWNLOAD HERE" --notes "Latest build of HTML Hub (© $(date +'%Y') StriderTheLiar). Download HTML-Hub.zip below to run locally, or play INKBOUND online at https://github.io."
           fi

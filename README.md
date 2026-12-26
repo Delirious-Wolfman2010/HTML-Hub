@@ -20,7 +20,7 @@
 ### Quick Start
 1. Go to the **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** page and download **`HTML-Hub.zip`** from **`DOWNLOAD HERE`**.
 2. Extract the archive and open **`index.html`** in Chrome, Edge, Firefox, or Safari.
-3. Select **INKBOUND** from the hub launcher to begin playing.
+3. Open a local project from the hub launcher, or play **INKBOUND** directly online via the **Play Inkbound!** badge above (hosted on GitHub Pages and excluded from `HTML-Hub.zip`).
 
 ### Featured Game: INKBOUND
 * **Genre**: Hand-crafted origami & ink 2D metroidvania platformer.
@@ -39,7 +39,7 @@
 ### Inicio rápido
 1. Ve a la página **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** y descarga **`HTML-Hub.zip`** en **`DOWNLOAD HERE`**.
 2. Extrae el archivo comprimido y abre **`index.html`** en cualquier navegador moderno.
-3. Selecciona **INKBOUND** en el menú principal para empezar.
+3. Abre un proyecto local desde el menú o juega **INKBOUND** en línea desde el botón **Play Inkbound!** arriba (alojado en GitHub Pages y excluido de `HTML-Hub.zip`).
 
 ### Juego destacado: INKBOUND
 * **Género**: Plataformas y aventura 2D de origami y tinta.
@@ -58,7 +58,7 @@
 ### Schnellstart
 1. Öffne die **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)**-Seite und lade **`HTML-Hub.zip`** unter **`DOWNLOAD HERE`** herunter.
 2. Entpacke das Archiv und öffne **`index.html`** in einem modernen Browser.
-3. Wähle **INKBOUND** im Launcher aus, um loszuspielen.
+3. Öffne ein lokales Projekt im Launcher oder spiele **INKBOUND** direkt online über das **Play Inkbound!**-Banner oben (auf GitHub Pages gehostet und nicht in `HTML-Hub.zip` enthalten).
 
 ### Vorgestelltes Spiel: INKBOUND
 * **Genre**: Handgefertigter 2D-Origami- & Tusche-Abenteuer-Plattformer.
@@ -77,7 +77,7 @@
 ### Snel starten
 1. Ga naar de **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)**-pagina en download **`HTML-Hub.zip`** onder **`DOWNLOAD HERE`**.
 2. Pak het bestand uit en open **`index.html`** in je browser.
-3. Kies **INKBOUND** in het startmenu om te spelen.
+3. Open een lokaal project in het startmenu of speel **INKBOUND** direct online via de **Play Inkbound!**-knop hierboven (gehost op GitHub Pages en uitgesloten van `HTML-Hub.zip`).
 
 ### Uitgelichte game: INKBOUND
 * **Genre**: 2D origami- & inkt-avonturenplatformer.
@@ -96,7 +96,7 @@
 ### Início rápido
 1. Acesse a página **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** e baixe **`HTML-Hub.zip`** em **`DOWNLOAD HERE`**.
 2. Extraia o arquivo e abra **`index.html`** em qualquer navegador moderno.
-3. Selecione **INKBOUND** no menu inicial para jogar.
+3. Abra um projeto local no menu ou jogue **INKBOUND** diretamente online pelo botão **Play Inkbound!** acima (hospedado no GitHub Pages e excluído do `HTML-Hub.zip`).
 
 ### Jogo em destaque: INKBOUND
 * **Gênero**: Plataforma e aventura 2D de origami e tinta.
@@ -115,7 +115,7 @@
 ### Démarrage rapide
 1. Rendez-vous sur la page **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** et téléchargez **`HTML-Hub.zip`** sous **`DOWNLOAD HERE`**.
 2. Extrayez l’archive et ouvrez **`index.html`** dans votre navigateur web.
-3. Sélectionnez **INKBOUND** dans le lanceur pour commencer à jouer.
+3. Ouvrez un projet local dans le lanceur ou jouez à **INKBOUND** directement en ligne via le badge **Play Inkbound!** ci-dessus (hébergé sur GitHub Pages et exclu de `HTML-Hub.zip`).
 
 ### Jeu à l’affiche : INKBOUND
 * **Genre** : Jeu de plateforme et d’aventure 2D dans un univers d’origami et d’encre.
@@ -134,7 +134,7 @@
 ### Avvio rapido
 1. Vai alla pagina **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** e scarica **`HTML-Hub.zip`** da **`DOWNLOAD HERE`**.
 2. Estrai l’archivio e apri **`index.html`** in qualsiasi browser moderno.
-3. Seleziona **INKBOUND** dal menu principale per iniziare.
+3. Apri un progetto locale dal menu o gioca a **INKBOUND** direttamente online tramite il badge **Play Inkbound!** qui sopra (ospitato su GitHub Pages ed escluso da `HTML-Hub.zip`).
 
 ### Gioco in evidenza: INKBOUND
 * **Genere**: Platform d’avventura 2D ambientato in un mondo di carta origami e inchiostro.
@@ -153,7 +153,7 @@
 ### Hızlı Başlangıç
 1. **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** sayfasına gidin ve **`DOWNLOAD HERE`** altından **`HTML-Hub.zip`** dosyasını indirin.
 2. Arşivi çıkarın ve **`index.html`** dosyasını tarayıcınızda açın.
-3. Başlatıcıdan **INKBOUND** oyununu seçerek maceraya başlayın.
+3. Başlatıcıdan yerel bir proje açın veya yukarıdaki **Play Inkbound!** rozeti üzerinden **INKBOUND** oyununu çevrimiçi oynayın (GitHub Pages üzerinde barındırılır ve `HTML-Hub.zip` paketine dahil değildir).
 
 ### Öne Çıkan Oyun: INKBOUND
 * **Tür**: Origami ve mürekkep dünyasında geçen 2D keşif platform oyunu.
@@ -172,7 +172,7 @@
 ### Быстрый старт
 1. Перейдите на страницу **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** и скачайте **`HTML-Hub.zip`** в разделе **`DOWNLOAD HERE`**.
 2. Распакуйте архив и откройте **`index.html`** в любом современном браузере.
-3. Выберите **INKBOUND** в главном меню, чтобы начать игру.
+3. Откройте локальный проект в меню или играйте в **INKBOUND** онлайн по кнопке **Play Inkbound!** выше (размещено на GitHub Pages и исключено из `HTML-Hub.zip`).
 
 ### Главная игра: INKBOUND
 * **Жанр**: Двухмерный приключенческий платформер в мире оригами и туши.
@@ -191,7 +191,7 @@
 ### 빠른 시작
 1. **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** 페이지의 **`DOWNLOAD HERE`**에서 **`HTML-Hub.zip`**을 다운로드합니다.
 2. 압축을 풀고 최신 웹 브라우저에서 **`index.html`**을 엽니다.
-3. 런처에서 **INKBOUND**를 선택해 플레이를 시작하세요.
+3. 런처에서 로컬 프로젝트를 열거나 상단의 **Play Inkbound!** 배지를 통해 GitHub Pages에서 **INKBOUND**를 온라인으로 플레이하세요(`HTML-Hub.zip`에서는 제외됨).
 
 ### 대표 게임: INKBOUND
 * **장르**: 종이접기와 먹물 세계를 탐험하는 2D 메트로배니아 플랫포머.
@@ -210,7 +210,7 @@
 ### クイックスタート
 1. **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** ページの **`DOWNLOAD HERE`** から **`HTML-Hub.zip`** をダウンロードします。
 2. 圧縮ファイルを解凍し、**`index.html`** を最新ブラウザで開きます。
-3. ランチャーから **INKBOUND** を選んで冒険を始めましょう。
+3. ランチャーからローカルプロジェクトを開くか、上部の **Play Inkbound!** バッジから GitHub Pages 上で **INKBOUND** をオンラインプレイしてください（`HTML-Hub.zip` には含まれません）。
 
 ### 収録ゲーム：INKBOUND
 * **ジャンル**：折り紙と墨の世界を旅する2D探索アクション・プラットフォーマー。
@@ -229,7 +229,7 @@
 ### 快速开始
 1. 前往 **[Releases](https://github.com/Delirious-Wolfman2010/HTML-Hub/releases)** 页面，在 **`DOWNLOAD HERE`** 下下载 **`HTML-Hub.zip`**。
 2. 解压压缩包，用任意现代浏览器打开 **`index.html`**。
-3. 在主界面选择 **INKBOUND** 即可开始冒险。
+3. 在主界面打开本地项目，或点击上方的 **Play Inkbound!** 徽章在 GitHub Pages 上直接在线游玩 **INKBOUND**（不包含在 `HTML-Hub.zip` 中）。
 
 ### 主打游戏：INKBOUND
 * **类型**：折纸与水墨风格的 2D 探索平台跳跃冒险游戏。
