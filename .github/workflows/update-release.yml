@@ -18,7 +18,7 @@ jobs:
 
       - name: Package HTML Hub ZIP
         run: |
-          zip -r HTML-Hub.zip . -x "*.git*" "*.DS_Store"
+          zip -r HTML-Hub.zip . -x "*.git*" "*.DS_Store" "inkbound/*" "inkbound"
 
       - name: Create or Update Permanent DOWNLOAD-HERE Release
         env:
