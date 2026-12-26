@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>INKBOUND — Origami & Ink Adventure</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+        <canvas id="game"></canvas>
+    <div id="touch-controls" aria-label="Touch Controls">
+        <div class="tc-top">
+            <button id="tc-shrine" class="tc-pill" type="button">SHRINE</button>
+            <button id="tc-menu" class="tc-pill" type="button">MENU</button>
+        </div>
+        <div class="tc-dpad">
+            <button id="tc-left" class="tc-btn tc-dir" type="button" aria-label="Move Left">◀</button>
+            <button id="tc-right" class="tc-btn tc-dir" type="button" aria-label="Move Right">▶</button>
+        </div>
+        <div class="tc-actions">
+            <button id="tc-slam" class="tc-btn tc-act" type="button">SLAM</button>
+            <button id="tc-dash" class="tc-btn tc-act" type="button">DASH</button>
+            <button id="tc-jump" class="tc-btn tc-jump" type="button">JUMP</button>
+        </div>
+    </div>
+    <div id="overlay">
+        <div class="title-stamp">
+            <h1>INKBOUND</h1>
+        </div>
+        <p class="subtitle" id="ui-subtitle">An Origami & Ink Adventure</p>
+        <div class="lang-bar" style="display: grid; grid-template-columns: repeat(4, minmax(112px, 1fr)); max-width: 520px; gap: 8px; margin: 0 auto 18px;">
+            <button class="lang-btn active" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="es">Español</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="nl">Nederlands</button>
+            <button class="lang-btn" data-lang="pt">Português</button>
+            <button class="lang-btn" data-lang="fr">Français</button>
+            <button class="lang-btn" data-lang="it">Italiano</button>
+            <button class="lang-btn" data-lang="tr">Türkçe</button>
+            <button class="lang-btn" data-lang="ru">Русский</button>
+            <button class="lang-btn" data-lang="ko">한국어</button>
+            <button class="lang-btn" data-lang="ja">日本語</button>
+            <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <div class="menu-actions">
+            <button id="btn-play" class="btn-main">Play / Continue</button>
+            <button id="btn-reset" class="btn-secondary">New Save</button>
+        </div>
+        <div class="menu-bottom-stack">
+            <div class="menu-actions" style="flex-wrap:wrap;justify-content:center;">
+                <button id="btn-options" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Options & Keybinds</button>
+                <button id="btn-achievements" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Achievements</button>
+            </div>
+            <div id="crown-badge" class="crown-badge hidden">👑 100% ORIGAMI GRAND MASTER</div>
+        </div>
+        <p class="copyright-tag">© 2026 StriderTheLiar</p>
+    </div>
+
+    <div id="name-modal" class="hidden">
+        <div class="name-panel">
+            <h2 id="name-prompt-title">Hero, what is your name?</h2>
+            <input type="text" id="hero-name-input" maxlength="20" placeholder="Enter your name..." autocomplete="off">
+            <div class="menu-actions" style="justify-content:center;">
+                <button id="btn-confirm-name" class="btn-main">Begin Journey</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ach-toast" class="ach-toast hidden">
+        <div class="ach-toast-badge">★</div>
+        <div class="ach-toast-text">
+            <div class="ach-toast-kicker">ACHIEVEMENT UNLOCKED</div>
+            <div id="ach-toast-title" class="ach-toast-title"></div>
+            <div id="ach-toast-desc" class="ach-toast-desc"></div>
+        </div>
+    </div>
+
+    <div id="options-modal" class="modal-backdrop hidden">
+        <div class="modal-panel">
+            <h2>Options & Keybinds</h2>
+            <div class="vol-row">
+                <label for="volume-slider">Master Volume: <span id="volume-val">80%</span></label>
+                <input type="range" id="volume-slider" min="0" max="100" value="80">
+            </div>
+            <div id="keybinds-list" class="keybinds-grid"></div>
+            <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
+                <button id="btn-reset-keys" class="btn-secondary" style="padding: 10px 18px;">Reset Defaults</button>
+                <button id="btn-close-options" class="btn-main" style="padding: 10px 24px; font-size: 1rem;">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="achievements-modal" class="modal-backdrop hidden">
+        <div class="modal-panel" style="max-width: 660px;">
+            <h2>Achievements <span id="ach-count" style="font-size: 1rem; color: #5c4b3b;"></span></h2>
+            <div id="achievements-list" class="ach-grid"></div>
+            <div id="lifetime-stats-card" class="lifetime-stats-card"></div>
+            <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
+                <button id="btn-close-ach" class="btn-main" style="padding: 10px 26px; font-size: 1rem;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="audio.js"></script>
+    <script src="world.js"></script>
+    <script src="models.js"></script>
+    <script src="game.js"></script>
+    <script src="render.js"></script>
+    <script src="main.js"></script>
+
+    <div id="tas-bar" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(31,25,20,0.94);color:#fdf8ee;border:2px solid #d4a359;border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:12px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,0.45);user-select:none;">
+        <span style="color:#f5b041;letter-spacing:0.5px;">TAS PREVIEW</span>
+        <button id="tas-cat-any" style="padding:5px 11px;border-radius:7px;border:1px solid #d4a359;background:#b8332a;color:#fff;font-weight:700;cursor:pointer;">Any%</button>
+        <button id="tas-cat-100" style="padding:5px 11px;border-radius:7px;border:1px solid #6e5d4f;background:#2b2118;color:#fdf8ee;font-weight:700;cursor:pointer;">100%</button>
+        <span style="opacity:0.35;">|</span>
+        <button id="tas-play" style="padding:5px 11px;border-radius:7px;border:1px solid #6e5d4f;background:#2b8a78;color:#fff;font-weight:700;cursor:pointer;">Pause</button>
+        <button id="tas-restart" style="padding:5px 11px;border-radius:7px;border:1px solid #6e5d4f;background:#3a2e23;color:#fdf8ee;font-weight:700;cursor:pointer;">Restart</button>
+        <button id="tas-speed" style="padding:5px 10px;border-radius:7px;border:1px solid #6e5d4f;background:#3a2e23;color:#f5b041;font-weight:700;cursor:pointer;">1x</button>
+        <button id="tas-reload" style="padding:5px 10px;border-radius:7px;border:1px solid #6e5d4f;background:#3a2e23;color:#9be7d8;font-weight:700;cursor:pointer;">Reload</button>
+        <span id="tas-stats" style="font-family:ui-monospace,monospace;font-size:12px;color:#e8dcc8;min-width:270px;">Loading...</span>
+    </div>
+    <script src="replay_any.js"></script>
+    <script src="replay_100%25.js"></script>
+    <script>
+    (function initTasPreview() {
+        persistSave = function() {};
+        const origUpdate = update;
+        let mode = "any";
+        let frameIdx = 0;
+        let paused = false;
+        let speedMult = 1;
+        let prevJump = false, prevDash = false, prevSlam = false, prevRespawn = false, prevLeft = false, prevRight = false, prevUp = false, prevDown = false, prevB = false, prevA = false;
+
+        function getRun() {
+            return mode === "100" ? window.TAS_BOT_100_RUN : window.TAS_BOT_RUN;
+        }
+
+        function resetWorldForTas() {
+            const run = getRun();
+            for (const k in keys) keys[k] = false;
+            prevJump = prevDash = prevSlam = prevRespawn = prevLeft = prevRight = prevUp = prevDown = prevB = prevA = false;
+        konamiIdx = 0;
+            frameIdx = 0;
+            persistentAchievements.length = 0;
+            Object.assign(lifetimeStats, { jumps: 0, kills: 0, shogunRespawns: 0, killedBy: [] });
+            Object.assign(saveData, cloneObj(DEFAULT_SAVE));
+            saveData.heroName = mode === "100" ? "TAS 100%" : "TAS Any%";
+            Object.assign(player, {
+                x: saveData.spawnX, y: saveData.spawnY, vx: 0, vy: 0, w: 30, h: 42,
+                hp: 3, maxHp: 3, invuln: 0, facing: 1, flipScale: 1, squashX: 1, squashY: 1,
+                grounded: false, coyoteTimer: 0, gliding: false, slamming: false,
+                dashTimer: 0, dashCooldown: 0, runCycle: 0, idleTimer: 0, goldenRobe: false
+            });
+            enemies = cloneObj(initialEnemies);
+            movingPlatforms[0].x = 7100; movingPlatforms[0].dir = 1; movingPlatforms[0].dx = 0;
+            movingPlatforms[1].x = 8820; movingPlatforms[1].dir = 1; movingPlatforms[1].dx = 0;
+            boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
+            rematchCooldown = 0;
+            bestTimeMs = 0;
+            showCredits = false;
+            particles = [];
+            flyingCranes = [];
+            const ov = document.getElementById("overlay");
+            if (ov) ov.classList.add("hidden");
+            isPlaying = true;
+            updateStats(run);
+        }
+
+        function stepOneFrame(mask) {
+            const left = (mask & 1) !== 0;
+            const right = (mask & 2) !== 0;
+            const jump = (mask & 4) !== 0;
+            const dash = (mask & 8) !== 0;
+            const slam = (mask & 16) !== 0;
+            const respawn = (mask & 32) !== 0;
+            const up = (mask & 64) !== 0;
+        const down = (mask & 128) !== 0;
+        const keyB = (mask & 256) !== 0;
+        const keyA = (mask & 512) !== 0;
+        const tapKey = (code) => {
+            window.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
+            keys[code] = false;
+        };
+        if (up && !prevUp) tapKey("ArrowUp");
+        if (down && !prevDown) tapKey("ArrowDown");
+        if (left && !prevLeft) tapKey("ArrowLeft");
+        if (right && !prevRight) tapKey("ArrowRight");
+        if (keyB && !prevB) tapKey("KeyB");
+        if (keyA && !prevA) tapKey("KeyA");
+        prevUp = up; prevDown = down; prevLeft = left; prevRight = right; prevB = keyB; prevA = keyA;
+
+            const jumpJust = jump && !prevJump;
+            const jumpRel = !jump && prevJump;
+            const dashJust = dash && !prevDash;
+            const slamJust = slam && !prevSlam;
+            const respawnJust = respawn && !prevRespawn;
+
+            prevJump = jump; prevDash = dash; prevSlam = slam; prevRespawn = respawn;
+
+            if (showCredits && frameIdx < (getRun()?.actions?.length || 0)) showCredits = false;
+            isPlaying = true;
+            keys["ArrowLeft"] = left;
+            keys["ArrowRight"] = right;
+
+            if (respawnJust) { respawnAtShrine(true); return; }
+            if (dashJust) triggerDashAction();
+            if (jumpJust) triggerJumpPress();
+            if (jumpRel) triggerJumpRelease();
+            if (slamJust) triggerSlamAction();
+            origUpdate();
+        }
+
+        function updateStats(run) {
+            const el = document.getElementById("tas-stats");
+            if (!el) return;
+            if (!run || !run.actions) {
+                el.textContent = "Waiting for " + (mode === "100" ? "replay_100%.js" : "replay_any.js") + " (click Reload once trainer saves)";
+                return;
+            }
+            const total = run.actions.length;
+            const sec = ((saveData.runTimeMs || 0) / 1000).toFixed(3);
+            const targetSec = ((run.timeMs || 0) / 1000).toFixed(3);
+            el.textContent = "F " + Math.min(frameIdx, total) + "/" + total + " | " + sec + "s / " + targetSec + "s | Seals " + saveData.seals.length + "/15 | Achs " + saveData.achievements.length + "/20";
+        }
+
+        update = function() {
+            const run = getRun();
+            if (!paused && run && run.actions && frameIdx < run.actions.length) {
+                for (let s = 0; s < speedMult && frameIdx < run.actions.length; s++) {
+                    stepOneFrame(run.actions[frameIdx++]);
+                }
+            } else if (showCredits) {
+                origUpdate();
+            }
+            updateStats(run);
+        };
+
+        document.getElementById("tas-cat-any").onclick = () => {
+            mode = "any";
+            document.getElementById("tas-cat-any").style.background = "#b8332a";
+            document.getElementById("tas-cat-100").style.background = "#2b2118";
+            resetWorldForTas();
+        };
+        document.getElementById("tas-cat-100").onclick = () => {
+            mode = "100";
+            document.getElementById("tas-cat-100").style.background = "#b8332a";
+            document.getElementById("tas-cat-any").style.background = "#2b2118";
+            resetWorldForTas();
+        };
+        document.getElementById("tas-play").onclick = () => {
+            paused = !paused;
+            document.getElementById("tas-play").textContent = paused ? "Play" : "Pause";
+        };
+        document.getElementById("tas-restart").onclick = () => resetWorldForTas();
+        document.getElementById("tas-speed").onclick = () => {
+            speedMult = speedMult === 1 ? 2 : (speedMult === 2 ? 4 : 1);
+            document.getElementById("tas-speed").textContent = speedMult + "x";
+        };
+        document.getElementById("tas-reload").onclick = () => location.reload();
+
+        window.addEventListener("load", () => setTimeout(resetWorldForTas, 80));
+    })();
+    </script>
+</body>
+</html>
