@@ -1,18 +1,20 @@
-## [Unreleased / Latest] - 2026-12-23
-### Added
-- **Origami Duel (2P Arena)**: Standalone best-of-5 arena battler accessible from INKBOUND's menu and the root hub launcher, supporting 2P local and 1P vs. Ink Bot modes.
-- **Fighter Customizer**: Live animated preview with custom names, 8 robe colors, 8 scarf accents, 8 origami headwear styles (including Paper Dragon and Oni Mask), 4 eye styles, and 4 dash trails.
-- **Dynamic Arena Hazards & 12-Language Support**: Falling sumi ink drops in Crimson Dojo, central wind updrafts in Floating Pagodas, swaying crosswinds in Bamboo Bridge, and full `DUEL_I18N` translations across all 12 languages.
-
-### Fixed
-- **Mobile Viewport & Responsive Layout**: Prevented iOS/Android input auto-zoom (`16px` mobile inputs, `viewport-fit=cover`, `100dvh` sizing, `touch-action: manipulation`) and added on-screen touch controls for Origami Duel.
-
 # Changelog
 
 All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
+## [2026.12.26]
+### Added
+- **INKBOUND TAS AI Trainer & Replay Preview (`inkbound/ai/`, `inkbound/tas_preview.html`)**: Deterministic physics simulator, multi-stage beam/waypoint optimizer, Any% (`replay_any.js`) and 100% 20/20 Achievement (`replay_100%.js`) replays, and live browser preview viewer.
+
+### Changed
+- **Release Packaging**: Excluded `inkbound/` from `HTML-Hub.zip` in the automated `DOWNLOAD HERE` release workflow while continuing to deploy `INKBOUND` live on GitHub Pages.
+- **Documentation**: Updated `README.md` across all 12 languages to reflect 20 achievements (8 secret) and online GitHub Pages hosting for `INKBOUND`.
+
+### Removed
+- **Origami Duel (2P Arena)**: Removed the 2-player duel mode from `INKBOUND`, the root hub launcher, and documentation.
+
+### Fixed
+- **Mobile Viewport & Responsive Layout**: Prevented iOS/Android input auto-zoom (`16px` mobile inputs, `viewport-fit=cover`, `100dvh` sizing, `touch-action: manipulation`).
+
 ## [2026.12.23]
 - Created **INKBOUND** 2D Origami & Ink Adventure across 6 regions including The Celestial Paper Realm.
-- Added personalized hero name prompt, 5-layer origami parallax with crease lines, and Grand Master credits.
-- Added double-Shift hub guard when typing inside input fields.
-- Configured automated yearly copyright & repository maintenance workflow.
