@@ -30,6 +30,7 @@ const platforms = [
     // Region 4: Cloud-Scroll Peaks
     { x: 6480, y: 170, w: 180, h: 24, style: 'bamboo' },
     { x: 6760, y: 60, w: 260, h: 28, style: 'parchment' },
+    { x: 7160, y: 10, w: 220, h: 24, style: 'bamboo' },
     { x: 7520, y: -40, w: 280, h: 28, style: 'parchment' },
     { x: 7920, y: -120, w: 340, h: 32, style: 'bamboo' },
 
