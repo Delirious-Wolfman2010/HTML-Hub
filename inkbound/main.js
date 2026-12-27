@@ -89,6 +89,44 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
         ctx.fillText(bannerText, w / 2, 113); ctx.restore();
     }
 
+    // Live Interactive Tutorial Coach for new fingerprints during the early meadows trail
+    if (!showCredits && !showBossHud && player.x < 2450 && !(saveData.tutGlided && saveData.tutDashed && saveData.tutSlammed)) {
+        const jKey = (keybinds.jump || ['Space'])[0].replace('Key', '').replace('Arrow', '');
+        const dKey = (keybinds.dash || ['ShiftLeft'])[0].replace('ShiftLeft', 'Shift').replace('Key', '');
+        const sKey = (keybinds.slam || ['KeyS'])[0].replace('Key', '').replace('Arrow', '');
+        let stepLabel = 'STEP 1/5';
+        let coachMsg = `Walk right [A/D] & jump [${jKey}] to claim the Wind-Dart Glider Scroll ahead!`;
+        if (saveData.canGlide && !saveData.tutGlided) {
+            stepLabel = 'STEP 2/5';
+            coachMsg = `Glider Unlocked! Jump [${jKey}] and HOLD [${jKey}] in mid-air to soar across the gap!`;
+        } else if (saveData.tutGlided && !saveData.canDash) {
+            stepLabel = 'STEP 3/5';
+            coachMsg = `Great glide! Climb the parchment ledges ahead to claim the Gale-Dash Scroll!`;
+        } else if (saveData.canDash && !saveData.tutDashed) {
+            stepLabel = 'STEP 4/5';
+            coachMsg = `Gale-Dash Unlocked! Press [${dKey}] to fold into a Wind-Falcon and burst across gaps!`;
+        } else if (saveData.tutDashed && !saveData.canSlam) {
+            stepLabel = 'STEP 5/5';
+            coachMsg = `Continue right across the meadow to claim the Stone-Crease Slam Scroll!`;
+        } else if (saveData.canSlam && !saveData.tutSlammed) {
+            stepLabel = 'FINAL DRILL';
+            coachMsg = `Slam Unlocked! Press [${sKey}] in mid-air to crush Ink Blots & shatter the cracked floor ahead!`;
+        }
+        ctx.save();
+        ctx.font = 'bold 13.5px system-ui, sans-serif';
+        const fullCoach = `${stepLabel}  •  ${coachMsg}`;
+        const cw = Math.min(w - 40, Math.max(420, ctx.measureText(fullCoach).width + 44));
+        const cy = bannerTimer > 0 ? 138 : 22;
+        ctx.fillStyle = 'rgba(253, 248, 238, 0.95)';
+        ctx.strokeStyle = '#2b8a78';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(w / 2 - cw / 2, cy, cw, 38, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f1914';
+        ctx.textAlign = 'center';
+        ctx.fillText(fullCoach, w / 2, cy + 24);
+        ctx.restore();
+    }
+
     if (showCredits) {
         ctx.save();
         ctx.fillStyle = 'rgba(22, 16, 13, 0.88)';
@@ -188,6 +226,10 @@ function finishNameEntry() {
     saveData.heroName = (nameInput.value || '').trim() || t.defaultHero;
     persistSave();
     nameModal.classList.add('hidden');
+    if (shouldShowFirstTimeLoreCutscene()) {
+        openLoreCutscene(true);
+        return;
+    }
     playSfx('shrine');
     startAmbientMusic();
     overlay.classList.add('hidden');
@@ -669,3 +711,221 @@ if (btnLb && lbModal) btnLb.onclick = () => { playSfx('fold'); renderLeaderboard
 if (btnCloseLb && lbModal) btnCloseLb.onclick = () => { playSfx('fold'); lbModal.classList.add('hidden'); };
 if (btnSyncLb) btnSyncLb.onclick = () => { playSfx('seal'); renderLeaderboardUI(); };
 setInterval(() => { if (typeof isPlaying !== 'undefined' && isPlaying) syncLeaderboardEntry(); }, 5000);
+
+// 4-Act Illustrated Origami Lore Cutscene & First-Time Fingerprint Onboarding
+const FP_INTRO_SEEN_KEY = 'inkbound_seen_fp_intro_v1';
+let loreSlideIndex = 0;
+let loreLaunchAfter = false;
+let loreAnimFrame = null;
+
+function shouldShowFirstTimeLoreCutscene() {
+    const fpId = getBrowserFingerprint();
+    try {
+        const seen = JSON.parse(localStorage.getItem(FP_INTRO_SEEN_KEY) || '{}');
+        return !seen[fpId];
+    } catch (e) {
+        return true;
+    }
+}
+
+function markFingerprintLoreSeen() {
+    const fpId = getBrowserFingerprint();
+    try {
+        const seen = JSON.parse(localStorage.getItem(FP_INTRO_SEEN_KEY) || '{}');
+        seen[fpId] = Date.now();
+        localStorage.setItem(FP_INTRO_SEEN_KEY, JSON.stringify(seen));
+    } catch (e) {}
+}
+
+function getLoreSlides() {
+    const hero = (typeof saveData !== 'undefined' && saveData.heroName && saveData.heroName.trim()) ? saveData.heroName.trim() : 'Traveler';
+    return [
+        {
+            act: 'ACT I / IV  •  THE LORE OF INKBOUND',
+            title: 'The Great Unfolding',
+            body: `<p>Long ago, the ancient Scroll-Keepers folded the world from sacred <strong>Washi Parchment</strong> and living <strong>Sumi Ink</strong>—giving shape to Sunlit Meadows, Whispering Bamboo, and the Cloud Pagoda.</p>
+                   <p style="margin-top:6px;">From the Crimson Citadel, <strong>The Ink Shogun</strong> unleashed a dark blot-tide to unmake every page, shattering the <strong>20 Gold Seals</strong> across six realms. Only a master origami traveler like <strong>${hero}</strong> can refold the world.</p>`
+        },
+        {
+            act: 'ACT II / IV  •  QUEST & OBJECTIVES',
+            title: 'Your Sacred Objectives',
+            body: `<ul>
+                <li><strong>Recover the 3 Ancient Scrolls:</strong> Scattered along the opening Sunlit Meadows trail so you gain full aerial mastery early.</li>
+                <li><strong>Gather All 20 Gold Seals:</strong> Explore main regions and hidden sub-levels (<em>Sunken Paper Catacombs</em> &amp; <em>High Pagoda Sky-Gauntlet</em>).</li>
+                <li><strong>Unravel The Ink Shogun:</strong> Storm the Crimson Citadel, claim the 20th Seal, and unlock the secret <strong>Celestial Paper Realm</strong>!</li>
+            </ul>`
+        },
+        {
+            act: 'ACT III / IV  •  CONTROLS & SHRINES',
+            title: 'Way of the Folded Traveler',
+            body: `<ul>
+                <li><strong>Move &amp; Jump:</strong> <code>A / D</code> or <code>Arrow Keys</code> to run; <code>W / Up / Space</code> to jump (full Gamepad support included).</li>
+                <li><strong>Combat &amp; Updrafts:</strong> Jump onto Ink Blots and Wasps to flatten them, and ride glowing wind columns upward.</li>
+                <li><strong>3 Meditation Shrines:</strong> Touch lanterns at Start, Sanctuary, and Boss Gates to save—press <code>R</code> anytime to return safely.</li>
+            </ul>`
+        },
+        {
+            act: 'ACT IV / IV  •  THE THREE ANCIENT SCROLLS',
+            title: 'Mastering Your Origami Skills',
+            body: `<ul>
+                <li><strong>1. Wind-Dart Glider (Jade Scroll):</strong> Jump and <strong>HOLD Jump</strong> in mid-air to unfold paper wings and ride wind updrafts.</li>
+                <li><strong>2. Gale-Dash (Gold Scroll):</strong> Press <code>Shift</code> or <code>K</code> to fold into a supersonic Wind-Falcon and burst across chasms.</li>
+                <li><strong>3. Stone-Crease Slam (Crimson Scroll):</strong> Press <code>S / Down</code> in mid-air to plummet like stone—shattering <strong>cracked ink floors</strong> and crushing armored Spikies!</li>
+            </ul>`
+        }
+    ];
+}
+
+function drawLoreIllustration(slideIdx, now) {
+    const c = document.getElementById('lore-canvas');
+    if (!c) return;
+    const g = c.getContext('2d');
+    const w = c.width, h = c.height, t = now * 0.002;
+    g.clearRect(0, 0, w, h);
+
+    // Warm parchment sky gradient
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    if (slideIdx === 0) { sky.addColorStop(0, '#f4ede0'); sky.addColorStop(1, '#dfd0b4'); }
+    else if (slideIdx === 1) { sky.addColorStop(0, '#fbf5e8'); sky.addColorStop(1, '#edd9b4'); }
+    else if (slideIdx === 2) { sky.addColorStop(0, '#eef3ec'); sky.addColorStop(1, '#d5e0d2'); }
+    else { sky.addColorStop(0, '#f6efe2'); sky.addColorStop(1, '#e5d6bc'); }
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+
+    // Rising sun emblem
+    g.fillStyle = slideIdx === 0 ? 'rgba(184, 51, 42, 0.72)' : 'rgba(245, 176, 65, 0.65)';
+    g.beginPath(); g.arc(w * 0.78, 56, 36, 0, Math.PI * 2); g.fill();
+
+    // Distant folded paper mountains
+    g.fillStyle = 'rgba(148, 134, 116, 0.42)';
+    g.beginPath(); g.moveTo(0, h); g.lineTo(130, 88); g.lineTo(270, h); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(120, 106, 90, 0.52)';
+    g.beginPath(); g.moveTo(190, h); g.lineTo(360, 74); g.lineTo(540, h); g.closePath(); g.fill();
+
+    if (slideIdx === 0) {
+        // Act I: Origami Crane soaring over dark Shogun ink wave
+        g.fillStyle = '#261b1c';
+        g.beginPath();
+        g.moveTo(0, h); g.lineTo(0, 148);
+        for (let x = 0; x <= w; x += 30) g.lineTo(x, 146 + Math.sin(t * 2 + x * 0.03) * 6);
+        g.lineTo(w, h); g.closePath(); g.fill();
+
+        const cy = 78 + Math.sin(t * 2.4) * 8;
+        g.save(); g.translate(230, cy); g.lineJoin = 'round';
+        g.fillStyle = '#fffaf0'; g.strokeStyle = '#1f1914'; g.lineWidth = 2.2;
+        g.beginPath(); g.moveTo(36, -6); g.lineTo(-26, -18); g.lineTo(-10, 4); g.lineTo(-34, 16); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#b8332a';
+        g.beginPath(); g.moveTo(12, -4); g.lineTo(-16, -28 + Math.sin(t * 5) * 6); g.lineTo(-6, 0); g.closePath(); g.fill(); g.stroke();
+        g.restore();
+    } else if (slideIdx === 1) {
+        // Act II: 3 Golden Seals & Crimson Pagoda
+        [155, 310, 465].forEach((sx, i) => {
+            const sy = 95 + Math.sin(t * 2.5 + i) * 7;
+            g.save(); g.translate(sx, sy);
+            g.fillStyle = 'rgba(245,176,65,0.28)'; g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#f5b041'; g.strokeStyle = '#b8332a'; g.lineWidth = 3;
+            g.beginPath(); g.arc(0, 0, 20, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.fillStyle = '#1f1914'; g.font = 'bold 13px Georgia, serif'; g.textAlign = 'center';
+            g.fillText(i === 2 ? '20/20' : `#${i + 1}`, 0, 5);
+            g.restore();
+        });
+    } else if (slideIdx === 2) {
+        // Act III: Lit Meditation Shrine & Keycap Badges
+        g.fillStyle = '#3b2b20'; g.fillRect(175, 92, 10, 68); g.fillRect(156, 154, 48, 8);
+        const sy = 76 + Math.sin(t * 2.2) * 4;
+        g.fillStyle = 'rgba(245,176,65,0.34)'; g.beginPath(); g.arc(180, sy, 28, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f5b041'; g.strokeStyle = '#1f1914'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(180, sy - 18); g.lineTo(195, sy); g.lineTo(180, sy + 18); g.lineTo(165, sy); g.closePath(); g.fill(); g.stroke();
+
+        const keys = [['A / D', 'Move'], ['SPACE', 'Jump'], ['R', 'Shrine']];
+        keys.forEach(([k, lbl], idx) => {
+            const kx = 290 + idx * 102;
+            g.fillStyle = '#fffaf0'; g.strokeStyle = '#2b2118'; g.lineWidth = 2.2;
+            g.beginPath(); g.roundRect(kx - 38, 72, 76, 36, 7); g.fill(); g.stroke();
+            g.fillStyle = '#1f1914'; g.font = 'bold 13px monospace'; g.textAlign = 'center';
+            g.fillText(k, kx, 95);
+            g.font = 'bold 12px sans-serif'; g.fillStyle = '#3b2b20';
+            g.fillText(lbl, kx, 126);
+        });
+    } else {
+        // Act IV: The 3 Makimono Scrolls side-by-side
+        const items = [
+            { x: 145, color: '#2b8a78', name: 'GLIDE' },
+            { x: 310, color: '#d49b35', name: 'DASH' },
+            { x: 475, color: '#b8332a', name: 'SLAM' }
+        ];
+        items.forEach((it, idx) => {
+            const sy = 88 + Math.sin(t * 2.5 + idx) * 6;
+            g.save(); g.translate(it.x, sy); g.rotate(-0.12);
+            g.fillStyle = it.color; g.strokeStyle = '#1f1914'; g.lineWidth = 2;
+            g.beginPath(); g.roundRect(-22, -16, 44, 32, 4); g.fill(); g.stroke();
+            g.fillStyle = '#fffaf0'; g.fillRect(-17, -12, 34, 24);
+            g.fillStyle = '#3b2516'; g.fillRect(-25, -19, 50, 6); g.fillRect(-25, 13, 50, 6);
+            g.restore();
+            g.fillStyle = '#1f1914'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center';
+            g.fillText(it.name, it.x, 144);
+        });
+    }
+}
+
+function renderLoreSlide() {
+    const slides = getLoreSlides();
+    const s = slides[loreSlideIndex] || slides[0];
+    document.getElementById('lore-act-tag').textContent = s.act;
+    document.getElementById('lore-fp-tag').textContent = `NEW TRAVELER: ${getBrowserFingerprint()}`;
+    document.getElementById('lore-title').textContent = s.title;
+    document.getElementById('lore-body').innerHTML = s.body;
+    const dots = document.getElementById('lore-dots');
+    dots.innerHTML = slides.map((_, i) => `<span class="lore-dot ${i === loreSlideIndex ? 'active' : ''}"></span>`).join('');
+    document.getElementById('btn-lore-prev').style.visibility = loreSlideIndex === 0 ? 'hidden' : 'visible';
+    document.getElementById('btn-lore-next').textContent = loreSlideIndex === slides.length - 1 ? (loreLaunchAfter ? 'Enter Realm →' : 'Done ✓') : 'Next Act →';
+}
+
+function openLoreCutscene(launchAfter = false) {
+    const modal = document.getElementById('lore-cutscene-modal');
+    if (!modal) return;
+    loreSlideIndex = 0;
+    loreLaunchAfter = launchAfter;
+    renderLoreSlide();
+    modal.classList.remove('hidden');
+    cancelAnimationFrame(loreAnimFrame);
+    const tick = now => {
+        if (modal.classList.contains('hidden')) return;
+        drawLoreIllustration(loreSlideIndex, now);
+        loreAnimFrame = requestAnimationFrame(tick);
+    };
+    loreAnimFrame = requestAnimationFrame(tick);
+}
+
+function closeLoreCutscene() {
+    const modal = document.getElementById('lore-cutscene-modal');
+    if (modal) modal.classList.add('hidden');
+    cancelAnimationFrame(loreAnimFrame);
+    markFingerprintLoreSeen();
+    if (loreLaunchAfter) {
+        loreLaunchAfter = false;
+        playSfx('shrine');
+        startAmbientMusic();
+        overlay.classList.add('hidden');
+        isPlaying = true;
+    }
+}
+
+const btnLoreMenu = document.getElementById('btn-lore-tutorial');
+const btnLorePrev = document.getElementById('btn-lore-prev');
+const btnLoreNext = document.getElementById('btn-lore-next');
+const btnLoreSkip = document.getElementById('btn-lore-skip');
+if (btnLoreMenu) btnLoreMenu.onclick = () => { playSfx('fold'); openLoreCutscene(false); };
+if (btnLorePrev) btnLorePrev.onclick = () => { if (loreSlideIndex > 0) { playSfx('fold'); loreSlideIndex--; renderLoreSlide(); } };
+if (btnLoreNext) btnLoreNext.onclick = () => {
+    const total = getLoreSlides().length;
+    if (loreSlideIndex < total - 1) { playSfx('fold'); loreSlideIndex++; renderLoreSlide(); }
+    else closeLoreCutscene();
+};
+if (btnLoreSkip) btnLoreSkip.onclick = () => { playSfx('fold'); closeLoreCutscene(); };
+window.addEventListener('keydown', e => {
+    const modal = document.getElementById('lore-cutscene-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    if (e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); btnLoreNext.click(); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); btnLorePrev.click(); }
+    else if (e.code === 'Escape') { e.preventDefault(); closeLoreCutscene(); }
+});

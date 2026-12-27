@@ -33,7 +33,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => { playSfx('fold'); applyLanguage(btn.dataset.lang); });
 });
 
-const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0, shogunRespawns: 0, runTimeMs: 0, runCompleted: false };
+const DEFAULT_SAVE = { achievements: [], killedBy: [],  heroName: '', spawnX: 160, spawnY: 360, activeShrine: 0, canGlide: false, canSlam: false, canDash: false, tutGlided: false, tutDashed: false, tutSlammed: false, bossDefeated: false, seals: [], brokenFloors: [], jumps: 0, kills: 0, damageTaken: 0, deaths: 0, shrinesLit: 0, shogunRespawns: 0, runTimeMs: 0, runCompleted: false };
 let bestTimeMs = parseInt(localStorage.getItem('inkbound_best_time') || '0', 10) || 0;
 function formatSpeedrunTime(ms) {
     const totalCs = Math.floor(Math.max(0, ms) / 10);
@@ -325,7 +325,7 @@ function triggerJumpPress() {
 
 function triggerJumpRelease() {
     if (player.vy < -5.5) player.vy *= 0.55;
-    if (player.gliding) { player.gliding = false; playSfx('fold'); }
+    if (player.gliding) { saveData.tutGlided = true; player.gliding = false; playSfx('fold'); }
 }
 
 function triggerSlamAction() {
@@ -467,7 +467,7 @@ function update() {
     const moveLeft = isActionHeld('left') || virtualInput.left || gpState.left;
     const moveRight = isActionHeld('right') || virtualInput.right || gpState.right;
 
-    if (player.dashTimer > 0) {
+    if (player.dashTimer > 0) { saveData.tutDashed = true;
         player.dashTimer--; player.vx = player.facing * 15.5; player.vy = 0;
         if (Math.random() < 0.6) spawnParticles(player.x, player.y, '#fffaf0', 1, 2);
     } else if (!player.slamming) {
@@ -524,7 +524,7 @@ function update() {
                 if (!wasGrounded) {
                     player.squashX = player.slamming ? 1.45 : 1.25;
                     player.squashY = player.slamming ? 0.6 : 0.78;
-                    if (player.slamming) { playSfx('slam'); shakeTimer = 10; shakeIntensity = 9; } else { shakeTimer = 3; shakeIntensity = 2; }
+                    if (player.slamming) { saveData.tutSlammed = true; playSfx('slam'); shakeTimer = 10; shakeIntensity = 9; } else { shakeTimer = 3; shakeIntensity = 2; }
                     spawnParticles(player.x, p.y, '#dfd2b8', player.slamming ? 16 : 6, 3.5);
                 }
                 player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;

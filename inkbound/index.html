@@ -51,6 +51,7 @@
                 <button id="btn-options" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Options & Keybinds</button>
                 <button id="btn-achievements" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Achievements</button>
                 <button id="btn-leaderboard" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Leaderboard</button>
+                <button id="btn-lore-tutorial" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Lore &amp; Tutorial</button>
             </div>
             <div id="crown-badge" class="crown-badge hidden">👑 100% ORIGAMI GRAND MASTER</div>
         </div>
@@ -111,6 +112,25 @@
             <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
                 <button id="btn-sync-lb" class="btn-secondary" style="padding: 10px 18px; font-size: 0.95rem;">Sync Current Run</button>
                 <button id="btn-close-lb" class="btn-main" style="padding: 10px 26px; font-size: 1rem;">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="lore-cutscene-modal" class="modal-backdrop hidden">
+        <div class="modal-panel lore-panel">
+            <div class="lore-header">
+                <span id="lore-act-tag" class="lore-act-tag">ACT I / IV</span>
+                <span id="lore-fp-tag" class="fp-pill">FP-00000000</span>
+            </div>
+            <h2 id="lore-title" style="margin: 6px 0 10px;">The Great Unfolding</h2>
+            <canvas id="lore-canvas" width="620" height="185" class="lore-canvas"></canvas>
+            <div id="lore-body" class="lore-body"></div>
+            <div id="lore-dots" class="lore-dots"></div>
+            <div class="menu-actions" style="justify-content: space-between; margin-top: 14px;">
+                <button id="btn-lore-prev" class="btn-secondary" style="padding: 9px 16px; font-size: 0.92rem;">← Previous</button>
+                <button id="btn-lore-skip" class="btn-secondary" style="padding: 9px 16px; font-size: 0.92rem;">Skip Intro</button>
+                <button id="btn-lore-next" class="btn-main" style="padding: 10px 24px; font-size: 0.98rem;">Next Act →</button>
             </div>
         </div>
     </div>
