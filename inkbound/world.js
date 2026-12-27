@@ -1,48 +1,48 @@
 const platforms = [
-    // Region 1: The Folded Meadows
+    // Region 1: The Folded Meadows (Slightly wider gaps for crisper jumps)
     { x: -100, y: 460, w: 750, h: 420, style: 'parchment' },
-    { x: 740, y: 400, w: 220, h: 30, style: 'parchment' },
-    { x: 1040, y: 330, w: 240, h: 30, style: 'parchment' },
-    { x: 1360, y: 440, w: 680, h: 420, style: 'parchment' },
-    { x: 1460, y: 230, w: 180, h: 24, style: 'bamboo' },
+    { x: 765, y: 395, w: 210, h: 30, style: 'parchment' },
+    { x: 1085, y: 320, w: 225, h: 30, style: 'parchment' },
+    { x: 1410, y: 440, w: 640, h: 420, style: 'parchment' },
+    { x: 1510, y: 225, w: 175, h: 24, style: 'bamboo' },
 
     // Region 2: Whispering Bamboo
-    { x: 2140, y: 380, w: 260, h: 28, style: 'bamboo' },
-    { x: 2480, y: 300, w: 220, h: 28, style: 'bamboo' },
-    { x: 2780, y: 210, w: 340, h: 32, style: 'bamboo' },
-    { x: 3680, y: 320, w: 320, h: 32, style: 'bamboo' },
-    { x: 4080, y: 420, w: 420, h: 420, style: 'parchment' },
+    { x: 2180, y: 375, w: 245, h: 28, style: 'bamboo' },
+    { x: 2540, y: 290, w: 205, h: 28, style: 'bamboo' },
+    { x: 2855, y: 205, w: 300, h: 32, style: 'bamboo' },
+    { x: 3680, y: 320, w: 310, h: 32, style: 'bamboo' },
+    { x: 4095, y: 420, w: 405, h: 420, style: 'parchment' },
 
     // Region 3: The Inkwell Depths
     { x: 4500, y: 420, w: 480, h: 55, style: 'inkstone' },
     { id: 'crack1', x: 4980, y: 420, w: 160, h: 28, style: 'cracked' },
     { x: 5140, y: 420, w: 640, h: 55, style: 'inkstone' },
-    { x: 5450, y: 290, w: 220, h: 26, style: 'inkstone' },
+    { x: 5460, y: 285, w: 210, h: 26, style: 'inkstone' },
     { x: 4560, y: 780, w: 1160, h: 320, style: 'inkstone' },
-    { x: 4810, y: 660, w: 170, h: 24, style: 'bamboo' },
-    { x: 5210, y: 660, w: 170, h: 24, style: 'bamboo' },
-    { x: 4990, y: 545, w: 140, h: 24, style: 'bamboo' },
+    { x: 4800, y: 655, w: 165, h: 24, style: 'bamboo' },
+    { x: 5215, y: 655, w: 165, h: 24, style: 'bamboo' },
+    { x: 4990, y: 540, w: 140, h: 24, style: 'bamboo' },
 
     // Upper Inkwell Sanctuary
-    { x: 5880, y: 360, w: 220, h: 28, style: 'bamboo' },
-    { x: 6180, y: 300, w: 580, h: 450, style: 'parchment' },
+    { x: 5895, y: 355, w: 205, h: 28, style: 'bamboo' },
+    { x: 6195, y: 300, w: 565, h: 450, style: 'parchment' },
 
     // Region 4: Cloud-Scroll Peaks
-    { x: 6480, y: 170, w: 180, h: 24, style: 'bamboo' },
-    { x: 6760, y: 60, w: 260, h: 28, style: 'parchment' },
-    { x: 7520, y: -40, w: 280, h: 28, style: 'parchment' },
-    { x: 7920, y: -120, w: 340, h: 32, style: 'bamboo' },
+    { x: 6485, y: 165, w: 170, h: 24, style: 'bamboo' },
+    { x: 6770, y: 55, w: 245, h: 28, style: 'parchment' },
+    { x: 7545, y: -45, w: 265, h: 28, style: 'parchment' },
+    { x: 7955, y: -125, w: 315, h: 32, style: 'bamboo' },
 
     // Region 5: The Crimson Citadel & Boss Arena (With escape stepping ledge under crack2!)
     { x: 8420, y: -60, w: 520, h: 520, style: 'crimson' },
-    { x: 9040, y: -130, w: 220, h: 28, style: 'crimson' },
+    { x: 9075, y: -130, w: 205, h: 28, style: 'crimson' },
     { id: 'crack2', x: 9340, y: -130, w: 160, h: 28, style: 'cracked' },
     { x: 9340, y: 120, w: 160, h: 24, style: 'bamboo' },
     { x: 9170, y: 5, w: 130, h: 22, style: 'bamboo' },
     { x: 9500, y: -130, w: 320, h: 520, style: 'crimson' },
-    { x: 9920, y: -210, w: 920, h: 600, style: 'crimson' },
-    { x: 10040, y: -330, w: 150, h: 22, style: 'bamboo' },
-    { x: 10560, y: -330, w: 150, h: 22, style: 'bamboo' },
+    { x: 9945, y: -210, w: 895, h: 600, style: 'crimson' },
+    { x: 10045, y: -335, w: 145, h: 22, style: 'bamboo' },
+    { x: 10565, y: -335, w: 145, h: 22, style: 'bamboo' },
 
     // Region 6: The Celestial Paper Realm (Unlocks when 15/15 Gold Seals are collected!)
     { celestial: true, x: 10940, y: -240, w: 240, h: 24, style: 'bamboo' },
@@ -56,8 +56,8 @@ const platforms = [
 ];
 
 const movingPlatforms = [
-    { x: 7100, y: 20, w: 160, h: 24, startX: 7080, endX: 7320, speed: 1.8, dir: 1, dx: 0, style: 'bamboo' },
-    { x: 8820, y: -190, w: 150, h: 24, startX: 8780, endX: 8960, speed: 1.6, dir: 1, dx: 0, style: 'crimson' }
+    { x: 7100, y: 20, w: 160, h: 24, startX: 7080, endX: 7340, speed: 1.9, dir: 1, dx: 0, style: 'bamboo' },
+    { x: 8820, y: -190, w: 150, h: 24, startX: 8780, endX: 8975, speed: 1.7, dir: 1, dx: 0, style: 'crimson' }
 ];
 
 const updrafts = [
@@ -68,41 +68,44 @@ const updrafts = [
     { x: 9355, y: -200, w: 130, h: 320 }
 ];
 
+// Focused save points: Start, Mid-Journey Sanctuary, and Boss Arena
 const shrines = [
-    { id: 0, x: 240, y: 460 }, { id: 1, x: 1750, y: 440 }, { id: 2, x: 2940, y: 210 },
-    { id: 3, x: 4280, y: 420 }, { id: 4, x: 5300, y: 420 }, { id: 5, x: 6420, y: 300 },
-    { id: 6, x: 8090, y: -120 }, { id: 7, x: 8650, y: -60 }, { id: 8, x: 10020, y: -210 },
-    { id: 9, x: 12360, y: -470 }
+    { id: 0, x: 240, y: 460 },
+    { id: 1, x: 6420, y: 300 },
+    { id: 2, x: 10020, y: -210 }
 ];
 
+// All 3 movement scrolls placed right at the start for immediate skill expression
 const scrolls = [
-    { id: 'glide', x: 2950, y: 155, color: '#2b8a78' },
-    { id: 'slam', x: 5560, y: 235, color: '#b8332a' },
-    { id: 'dash', x: 8160, y: -175, color: '#d49b35' }
+    { id: 'glide', x: 315, y: 405, color: '#2b8a78' },
+    { id: 'slam', x: 360, y: 405, color: '#b8332a' },
+    { id: 'dash', x: 405, y: 405, color: '#d49b35' }
 ];
 
 const goldSeals = [
-    { id: 1, x: 850, y: 340 }, { id: 2, x: 1550, y: 175 }, { id: 3, x: 2590, y: 240 },
+    { id: 1, x: 870, y: 335 }, { id: 2, x: 1595, y: 170 }, { id: 3, x: 2640, y: 230 },
     { id: 4, x: 3325, y: 110 }, { id: 5, x: 4650, y: 350 }, { id: 6, x: 4680, y: 720 },
-    { id: 7, x: 5580, y: 720 }, { id: 8, x: 6580, y: 235 }, { id: 9, x: 6890, y: 0 },
-    { id: 10, x: 7660, y: -100 }, { id: 11, x: 8345, y: -220 }, { id: 12, x: 8890, y: -250 },
-    { id: 13, x: 9150, y: -190 }, { id: 14, x: 9420, y: 65 }, { id: 15, x: 10420, y: -285 }
+    { id: 7, x: 5580, y: 720 }, { id: 8, x: 6570, y: 235 }, { id: 9, x: 6890, y: -5 },
+    { id: 10, x: 7675, y: -105 }, { id: 11, x: 8345, y: -220 }, { id: 12, x: 8890, y: -250 },
+    { id: 13, x: 9175, y: -190 }, { id: 14, x: 9420, y: 65 }, { id: 15, x: 10420, y: -285 }
 ];
 
+// Enemies spaced well clear of NPCs & dialogue zones
 const initialEnemies = [
-    { type: 'blot', x: 1620, y: 422, minX: 1400, maxX: 1960, vx: 1.5, alive: true, flatTimer: 0 },
-    { type: 'spiky', x: 4750, y: 402, minX: 4540, maxX: 4930, vx: 1.7, alive: true, flatTimer: 0 },
+    { type: 'blot', x: 1780, y: 422, minX: 1650, maxX: 2010, vx: 1.5, alive: true, flatTimer: 0 },
+    { type: 'spiky', x: 4610, y: 402, minX: 4520, maxX: 4700, vx: 1.7, alive: true, flatTimer: 0 },
     { type: 'blot', x: 5100, y: 762, minX: 4640, maxX: 5640, vx: 2.1, alive: true, flatTimer: 0 },
     { type: 'wasp', x: 6920, y: -10, minX: 6780, maxX: 7180, vx: 2.2, alive: true, flatTimer: 0 },
     { type: 'spiky', x: 8720, y: -78, minX: 8460, maxX: 8900, vx: 2.2, alive: true, flatTimer: 0 },
-    { type: 'wasp', x: 9660, y: -195, minX: 9520, maxX: 9800, vx: 2.5, alive: true, flatTimer: 0 }
+    { type: 'wasp', x: 9175, y: -195, minX: 9085, maxX: 9265, vx: 2.4, alive: true, flatTimer: 0 }
 ];
 
+// NPCs placed in safe, readable spots (including guard1 on the platform right before the boss!)
 const npcs = [
-    { key: 'crane1', type: 'crane', x: 440, y: 460, dir: -1, talked: false },
-    { key: 'frog1', type: 'frog', x: 1440, y: 440, dir: 1, talked: false },
-    { key: 'crane2', type: 'crane', x: 3050, y: 210, dir: 1, talked: false },
-    { key: 'spirit1', type: 'frog', x: 4840, y: 420, dir: 1, talked: false },
-    { key: 'elder1', type: 'crane', x: 6320, y: 300, dir: -1, talked: false },
-    { key: 'guard1', type: 'crane', x: 10120, y: -210, dir: -1, talked: false }
+    { key: 'crane1', type: 'crane', x: 530, y: 460, dir: -1, talked: false },
+    { key: 'frog1', type: 'frog', x: 1455, y: 440, dir: 1, talked: false },
+    { key: 'crane2', type: 'crane', x: 3050, y: 205, dir: 1, talked: false },
+    { key: 'spirit1', type: 'frog', x: 4895, y: 420, dir: 1, talked: false },
+    { key: 'elder1', type: 'crane', x: 6310, y: 300, dir: -1, talked: false },
+    { key: 'guard1', type: 'crane', x: 9660, y: -130, dir: -1, talked: false }
 ];
