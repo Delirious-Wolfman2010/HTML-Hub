@@ -110,7 +110,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
             coachMsg = `Continue right across the meadow to claim the Stone-Crease Slam Scroll!`;
         } else if (saveData.canSlam && !saveData.tutSlammed) {
             stepLabel = 'FINAL DRILL';
-            coachMsg = `Slam Unlocked! Press [${sKey}] in mid-air to crush Ink Blots & shatter the cracked floor ahead!`;
+            coachMsg = `Slam Unlocked! Press [${sKey}] in mid-air to crush the Ink Blot ahead!`;
         }
         ctx.save();
         ctx.font = 'bold 13.5px system-ui, sans-serif';
