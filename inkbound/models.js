@@ -3,7 +3,52 @@ function drawPlayer(time) {
     ctx.translate(player.x, player.y);
     ctx.scale(player.flipScale * player.squashX, player.squashY);
 
-    if (player.gliding) {
+    if (player.dashTimer > 0) {
+        // Translucent Origami Gale-Dart afterimages & wind-slice streaks
+        for (let t = 3; t >= 1; t--) {
+            ctx.save();
+            ctx.translate(-t * 15, 0);
+            ctx.globalAlpha = 0.14 * (4 - t);
+            ctx.fillStyle = player.goldenRobe ? "#f5b041" : "#d49b35";
+            ctx.beginPath();
+            ctx.moveTo(28, 0); ctx.lineTo(-18, -14); ctx.lineTo(-10, 0); ctx.lineTo(-18, 14);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+        // Horizontal Gale-Dash speed lines
+        ctx.strokeStyle = "rgba(255, 250, 240, 0.85)"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-12, -16); ctx.lineTo(-46, -16);
+        ctx.moveTo(-18, 0); ctx.lineTo(-56, 0);
+        ctx.moveTo(-12, 16); ctx.lineTo(-46, 16);
+        ctx.stroke();
+
+        // Sleek folded Origami Wind-Falcon / Gale-Dart body
+        ctx.lineJoin = "round";
+        // Swept upper parchment wing
+        ctx.fillStyle = player.goldenRobe ? "#f9d976" : "#fffaf0";
+        ctx.strokeStyle = "#1f1914"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(30, 0); ctx.lineTo(-18, -16); ctx.lineTo(-8, -3); ctx.lineTo(8, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Swept lower shaded wing
+        ctx.fillStyle = "#e6d8be";
+        ctx.beginPath();
+        ctx.moveTo(30, 0); ctx.lineTo(-18, 16); ctx.lineTo(-8, 3); ctx.lineTo(8, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Crimson inner fold & golden gale tip
+        ctx.fillStyle = "#b8332a";
+        ctx.beginPath();
+        ctx.moveTo(14, 0); ctx.lineTo(-14, -6); ctx.lineTo(-9, 0); ctx.lineTo(-14, 6);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#f5b041";
+        ctx.beginPath();
+        ctx.moveTo(32, 0); ctx.lineTo(14, -4); ctx.lineTo(17, 0); ctx.lineTo(14, 4);
+        ctx.closePath(); ctx.fill();
+    } else if (player.gliding) {
         // Multi-faceted Origami Paper Plane
         ctx.rotate(player.vy * 0.06);
         ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2;

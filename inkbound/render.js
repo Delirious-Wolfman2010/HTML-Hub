@@ -9,22 +9,22 @@ function draw() {
     const skyKey = (inCelestial ? 'cel' : inCitadel ? 'cit' : inDepths ? 'dep' : 'day') + '_' + h;
     if (draw._skyKey !== skyKey) {
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        if (inCelestial) { g.addColorStop(0, '#fdf6e4'); g.addColorStop(1, '#f4d9a6'); }
-        else if (inCitadel) { g.addColorStop(0, '#260e11'); g.addColorStop(1, '#471a1c'); }
-        else if (inDepths) { g.addColorStop(0, '#141211'); g.addColorStop(1, '#241e1b'); }
-        else { g.addColorStop(0, '#f5ecd9'); g.addColorStop(1, '#e5d3b3'); }
+        if (inCelestial) { g.addColorStop(0, '#fbf5e8'); g.addColorStop(1, '#efe0c2'); }
+        else if (inCitadel) { g.addColorStop(0, '#452c30'); g.addColorStop(1, '#69464b'); }
+        else if (inDepths) { g.addColorStop(0, '#2c3038'); g.addColorStop(1, '#434954'); }
+        else { g.addColorStop(0, '#f4ede0'); g.addColorStop(1, '#e6dac4'); }
         draw._skyKey = skyKey; draw._skyGrad = g;
     }
     const skyGrad = draw._skyGrad;
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = inCelestial ? 'rgba(245,176,65,0.92)' : inCitadel ? 'rgba(245,176,65,0.88)' : inDepths ? 'rgba(245,176,65,0.14)' : 'rgba(184,51,42,0.8)';
+    ctx.fillStyle = inCelestial ? 'rgba(245,176,65,0.72)' : inCitadel ? 'rgba(240,185,110,0.58)' : inDepths ? 'rgba(215,220,230,0.16)' : 'rgba(184,78,68,0.55)';
     ctx.beginPath(); ctx.arc(w * 0.72 - camera.x * 0.02, h * 0.23 - camera.y * 0.015, 76, 0, Math.PI * 2); ctx.fill();
 
-    drawParallaxPeaks(0.04, h * 0.62, 260, inCitadel ? 'rgba(85,30,30,0.35)' : inDepths ? 'rgba(55,48,44,0.4)' : 'rgba(190,176,154,0.38)', 1.1, 290);
-    drawParallaxPeaks(0.10, h * 0.71, 185, inCitadel ? 'rgba(68,24,24,0.55)' : inDepths ? 'rgba(44,38,35,0.6)' : 'rgba(166,152,132,0.45)', 2.7, 210);
-    drawParallaxPeaks(0.18, h * 0.80, 145, inCitadel ? 'rgba(52,18,18,0.75)' : inDepths ? 'rgba(34,29,27,0.78)' : 'rgba(142,126,106,0.48)', 4.3, 155);
-    drawParallaxPeaks(0.28, h * 0.89, 95, inCitadel ? 'rgba(36,12,13,0.9)' : inDepths ? 'rgba(26,22,20,0.9)' : 'rgba(118,102,84,0.45)', 6.9, 115);
+    drawParallaxPeaks(0.04, h * 0.62, 260, inCitadel ? 'rgba(95,62,66,0.32)' : inDepths ? 'rgba(76,82,94,0.34)' : 'rgba(192,180,160,0.32)', 1.1, 290);
+    drawParallaxPeaks(0.10, h * 0.71, 185, inCitadel ? 'rgba(80,50,54,0.46)' : inDepths ? 'rgba(62,68,78,0.48)' : 'rgba(170,158,138,0.38)', 2.7, 210);
+    drawParallaxPeaks(0.18, h * 0.80, 145, inCitadel ? 'rgba(66,40,44,0.60)' : inDepths ? 'rgba(50,55,64,0.62)' : 'rgba(148,134,116,0.42)', 4.3, 155);
+    drawParallaxPeaks(0.28, h * 0.89, 95, inCitadel ? 'rgba(52,30,34,0.74)' : inDepths ? 'rgba(38,42,50,0.76)' : 'rgba(126,112,94,0.40)', 6.9, 115);
 
     ctx.save(); let sx = 0, sy = 0;
     if (typeof shakeTimer !== 'undefined' && shakeTimer > 0) { const mag = (typeof shakeIntensity !== 'undefined' ? shakeIntensity : 9); shakeTimer--; sx = (Math.random() - 0.5) * mag; sy = (Math.random() - 0.5) * mag; }
@@ -185,10 +185,61 @@ function draw() {
     for (const sc of scrolls) {
         if (sc.x < viewL || sc.x > viewR) continue;
         if ((sc.id === 'glide' && saveData.canGlide) || (sc.id === 'slam' && saveData.canSlam) || (sc.id === 'dash' && saveData.canDash)) continue;
-        ctx.save(); ctx.translate(sc.x, sc.y + Math.sin(time * 2) * 6);
-        ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = sc.color; ctx.lineWidth = 3;
-        ctx.fillRect(-16, -12, 32, 24); ctx.strokeRect(-16, -12, 32, 24);
-        ctx.fillStyle = sc.color; ctx.fillRect(-19, -15, 5, 30); ctx.fillRect(14, -15, 5, 30); ctx.restore();
+        const bobY = Math.sin(time * 2.4 + sc.x * 0.05) * 5;
+        ctx.save();
+        ctx.translate(sc.x, sc.y + bobY);
+
+        // Soft elemental aura glow behind the scroll
+        const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+        aura.addColorStop(0, sc.id === 'glide' ? 'rgba(43,138,120,0.34)' : sc.id === 'slam' ? 'rgba(184,51,42,0.34)' : 'rgba(212,155,53,0.36)');
+        aura.addColorStop(1, 'rgba(255,250,240,0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+
+        // Slight heroic tilt
+        ctx.rotate(-0.14);
+        ctx.lineJoin = 'round';
+
+        // Backing silk brocade mat
+        ctx.fillStyle = sc.color;
+        ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(-18, -14, 36, 28, 3); ctx.fill(); ctx.stroke();
+
+        // Inner cream washi parchment sheet with subtle fold shadow
+        ctx.fillStyle = '#fffaf0';
+        ctx.fillRect(-14, -11, 28, 22);
+        ctx.fillStyle = '#efe3cc';
+        ctx.fillRect(-14, 3, 28, 8);
+
+        // Top & bottom wooden scroll rollers (jiku) with golden end-caps
+        [-14, 14].forEach(ry => {
+            ctx.fillStyle = '#3b2516'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(-21, ry - 3, 42, 6, 2.5); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f5b041';
+            ctx.fillRect(-23, ry - 2.5, 3.5, 5);
+            ctx.fillRect(19.5, ry - 2.5, 3.5, 5);
+        });
+
+        // Custom Origami Ability Crest stamped in the center of the scroll
+        ctx.fillStyle = sc.color; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.3;
+        if (sc.id === 'glide') {
+            // Folded Origami Paper Crane / Glider Wing emblem
+            ctx.beginPath();
+            ctx.moveTo(9, -2); ctx.lineTo(-8, -7); ctx.lineTo(-3, 0); ctx.lineTo(-8, 7);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (sc.id === 'slam') {
+            // 4-Point Origami Shuriken Meteor emblem
+            ctx.beginPath();
+            ctx.moveTo(0, -8); ctx.lineTo(2.5, -2.5); ctx.lineTo(8, 0); ctx.lineTo(2.5, 2.5);
+            ctx.lineTo(0, 8); ctx.lineTo(-2.5, 2.5); ctx.lineTo(-8, 0); ctx.lineTo(-2.5, -2.5);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+            // Swept Origami Gale-Dart Chevron emblem
+            ctx.beginPath();
+            ctx.moveTo(9, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
     }
 
     for (const seal of goldSeals) {
