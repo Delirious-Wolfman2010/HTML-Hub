@@ -6,25 +6,52 @@ function draw() {
     const inDepths = !inCelestial && ((player.x >= 4450 && player.x < 6350) || player.y > 540);
     const inCitadel = !inCelestial && player.x >= 8350;
 
-    const skyKey = (inCelestial ? 'cel' : inCitadel ? 'cit' : inDepths ? 'dep' : 'day') + '_' + h;
-    if (draw._skyKey !== skyKey) {
-        const g = ctx.createLinearGradient(0, 0, 0, h);
-        if (inCelestial) { g.addColorStop(0, '#fbf5e8'); g.addColorStop(1, '#efe0c2'); }
-        else if (inCitadel) { g.addColorStop(0, '#452c30'); g.addColorStop(1, '#69464b'); }
-        else if (inDepths) { g.addColorStop(0, '#2c3038'); g.addColorStop(1, '#434954'); }
-        else { g.addColorStop(0, '#f4ede0'); g.addColorStop(1, '#e6dac4'); }
-        draw._skyKey = skyKey; draw._skyGrad = g;
+    const SKY_THEMES = {
+        day: {
+            top: [244, 237, 224], bot: [230, 218, 196], sun: [184, 78, 68, 0.55],
+            p1: [192, 180, 160, 0.32], p2: [170, 158, 138, 0.38], p3: [148, 134, 116, 0.42], p4: [126, 112, 94, 0.40]
+        },
+        dep: {
+            top: [44, 48, 56], bot: [67, 73, 84], sun: [215, 220, 230, 0.16],
+            p1: [76, 82, 94, 0.34], p2: [62, 68, 78, 0.48], p3: [50, 55, 64, 0.62], p4: [38, 42, 50, 0.76]
+        },
+        cit: {
+            top: [69, 44, 48], bot: [105, 70, 75], sun: [240, 185, 110, 0.58],
+            p1: [95, 62, 66, 0.32], p2: [80, 50, 54, 0.46], p3: [66, 40, 44, 0.60], p4: [52, 30, 34, 0.74]
+        },
+        cel: {
+            top: [251, 245, 232], bot: [239, 224, 194], sun: [245, 176, 65, 0.72],
+            p1: [192, 180, 160, 0.32], p2: [170, 158, 138, 0.38], p3: [148, 134, 116, 0.42], p4: [126, 112, 94, 0.40]
+        }
+    };
+    const themeKey = inCelestial ? 'cel' : inCitadel ? 'cit' : inDepths ? 'dep' : 'day';
+    const targetTheme = SKY_THEMES[themeKey];
+    if (!draw._skyCur) {
+        draw._skyCur = JSON.parse(JSON.stringify(targetTheme));
+    } else {
+        const rate = 0.045;
+        for (const k of ['top', 'bot', 'sun', 'p1', 'p2', 'p3', 'p4']) {
+            for (let i = 0; i < targetTheme[k].length; i++) {
+                draw._skyCur[k][i] += (targetTheme[k][i] - draw._skyCur[k][i]) * rate;
+            }
+        }
     }
-    const skyGrad = draw._skyGrad;
+    const scCur = draw._skyCur;
+    const toRgb = a => `rgb(${Math.round(a[0])},${Math.round(a[1])},${Math.round(a[2])})`;
+    const toRgba = a => `rgba(${Math.round(a[0])},${Math.round(a[1])},${Math.round(a[2])},${a[3].toFixed(3)})`;
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    skyGrad.addColorStop(0, toRgb(scCur.top));
+    skyGrad.addColorStop(1, toRgb(scCur.bot));
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = inCelestial ? 'rgba(245,176,65,0.72)' : inCitadel ? 'rgba(240,185,110,0.58)' : inDepths ? 'rgba(215,220,230,0.16)' : 'rgba(184,78,68,0.55)';
+    ctx.fillStyle = toRgba(scCur.sun);
     ctx.beginPath(); ctx.arc(w * 0.72 - camera.x * 0.02, h * 0.23 - camera.y * 0.015, 76, 0, Math.PI * 2); ctx.fill();
 
-    drawParallaxPeaks(0.04, h * 0.62, 260, inCitadel ? 'rgba(95,62,66,0.32)' : inDepths ? 'rgba(76,82,94,0.34)' : 'rgba(192,180,160,0.32)', 1.1, 290);
-    drawParallaxPeaks(0.10, h * 0.71, 185, inCitadel ? 'rgba(80,50,54,0.46)' : inDepths ? 'rgba(62,68,78,0.48)' : 'rgba(170,158,138,0.38)', 2.7, 210);
-    drawParallaxPeaks(0.18, h * 0.80, 145, inCitadel ? 'rgba(66,40,44,0.60)' : inDepths ? 'rgba(50,55,64,0.62)' : 'rgba(148,134,116,0.42)', 4.3, 155);
-    drawParallaxPeaks(0.28, h * 0.89, 95, inCitadel ? 'rgba(52,30,34,0.74)' : inDepths ? 'rgba(38,42,50,0.76)' : 'rgba(126,112,94,0.40)', 6.9, 115);
+    drawParallaxPeaks(0.04, h * 0.62, 260, toRgba(scCur.p1), 1.1, 290);
+    drawParallaxPeaks(0.10, h * 0.71, 185, toRgba(scCur.p2), 2.7, 210);
+    drawParallaxPeaks(0.18, h * 0.80, 145, toRgba(scCur.p3), 4.3, 155);
+    drawParallaxPeaks(0.28, h * 0.89, 95, toRgba(scCur.p4), 6.9, 115);
 
     ctx.save(); let sx = 0, sy = 0;
     if (typeof shakeTimer !== 'undefined' && shakeTimer > 0) { const mag = (typeof shakeIntensity !== 'undefined' ? shakeIntensity : 9); shakeTimer--; sx = (Math.random() - 0.5) * mag; sy = (Math.random() - 0.5) * mag; }
