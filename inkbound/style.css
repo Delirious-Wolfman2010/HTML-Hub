@@ -887,3 +887,67 @@ input, select, button {
     font-weight: 800;
     font-size: 0.9rem;
 }
+
+.fp-identity-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #f4ead6;
+    border: 1.5px solid #c9b79c;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: #3b2b20;
+}
+.fp-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    background: #2b2118;
+    color: #f5b041;
+    padding: 3px 9px;
+    border-radius: 5px;
+    letter-spacing: 0.5px;
+}
+.lb-table-wrap {
+    max-height: 310px;
+    overflow-y: auto;
+    border: 1.5px solid #2b2118;
+    border-radius: 8px;
+    background: #fffaf0;
+}
+.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: left;
+}
+.lb-table th {
+    background: #2b2118;
+    color: #fdf8ee;
+    padding: 9px 10px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.lb-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e6d8be;
+    color: #1f1914;
+}
+.lb-row-me {
+    background: rgba(245, 176, 65, 0.22);
+    font-weight: 700;
+}
+.lb-you-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: #b8332a;
+    color: #fffaf0;
+    border-radius: 4px;
+}

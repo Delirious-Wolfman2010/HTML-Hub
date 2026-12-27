@@ -535,3 +535,137 @@ document.getElementById('btn-close-ach').onclick = () => { playSfx('fold'); achM
         }
     });
 })();
+
+// Browser Fingerprinting & Deduplicated Speedrun / Mastery Leaderboard
+const LB_STORAGE_KEY = 'inkbound_leaderboard_v1';
+function getBrowserFingerprint() {
+    if (window._cachedBrowserFp) return window._cachedBrowserFp;
+    let canvasSig = 'no-canvas';
+    try {
+        const c = document.createElement('canvas');
+        c.width = 220; c.height = 40;
+        const g = c.getContext('2d');
+        g.textBaseline = 'top';
+        g.font = '14px Georgia, serif';
+        g.fillStyle = '#b8332a';
+        g.fillRect(10, 4, 90, 24);
+        g.fillStyle = '#1f1914';
+        g.fillText('INKBOUND-FP-2026', 14, 10);
+        canvasSig = c.toDataURL();
+    } catch (e) {}
+    const raw = [
+        navigator.userAgent || '',
+        navigator.language || '',
+        navigator.platform || '',
+        String(navigator.hardwareConcurrency || 0),
+        `${screen.width}x${screen.height}x${screen.colorDepth}`,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+        canvasSig
+    ].join('|');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+    }
+    const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    window._cachedBrowserFp = `FP-${hex}`;
+    return window._cachedBrowserFp;
+}
+
+function loadLeaderboardData() {
+    const seed = [
+        { fpId: 'FP-8A41C20E', name: 'Master Hokusai', seals: 20, kills: 14, bestMs: 74250, bossDefeated: true },
+        { fpId: 'FP-3D90E71B', name: 'Lady Kaze', seals: 20, kills: 11, bestMs: 88910, bossDefeated: true },
+        { fpId: 'FP-5F12B94A', name: 'Lord Sumi', seals: 16, kills: 9, bestMs: 0, bossDefeated: true },
+        { fpId: 'FP-1C77D03F', name: 'Kitsune Fold', seals: 11, kills: 6, bestMs: 0, bossDefeated: false }
+    ];
+    try {
+        const raw = localStorage.getItem(LB_STORAGE_KEY);
+        if (!raw) {
+            localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(seed));
+            return seed;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : seed;
+    } catch (e) {
+        return seed;
+    }
+}
+
+function syncLeaderboardEntry() {
+    if (typeof saveData === 'undefined' || !saveData) return;
+    const fpId = getBrowserFingerprint();
+    const list = loadLeaderboardData();
+    const t = (typeof I18N !== 'undefined' && I18N[currentLang]) || { defaultHero: 'Crane' };
+    const heroName = (saveData.heroName && saveData.heroName.trim()) ? saveData.heroName.trim() : t.defaultHero;
+    const curSeals = Array.isArray(saveData.seals) ? saveData.seals.length : 0;
+    const curKills = saveData.kills || 0;
+    const completedMs = saveData.runCompleted ? Math.round(saveData.runTimeMs || 0) : (typeof bestTimeMs !== 'undefined' && bestTimeMs > 0 ? bestTimeMs : 0);
+
+    const idx = list.findIndex(r => r.fpId === fpId);
+    if (idx >= 0) {
+        const prev = list[idx];
+        prev.name = heroName;
+        prev.seals = Math.max(prev.seals || 0, curSeals);
+        prev.kills = Math.max(prev.kills || 0, curKills);
+        prev.bossDefeated = !!(prev.bossDefeated || saveData.bossDefeated);
+        if (completedMs > 0 && (!prev.bestMs || prev.bestMs <= 0 || completedMs < prev.bestMs)) {
+            prev.bestMs = completedMs;
+        }
+    } else {
+        list.push({
+            fpId,
+            name: heroName,
+            seals: curSeals,
+            kills: curKills,
+            bestMs: completedMs,
+            bossDefeated: !!saveData.bossDefeated
+        });
+    }
+    try { localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function renderLeaderboardUI() {
+    syncLeaderboardEntry();
+    const fpId = getBrowserFingerprint();
+    const idBar = document.getElementById('fp-identity-bar');
+    if (idBar) {
+        idBar.innerHTML = `<span>Browser Fingerprint Verified (1 entry per device):</span> <span class="fp-pill">${fpId}</span>`;
+    }
+    const list = loadLeaderboardData().slice().sort((a, b) => {
+        if ((b.seals || 0) !== (a.seals || 0)) return (b.seals || 0) - (a.seals || 0);
+        const aTime = a.bestMs > 0 ? a.bestMs : Number.MAX_SAFE_INTEGER;
+        const bTime = b.bestMs > 0 ? b.bestMs : Number.MAX_SAFE_INTEGER;
+        if (aTime !== bTime) return aTime - bTime;
+        return (b.kills || 0) - (a.kills || 0);
+    });
+    const wrap = document.getElementById('leaderboard-list');
+    if (!wrap) return;
+    const rowsHtml = list.map((row, i) => {
+        const isMe = row.fpId === fpId;
+        const rankBadge = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+        const timeStr = (row.bestMs > 0 && typeof formatSpeedrunTime === 'function') ? formatSpeedrunTime(row.bestMs) : 'In Progress';
+        const safeName = String(row.name || 'Crane').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+        return `<tr class="${isMe ? 'lb-row-me' : ''}">
+            <td>${rankBadge}</td>
+            <td>${safeName}${isMe ? '<span class="lb-you-tag">YOU</span>' : ''}</td>
+            <td style="font-family:monospace;font-size:0.82rem;">${row.fpId}</td>
+            <td>${row.seals || 0} / ${typeof goldSeals !== 'undefined' ? goldSeals.length : 20}</td>
+            <td>${row.kills || 0}</td>
+            <td style="font-family:monospace;">${timeStr}</td>
+        </tr>`;
+    }).join('');
+    wrap.innerHTML = `<table class="lb-table">
+        <thead><tr><th>Rank</th><th>Traveler</th><th>Device FP</th><th>Seals</th><th>Kills</th><th>20-Seal Time</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+    </table>`;
+}
+
+const lbModal = document.getElementById('leaderboard-modal');
+const btnLb = document.getElementById('btn-leaderboard');
+const btnCloseLb = document.getElementById('btn-close-lb');
+const btnSyncLb = document.getElementById('btn-sync-lb');
+if (btnLb && lbModal) btnLb.onclick = () => { playSfx('fold'); renderLeaderboardUI(); lbModal.classList.remove('hidden'); };
+if (btnCloseLb && lbModal) btnCloseLb.onclick = () => { playSfx('fold'); lbModal.classList.add('hidden'); };
+if (btnSyncLb) btnSyncLb.onclick = () => { playSfx('seal'); renderLeaderboardUI(); };
+setInterval(() => { if (typeof isPlaying !== 'undefined' && isPlaying) syncLeaderboardEntry(); }, 5000);
