@@ -3,7 +3,9 @@ const platforms = [
     { x: -100, y: 460, w: 750, h: 420, style: 'parchment' },
     { x: 765, y: 395, w: 210, h: 30, style: 'parchment' },
     { x: 1085, y: 320, w: 225, h: 30, style: 'parchment' },
-    { x: 1410, y: 440, w: 640, h: 420, style: 'parchment' },
+    { x: 1410, y: 440, w: 500, h: 420, style: 'parchment' },
+    { id: 'crack_tut', x: 1910, y: 440, w: 140, h: 26, style: 'cracked' },
+    { x: 1910, y: 585, w: 165, h: 275, style: 'parchment' },
     { x: 1510, y: 225, w: 175, h: 24, style: 'bamboo' },
 
     // Region 2: Whispering Bamboo
@@ -91,14 +93,14 @@ const shrines = [
 
 // All 3 movement scrolls placed right at the start for immediate skill expression
 const scrolls = [
-    { id: 'glide', x: 315, y: 405, color: '#2b8a78' },
-    { id: 'slam', x: 360, y: 405, color: '#b8332a' },
-    { id: 'dash', x: 405, y: 405, color: '#d49b35' }
+    { id: 'glide', x: 435, y: 405, color: '#2b8a78' },
+    { id: 'dash', x: 1190, y: 265, color: '#d49b35' },
+    { id: 'slam', x: 1615, y: 385, color: '#b8332a' }
 ];
 
 // 20 Gold Seals across all regions & new playable sub-levels (#20 is Boss Reward Seal)
 const goldSeals = [
-    { id: 1, x: 870, y: 335 }, { id: 2, x: 1595, y: 170 }, { id: 3, x: 2640, y: 230 },
+    { id: 1, x: 1985, y: 535 }, { id: 2, x: 1595, y: 170 }, { id: 3, x: 2640, y: 230 },
     { id: 4, x: 3325, y: 110 }, { id: 5, x: 4650, y: 350 }, { id: 6, x: 4680, y: 720 },
     { id: 7, x: 5580, y: 720 }, { id: 8, x: 4770, y: 1005 }, { id: 9, x: 5235, y: 860 },
     { id: 10, x: 6570, y: 235 }, { id: 11, x: 6890, y: -5 }, { id: 12, x: 7675, y: -105 },
