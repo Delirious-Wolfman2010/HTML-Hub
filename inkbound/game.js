@@ -61,7 +61,7 @@ let lifetimeStats = {
     ]))
 };
 localStorage.setItem('inkbound_lifetime_stats', JSON.stringify(lifetimeStats));
-if (Array.isArray(saveData.seals) && saveData.seals.length >= 15 && !saveData.runCompleted && !(saveData.runTimeMs > 0)) {
+if (Array.isArray(saveData.seals) && saveData.seals.length >= 20 && !saveData.runCompleted && !(saveData.runTimeMs > 0)) {
     saveData.runCompleted = true;
 }
 function persistSave() {
@@ -152,11 +152,11 @@ const ACHIEVEMENTS = [
     { id: 'heavy_metal', title: 'Heavy Metal Origami', desc: 'Master the Stone-Crease Slam scroll.', secret: false },
     { id: 'now_you_see_me', title: 'Now You See Me', desc: 'Learn the Gale-Dash technique.', secret: false },
     { id: 'no_gravity', title: 'Gravity? Never Heard of Her', desc: 'Collect all 3 ancient ability scrolls.', secret: false },
-    { id: 'seal_team', title: 'Seal Team 15', desc: 'Gather all 15 Gold Seals hidden across the world.', secret: false },
+    { id: 'seal_team', title: 'Seal Team 20', desc: 'Gather all 20 Gold Seals hidden across the world.', secret: false },
     { id: 'shogun_slayer', title: 'Shogun’s Worst Nightmare', desc: 'Defeat the Ink Shogun in the Crimson Citadel.', secret: false },
     { id: 'void_tourist', title: 'Void Tourist', desc: 'Take an unplanned sightseeing trip into the abyss.', secret: false },
     { id: 'ink_exterminator', title: 'Ink Exterminator', desc: 'Flatten 25 ink creatures across the realm.', secret: false },
-    { id: 'master_speedster', title: 'Origami Windrunner', desc: 'Complete a full 15-Seal run in under 45 seconds.', secret: false },
+    { id: 'master_speedster', title: 'Origami Windrunner', desc: 'Complete a full 20-Seal run in under 60 seconds.', secret: false },
     { id: 'secret_konami', title: 'Up, Up, Down, Down...', desc: 'Enter the legendary code to don the Golden Master Robe.', secret: true },
     { id: 'secret_boat', title: 'Smooth Sailing', desc: 'Find the secret origami sailboat beyond the western cliff.', secret: true },
     { id: 'secret_crane', title: 'Statue Mode', desc: 'Stand completely still until a paper crane perches on your hood.', secret: true },
@@ -311,7 +311,7 @@ function triggerDashAction() {
 }
 
 function triggerJumpPress() {
-    const inCelestial = saveData.seals.length >= 15 && player.x > 10850;
+    const inCelestial = saveData.seals.length >= 20 && player.x > 10850;
     if (player.coyoteTimer > 0 || inCelestial) {
         player.vy = -14.2; player.grounded = false; player.coyoteTimer = 0; saveData.jumps = (saveData.jumps || 0) + 1; lifetimeStats.jumps = (lifetimeStats.jumps || 0) + 1; unlockAchievement('first_fold'); if (lifetimeStats.jumps >= 500) unlockAchievement('secret_thousand_folds');
         player.squashX = 0.72; player.squashY = 1.32;
@@ -495,7 +495,7 @@ function update() {
         } else player.vy = Math.min(player.vy + 0.62, 22);
     }
 
-    const unlockedCelestial = saveData.seals.length >= 15;
+    const unlockedCelestial = saveData.seals.length >= 20;
     const allPlatforms = [...platforms.filter(p => !p.celestial || unlockedCelestial), ...movingPlatforms];
     player.x += player.vx;
     for (const p of allPlatforms) {
@@ -685,7 +685,7 @@ function update() {
         }
     }
 
-    if (player.y > 1150) { unlockAchievement('void_tourist'); respawnAtShrine(); }
+    if (player.y > 1320) { unlockAchievement('void_tourist'); respawnAtShrine(); }
 
     let newRegion = 'meadows';
     if (player.x >= 10880) newRegion = 'celestial';
@@ -723,16 +723,16 @@ function update() {
     }
 
     for (const seal of goldSeals) {
-        if (seal.id === 15 && boss.hp > 0) continue;
+        if (seal.id === 20 && boss.hp > 0) continue;
         if (!saveData.seals.includes(seal.id) && Math.hypot(player.x - seal.x, player.y - seal.y) < 38) {
             saveData.seals.push(seal.id); persistSave(); playSfx('seal');
             spawnParticles(seal.x, seal.y, '#f5b041', 26, 5.5);
-            if (saveData.seals.length === 15) {
+            if (saveData.seals.length === 20) {
                 unlockAchievement('seal_team');
                 if (!saveData.runCompleted) {
                     saveData.runCompleted = true;
                     const finalMs = Math.round(saveData.runTimeMs || 0);
-                    if (finalMs > 0 && finalMs < 45000) unlockAchievement('master_speedster');
+                    if (finalMs > 0 && finalMs < 60000) unlockAchievement('master_speedster');
                     if (finalMs > 0 && (bestTimeMs === 0 || finalMs < bestTimeMs)) {
                         bestTimeMs = finalMs;
                         localStorage.setItem('inkbound_best_time', String(bestTimeMs));
@@ -783,7 +783,7 @@ function syncSaveAchievements() {
     if (saveData.canSlam) unlockAchievement('heavy_metal');
     if (saveData.canDash) unlockAchievement('now_you_see_me');
     if (saveData.canGlide && saveData.canSlam && saveData.canDash) unlockAchievement('no_gravity');
-    if (Array.isArray(saveData.seals) && saveData.seals.length >= 15) unlockAchievement('seal_team');
+    if (Array.isArray(saveData.seals) && saveData.seals.length >= 20) unlockAchievement('seal_team');
     if (saveData.bossDefeated) unlockAchievement('shogun_slayer');
     if (lifetimeStats.jumps >= 500) unlockAchievement('secret_thousand_folds');
     if (lifetimeStats.kills >= 5) unlockAchievement('pest_control');

@@ -34,7 +34,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.fillStyle = 'rgba(246, 238, 222, 0.86)'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(mmX, mmY, mmW, mmH, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#5c4b3b';
-    const unlockedCelestial = saveData.seals.length >= 15;
+    const unlockedCelestial = saveData.seals.length >= 20;
     for (const p of platforms) {
         if (p.celestial && !unlockedCelestial) continue;
         if (p.id && saveData.brokenFloors.includes(p.id)) continue;

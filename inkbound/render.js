@@ -165,7 +165,7 @@ function draw() {
         ctx.restore();
     }
 
-    const unlockedCelestial = saveData.seals.length >= 15;
+    const unlockedCelestial = saveData.seals.length >= 20;
     for (let pi = 0; pi < platforms.length + movingPlatforms.length; pi++) {
         const p = pi < platforms.length ? platforms[pi] : movingPlatforms[pi - platforms.length];
         if (p.celestial && !unlockedCelestial) continue;
@@ -271,7 +271,7 @@ function draw() {
 
     for (const seal of goldSeals) {
         if (seal.x < viewL || seal.x > viewR) continue;
-        if (seal.id === 15 && boss.hp > 0) continue;
+        if (seal.id === 20 && boss.hp > 0) continue;
         if (saveData.seals.includes(seal.id)) continue;
         ctx.save(); ctx.translate(seal.x, seal.y + Math.sin(time * 2 + seal.id) * 5);
         ctx.scale(Math.max(0.25, Math.abs(Math.cos(time * 2.2 + seal.id))), 1);
