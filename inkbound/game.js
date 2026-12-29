@@ -65,6 +65,7 @@ if (Array.isArray(saveData.seals) && saveData.seals.length >= 20 && !saveData.ru
     saveData.runCompleted = true;
 }
 function persistSave() {
+    if (window.isTutorialLevel) return;
     persistentAchievements = Array.from(new Set([
         ...persistentAchievements,
         ...(Array.isArray(saveData.achievements) ? saveData.achievements : [])
@@ -456,7 +457,7 @@ function update() {
         mp.dx = mp.x - oldX;
     }
 
-    if (!saveData.runCompleted) {
+    if (!saveData.runCompleted && !window.isTutorialLevel) {
         saveData.runTimeMs = (saveData.runTimeMs || 0) + (1000 / 60);
         window._runSaveFrames = (window._runSaveFrames || 0) + 1;
         if (window._runSaveFrames >= 60) {
@@ -685,7 +686,8 @@ function update() {
         }
     }
 
-    if (player.y > 1320) { unlockAchievement('void_tourist'); respawnAtShrine(); }
+    if (window.isTutorialLevel && typeof TUTORIAL_WORLD !== 'undefined' && Math.hypot(player.x - TUTORIAL_WORLD.portal.x, player.y - (TUTORIAL_WORLD.portal.y - 45)) < 58) { exitTutorialLevel(true); return; }
+    if (player.y > 1320) { if (!window.isTutorialLevel) unlockAchievement('void_tourist'); respawnAtShrine(); }
 
     let newRegion = 'meadows';
     if (player.x >= 10880) newRegion = 'celestial';
@@ -727,7 +729,7 @@ function update() {
         if (!saveData.seals.includes(seal.id) && Math.hypot(player.x - seal.x, player.y - seal.y) < 38) {
             saveData.seals.push(seal.id); persistSave(); playSfx('seal');
             spawnParticles(seal.x, seal.y, '#f5b041', 26, 5.5);
-            if (saveData.seals.length === 20) {
+            if (window.isTutorialLevel) { showBanner("PRACTICE SEAL COLLECTED! STEP INTO THE TORII GATE →", 180); } else if (saveData.seals.length === 20) {
                 unlockAchievement('seal_team');
                 if (!saveData.runCompleted) {
                     saveData.runCompleted = true;

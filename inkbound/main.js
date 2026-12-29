@@ -90,7 +90,14 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     }
 
     // Live Interactive Tutorial Coach for new fingerprints during the early meadows trail
-    if (!showCredits && !showBossHud && player.x < 2450 && !(saveData.tutGlided && saveData.tutDashed && saveData.tutSlammed)) {
+    if (window.isTutorialLevel) {
+        ctx.save();
+        ctx.fillStyle = "rgba(31, 25, 20, 0.9)"; ctx.strokeStyle = "#d49b35"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(w / 2 - 220, 18, 440, 34, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fdf8ee"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("PLAYABLE PROLOGUE  •  Press [M] anytime to return to Menu", w / 2, 40);
+        ctx.restore();
+    } else if (false && !showCredits && !showBossHud && player.x < 2450 && !(saveData.tutGlided && saveData.tutDashed && saveData.tutSlammed)) {
         const jKey = (keybinds.jump || ['Space'])[0].replace('Key', '').replace('Arrow', '');
         const dKey = (keybinds.dash || ['ShiftLeft'])[0].replace('ShiftLeft', 'Shift').replace('Key', '');
         const sKey = (keybinds.slam || ['KeyS'])[0].replace('Key', '').replace('Arrow', '');
@@ -881,6 +888,7 @@ function renderLoreSlide() {
 }
 
 function openLoreCutscene(launchAfter = false) {
+    if (typeof startTutorialLevel === 'function') { startTutorialLevel(launchAfter); return; }
     const modal = document.getElementById('lore-cutscene-modal');
     if (!modal) return;
     loreSlideIndex = 0;
@@ -914,7 +922,7 @@ const btnLoreMenu = document.getElementById('btn-lore-tutorial');
 const btnLorePrev = document.getElementById('btn-lore-prev');
 const btnLoreNext = document.getElementById('btn-lore-next');
 const btnLoreSkip = document.getElementById('btn-lore-skip');
-if (btnLoreMenu) btnLoreMenu.onclick = () => { playSfx('fold'); openLoreCutscene(false); };
+if (btnLoreMenu) btnLoreMenu.onclick = () => { playSfx('fold'); startTutorialLevel(false); };
 if (btnLorePrev) btnLorePrev.onclick = () => { if (loreSlideIndex > 0) { playSfx('fold'); loreSlideIndex--; renderLoreSlide(); } };
 if (btnLoreNext) btnLoreNext.onclick = () => {
     const total = getLoreSlides().length;

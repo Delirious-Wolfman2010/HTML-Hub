@@ -413,6 +413,7 @@ function draw() {
         ctx.restore();
     }
 
+    if (typeof drawTutorialWorld === 'function') drawTutorialWorld(time);
     if (player.invuln === 0 || Math.floor(player.invuln / 4) % 2 === 0) drawPlayer(time);
     drawFlyingCranes();
 
