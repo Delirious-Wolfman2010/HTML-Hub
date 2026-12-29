@@ -85,7 +85,7 @@ function persistSave() {
 window.addEventListener('beforeunload', () => { if (isPlaying) persistSave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && isPlaying) persistSave(); });
 
-let enemies = cloneObj(initialEnemies);
+let enemies = cloneObj(window.isTutorialLevel && typeof TUTORIAL_WORLD !== "undefined" ? TUTORIAL_WORLD.enemies : initialEnemies);
 let boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: saveData.bossDefeated ? 0 : 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
 
 const player = {

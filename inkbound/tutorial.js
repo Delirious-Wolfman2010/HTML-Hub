@@ -70,12 +70,12 @@ function getActForPosition(x, y) {
     return 1;
 }
 
-function triggerActBanner(actNum) {
+function triggerActBanner(actNum, force = false) {
     if (window.isTutorialLevel) return;
     const actData = typeof loadActWorld === "function" ? loadActWorld(actNum) : null;
     if (!actData) return;
     saveData.seenActs = Array.isArray(saveData.seenActs) ? saveData.seenActs : [];
-    if (saveData.seenActs.includes(actNum)) return;
+    if (!force && saveData.seenActs.includes(actNum)) return;
     saveData.seenActs.push(actNum);
     persistSave();
     window.actTitleCard = {
@@ -203,7 +203,8 @@ function exitTutorialLevel(completed = false) {
     if (goMain) {
         overlay.classList.add("hidden");
         isPlaying = true;
-        triggerActBanner(1);
+        const actNum = getActForPosition(player.x, player.y);
+        triggerActBanner(actNum, true);
     } else {
         isPlaying = false;
         overlay.classList.remove("hidden");
@@ -375,3 +376,16 @@ function drawTutorialAndActOverlays(w, h) {
         ctx.restore();
     }
 }
+
+window.addEventListener("keydown", function tutPopupKeyCapture(e) {
+    if (!window.tutPopup) return;
+    if (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || e.key === " " || e.key === "Enter" || e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof keys !== "undefined") {
+            keys["Space"] = false;
+            keys["Enter"] = false;
+        }
+        dismissTutorialPopup();
+    }
+}, true);
