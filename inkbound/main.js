@@ -291,7 +291,7 @@ function loop(now = performance.now()) {
 
 document.getElementById('btn-play').addEventListener('click', () => {
     if (!saveData.heroName) { promptHeroName(); return; }
-    playSfx('shrine'); startAmbientMusic(); overlay.classList.add('hidden'); isPlaying = true; if (typeof triggerActBanner === "function") triggerActBanner(1);
+    playSfx('shrine'); startAmbientMusic(); overlay.classList.add('hidden'); isPlaying = true; if (typeof triggerActBanner === "function") triggerActBanner(typeof getActForPosition === "function" ? getActForPosition(player.x, player.y) : 1);
 });
 
 let resetArmed = false, resetTimer = null;

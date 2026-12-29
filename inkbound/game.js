@@ -187,6 +187,45 @@ function processAchQueue() {
         setTimeout(() => { achShowing = false; processAchQueue(); }, 400);
     }, 3400);
 }
+function reconcileAchievementsSilently() {
+    const earned = [];
+    if ((lifetimeStats.jumps || 0) >= 1) earned.push("first_fold");
+    if ((lifetimeStats.jumps || 0) >= 500) earned.push("secret_thousand_folds");
+    if ((lifetimeStats.kills || 0) >= 1) earned.push("paper_cut");
+    if ((lifetimeStats.kills || 0) >= 5) earned.push("pest_control");
+    if ((lifetimeStats.kills || 0) >= 25) earned.push("ink_exterminator");
+    if (saveData.canGlide) earned.push("frequent_flyer");
+    if (saveData.canSlam) earned.push("heavy_metal");
+    if (saveData.canDash) earned.push("now_you_see_me");
+    if (saveData.canGlide && saveData.canSlam && saveData.canDash) earned.push("no_gravity");
+    if (Array.isArray(saveData.seals) && saveData.seals.length >= 20) earned.push("seal_team");
+    if (saveData.bossDefeated) earned.push("shogun_slayer");
+    if ((lifetimeStats.shogunRespawns || 0) >= 3) earned.push("secret_shogun_rematch");
+    if (bestTimeMs > 0 && bestTimeMs < 75000) earned.push("master_speedster");
+    if (saveData.goldenRobe) earned.push("secret_konami");
+    const kb = Array.isArray(lifetimeStats.killedBy) ? lifetimeStats.killedBy : [];
+    if (["blot", "spiky", "wasp", "boss"].every(t => kb.includes(t))) earned.push("secret_all_deaths");
+
+    let changed = false;
+    for (const id of earned) {
+        if (!persistentAchievements.includes(id)) {
+            persistentAchievements.push(id);
+            changed = true;
+        }
+    }
+    if (changed) {
+        saveData.achievements = [...persistentAchievements];
+        localStorage.setItem("inkbound_achievements", JSON.stringify(persistentAchievements));
+        if (!window.isTutorialLevel) {
+            localStorage.setItem("inkbound_save", JSON.stringify(saveData));
+        }
+        if (typeof renderAchievementsUI === "function") renderAchievementsUI();
+        if (typeof updateCrownBadge === "function") updateCrownBadge();
+    }
+}
+reconcileAchievementsSilently();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) reconcileAchievementsSilently(); });
+
 function unlockAchievement(id) {
     if (!saveData.achievements) saveData.achievements = [];
     if (persistentAchievements.includes(id) || saveData.achievements.includes(id)) return;

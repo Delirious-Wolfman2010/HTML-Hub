@@ -17,10 +17,10 @@ const TUTORIAL_WORLD = {
         // Stage 3: Gale-Dash Gap
         { x: 2290, y: 350, w: 520, h: 530, style: "parchment" },
 
-        // Stage 4: Stone-Crease Slam & Cracked Floor Chamber
+        // Stage 4: Stone-Crease Slam & Shallow Parchment Alcove (easy to jump right out!)
         { id: "tut_crack_1", x: 2810, y: 350, w: 150, h: 28, style: "cracked" },
         { x: 2960, y: 350, w: 460, h: 530, style: "parchment" },
-        { x: 2770, y: 545, w: 230, h: 340, style: "inkstone" }
+        { x: 2780, y: 445, w: 210, h: 435, style: "parchment" }
     ],
     movingPlatforms: [],
     updrafts: [
@@ -37,7 +37,7 @@ const TUTORIAL_WORLD = {
         { id: "slam", x: 2510, y: 295, color: "#b8332a" }
     ],
     goldSeals: [
-        { id: 1, x: 2885, y: 490 }
+        { id: 1, x: 2885, y: 405 }
     ],
     enemies: [
         { type: "blot", x: 2670, y: 332, minX: 2580, maxX: 2780, vx: 1.4, alive: true, flatTimer: 0 }
@@ -61,6 +61,13 @@ function dismissTutorialPopup() {
     window.tutPopup = null;
     playSfx("fold");
     return true;
+}
+
+function getActForPosition(x, y) {
+    if (x >= 8350) return 4;
+    if (x >= 6350 && y < 220) return 3;
+    if (x >= 4450) return 2;
+    return 1;
 }
 
 function triggerActBanner(actNum) {
@@ -296,15 +303,33 @@ function drawTutorialAndActOverlays(w, h) {
         }
     }
 
-    // 2. Game-pausing Tutorial Move Explanation Popup
+    // 2. Game-pausing Tutorial Move Explanation Popup (auto-wrapped to fit cleanly inside box)
     if (window.tutPopup) {
         const pop = window.tutPopup;
         ctx.save();
         ctx.fillStyle = "rgba(22, 17, 13, 0.68)";
         ctx.fillRect(0, 0, w, h);
 
-        const pw = Math.min(w - 48, 560);
-        const ph = 235;
+        const pw = Math.min(w - 40, 610);
+        const maxTextW = pw - 72;
+        ctx.font = "15px system-ui, sans-serif";
+        const wrappedLines = [];
+        for (const para of pop.lines) {
+            const words = para.split(" ");
+            let cur = "";
+            for (const word of words) {
+                const test = cur ? cur + " " + word : word;
+                if (ctx.measureText(test).width <= maxTextW) {
+                    cur = test;
+                } else {
+                    if (cur) wrappedLines.push(cur);
+                    cur = word;
+                }
+            }
+            if (cur) wrappedLines.push(cur);
+        }
+
+        const ph = Math.max(230, 158 + wrappedLines.length * 25);
         const px = w / 2 - pw / 2;
         const py = h / 2 - ph / 2;
 
@@ -334,12 +359,12 @@ function drawTutorialAndActOverlays(w, h) {
 
         ctx.fillStyle = "#3b3026";
         ctx.font = "15px system-ui, sans-serif";
-        pop.lines.forEach((line, i) => {
-            ctx.fillText(line, w / 2, py + 108 + i * 26);
+        wrappedLines.forEach((line, i) => {
+            ctx.fillText(line, w / 2, py + 108 + i * 25);
         });
 
         // Continue pill button
-        const bw = 210, bh = 36, bx = w / 2 - bw / 2, by = py + ph - 52;
+        const bw = 220, bh = 36, bx = w / 2 - bw / 2, by = py + ph - 50;
         ctx.fillStyle = "#b8332a";
         ctx.beginPath();
         ctx.roundRect(bx, by, bw, bh, 8);

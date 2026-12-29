@@ -18,7 +18,7 @@ const I18N = {
             guard1: "Citadel Guard: Beware! The Ink Shogun awaits just beyond these crimson gates."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["The Folded Realm Restored", "When the Ink Shogun’s dark tide threatened to blot out every page of the realm, {NAME} mastered the three Ancient Scrolls and gathered all 15 Gold Seals.", "With the Crimson Citadel cleansed, golden light once again shines across the folded peaks and paper valleys. Thank you for playing INKBOUND!", "Press Space or Enter to continue exploring."]
+        creditsLines: ["The Folded Realm Restored", "When the Ink Shogun’s dark tide threatened to blot out every page of the realm, {NAME} mastered the three Ancient Scrolls and gathered all 20 Gold Seals.", "With the Crimson Citadel cleansed, golden light once again shines across the folded peaks and paper valleys. Thank you for playing INKBOUND!", "Press Space or Enter to continue exploring."]
     },
     es: {
         confirmReset: "¿Confirmar Reinicio?",
@@ -39,7 +39,7 @@ const I18N = {
             guard1: "Guardia de la Ciudadela: ¡Cuidado! El Shogún de Tinta aguarda tras estas puertas carmesíes."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["El Reino Plegado Restaurado", "Cuando la marea oscura del Shogún de Tinta amenazó con borrar cada página del mundo, {NAME} dominó los tres Pergaminos Antiguos y reunió los 15 Sellos de Oro.", "Con la Ciudadela Carmesí purificada, la luz dorada vuelve a brillar sobre los valles de papel. ¡Gracias por jugar a INKBOUND!", "Pulsa Espacio o Enter para seguir explorando."]
+        creditsLines: ["El Reino Plegado Restaurado", "Cuando la marea oscura del Shogún de Tinta amenazó con borrar cada página del mundo, {NAME} dominó los tres Pergaminos Antiguos y reunió los 20 Sellos de Oro.", "Con la Ciudadela Carmesí purificada, la luz dorada vuelve a brillar sobre los valles de papel. ¡Gracias por jugar a INKBOUND!", "Pulsa Espacio o Enter para seguir explorando."]
     },
     de: {
         confirmReset: "Zurücksetzen bestätigen?",
@@ -60,7 +60,7 @@ const I18N = {
             guard1: "Zitadellenwache: Vorsicht! Hinter diesen purpurnen Toren wartet der Tinten-Shogun."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Das Gefaltete Reich ist Gerettet", "Als die dunkle Flut des Tinten-Shoguns jede Seite der Welt zu verschlingen drohte, meisterte {NAME} die drei Uralten Schriftrollen und vereinte alle 15 Goldsiegel.", "Nun da die Purpur-Zitadelle gereinigt ist, strahlt wieder goldenes Licht über die Papiergipfel. Danke fürs Spielen von INKBOUND!", "Drücke Leertaste oder Enter, um weiter zu erkunden."]
+        creditsLines: ["Das Gefaltete Reich ist Gerettet", "Als die dunkle Flut des Tinten-Shoguns jede Seite der Welt zu verschlingen drohte, meisterte {NAME} die drei Uralten Schriftrollen und vereinte alle 20 Goldsiegel.", "Nun da die Purpur-Zitadelle gereinigt ist, strahlt wieder goldenes Licht über die Papiergipfel. Danke fürs Spielen von INKBOUND!", "Drücke Leertaste oder Enter, um weiter zu erkunden."]
     },
     nl: {
         confirmReset: "Reset Bevestigen?",
@@ -81,7 +81,7 @@ const I18N = {
             guard1: "Citadelwachter: Pas op! De Inkt-Shogun wacht achter deze karmozijnen poorten."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Het Gevouwen Rijk Hersteld", "Toen de duistere vloed van de Inkt-Shogun elke bladzijde dreigde uit te wissen, beheerste {NAME} de drie Oude Rollen en verzamelde alle 15 Gouden Zegels.", "Nu de Karmozijnen Citadel is gezuiverd, schijnt het gouden licht weer over de papieren valleien. Bedankt voor het spelen van INKBOUND!", "Druk op Spatie of Enter om verder te verkennen."]
+        creditsLines: ["Het Gevouwen Rijk Hersteld", "Toen de duistere vloed van de Inkt-Shogun elke bladzijde dreigde uit te wissen, beheerste {NAME} de drie Oude Rollen en verzamelde alle 20 Gouden Zegels.", "Nu de Karmozijnen Citadel is gezuiverd, schijnt het gouden licht weer over de papieren valleien. Bedankt voor het spelen van INKBOUND!", "Druk op Spatie of Enter om verder te verkennen."]
     },
     pt: {
         confirmReset: "Confirmar Reinício?",
@@ -102,7 +102,7 @@ const I18N = {
             guard1: "Guarda da Cidadela: Cuidado! O Xogum da Tinta aguarda além destes portões carmesins."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["O Reino Dobrado Restaurado", "Quando a maré sombria do Xogum da Tinta ameaçou apagar cada página do mundo, {NAME} dominou os três Pergaminhos Antigos e reuniu os 15 Selos de Ouro.", "Com a Cidadela Carmesim purificada, a luz dourada volta a brilhar sobre os vales de papel. Obrigado por jogar INKBOUND!", "Pressione Espaço ou Enter para continuar explorando."]
+        creditsLines: ["O Reino Dobrado Restaurado", "Quando a maré sombria do Xogum da Tinta ameaçou apagar cada página do mundo, {NAME} dominou os três Pergaminhos Antigos e reuniu os 20 Selos de Ouro.", "Com a Cidadela Carmesim purificada, a luz dourada volta a brilhar sobre os vales de papel. Obrigado por jogar INKBOUND!", "Pressione Espaço ou Enter para continuar explorando."]
     },
     fr: {
         confirmReset: "Confirmer la Réinitialisation ?",
@@ -123,7 +123,7 @@ const I18N = {
             guard1: "Garde de la Citadelle : Prends garde ! Le Shogun d’Encre t’attend derrière ces portes."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Le Royaume Plié Restauré", "Alors que la marée noire du Shogun d’Encre menaçait d’effacer chaque page du monde, {NAME} a maîtrisé les trois Parchemins Anciens et réuni les 15 Sceaux d’Or.", "La Citadelle Pourpre purifiée, une lumière dorée baigne à nouveau les vallées de papier. Merci d’avoir joué à INKBOUND !", "Appuyez sur Espace ou Entrée pour continuer l’exploration."]
+        creditsLines: ["Le Royaume Plié Restauré", "Alors que la marée noire du Shogun d’Encre menaçait d’effacer chaque page du monde, {NAME} a maîtrisé les trois Parchemins Anciens et réuni les 20 Sceaux d’Or.", "La Citadelle Pourpre purifiée, une lumière dorée baigne à nouveau les vallées de papier. Merci d’avoir joué à INKBOUND !", "Appuyez sur Espace ou Entrée pour continuer l’exploration."]
     },
     it: {
         confirmReset: "Confermi il Reset?",
@@ -144,7 +144,7 @@ const I18N = {
             guard1: "Guardia della Cittadella: Attento! Lo Shogun d’Inchiostro attende oltre queste porte."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Il Regno Piegato Restaurato", "Quando l’onda oscura dello Shogun d’Inchiostro minacciava di cancellare ogni pagina del mondo, {NAME} ha padroneggiato le tre Antiche Pergamene e riunito i 15 Sigilli d’Oro.", "Purificata la Cittadella Cremisi, la luce dorata torna a splendere sulle valli di carta. Grazie per aver giocato a INKBOUND!", "Premi Spazio o Invio per continuare a esplorare."]
+        creditsLines: ["Il Regno Piegato Restaurato", "Quando l’onda oscura dello Shogun d’Inchiostro minacciava di cancellare ogni pagina del mondo, {NAME} ha padroneggiato le tre Antiche Pergamene e riunito i 20 Sigilli d’Oro.", "Purificata la Cittadella Cremisi, la luce dorata torna a splendere sulle valli di carta. Grazie per aver giocato a INKBOUND!", "Premi Spazio o Invio per continuare a esplorare."]
     },
     tr: {
         confirmReset: "Sıfırlamayı Onayla?",
@@ -165,7 +165,7 @@ const I18N = {
             guard1: "Kale Muhafızı: Dikkat et! Mürekkep Şogunu bu kızıl kapıların ardında bekliyor."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Katlanmış Diyar Kurtarıldı", "Mürekkep Şogunu’nun karanlık dalgası dünyanın her sayfasını silmekle tehdit ederken, {NAME} üç Kadim Parşömen’de ustalaştı ve 15 Altın Mührün tamamını topladı.", "Kızıl Kale arındırıldı ve altın ışık yeniden kağıt vadilerin üzerine doğdu. INKBOUND oynadığınız için teşekkürler!", "Keşfetmeye devam etmek için Boşluk veya Enter tuşuna basın."]
+        creditsLines: ["Katlanmış Diyar Kurtarıldı", "Mürekkep Şogunu’nun karanlık dalgası dünyanın her sayfasını silmekle tehdit ederken, {NAME} üç Kadim Parşömen’de ustalaştı ve 20 Altın Mührün tamamını topladı.", "Kızıl Kale arındırıldı ve altın ışık yeniden kağıt vadilerin üzerine doğdu. INKBOUND oynadığınız için teşekkürler!", "Keşfetmeye devam etmek için Boşluk veya Enter tuşuna basın."]
     },
     ru: {
         confirmReset: "Подтвердить Сброс?",
@@ -186,7 +186,7 @@ const I18N = {
             guard1: "Страж Цитадели: Осторожно! За этими багровыми вратами ждёт Сёгун Туши."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["Сложенный Мир Восстановлен", "Когда тёмный прилив Сёгуна Туши грозил поглотить каждую страницу мира, {NAME} овладел тремя Древними Свитками и собрал все 15 Золотых Печатей.", "Багровая Цитадель очищена, и золотой свет вновь озаряет бумажные долины. Спасибо за игру в INKBOUND!", "Нажмите Пробел или Enter, чтобы продолжить исследование."]
+        creditsLines: ["Сложенный Мир Восстановлен", "Когда тёмный прилив Сёгуна Туши грозил поглотить каждую страницу мира, {NAME} овладел тремя Древними Свитками и собрал все 20 Золотых Печатей.", "Багровая Цитадель очищена, и золотой свет вновь озаряет бумажные долины. Спасибо за игру в INKBOUND!", "Нажмите Пробел или Enter, чтобы продолжить исследование."]
     },
     ko: {
         confirmReset: "초기화할까요?",
@@ -207,7 +207,7 @@ const I18N = {
             guard1: "성채 수비병: 조심하세요! 이 진홍빛 성문 너머에 먹물 쇼군이 기다리고 있습니다."
         },
         creditsTitle: "INKBOUND",
-        creditsLines: ["되살아난 종이접기 왕국", "먹물 쇼군의 어두운 물결이 세상의 모든 페이지를 뒤덮으려 할 때, {NAME}님은 세 개의 고대 두루마리를 깨우치고 15개의 황금 인장을 모두 모았습니다.", "진홍빛 성채가 정화되고 종이 계곡 위로 다시 황금빛이 비춥니다. INKBOUND를 플레이해 주셔서 감사합니다!", "계속 탐험하려면 Space 또는 Enter 키를 누르세요."]
+        creditsLines: ["되살아난 종이접기 왕국", "먹물 쇼군의 어두운 물결이 세상의 모든 페이지를 뒤덮으려 할 때, {NAME}님은 세 개의 고대 두루마리를 깨우치고 20개의 황금 인장을 모두 모았습니다.", "진홍빛 성채가 정화되고 종이 계곡 위로 다시 황금빛이 비춥니다. INKBOUND를 플레이해 주셔서 감사합니다!", "계속 탐험하려면 Space 또는 Enter 키를 누르세요."]
     },
     ja: {
         confirmReset: "本当にリセットしますか？",
@@ -271,7 +271,7 @@ const EXTRA_I18N = {
             heavy_metal: ["Heavy Metal Origami", "Master the Stone-Crease Slam scroll."],
             now_you_see_me: ["Now You See Me", "Learn the Gale-Dash technique."],
             no_gravity: ["Gravity? Never Heard of Her", "Collect all 3 ancient ability scrolls."],
-            seal_team: ["Seal Team 15", "Gather all 15 Gold Seals hidden across the world."],
+            seal_team: ["Seal Team 20", "Gather all 20 Gold Seals hidden across the world."],
             shogun_slayer: ["Shogun’s Worst Nightmare", "Defeat the Ink Shogun in the Crimson Citadel."],
             void_tourist: ["Void Tourist", "Take an unplanned sightseeing trip into the abyss."],
             secret_konami: ["Up, Up, Down, Down...", "Enter the legendary code to don the Golden Master Robe."],
@@ -281,7 +281,7 @@ const EXTRA_I18N = {
             secret_sky: ["Sky-High Signature", "Ascend to the highest floating paper island in the Celestial Realm."],
             secret_all_deaths: ["Equal Opportunity Victim", "Get defeated by every enemy type in the realm (Blot, Spiky, Wasp, and the Ink Shogun)."],
             ink_exterminator: ["Ink Exterminator", "Flatten 25 ink creatures across the realm."],
-            master_speedster: ["Origami Windrunner", "Complete a full 15-Seal run in under 75 seconds."],
+            master_speedster: ["Origami Windrunner", "Complete a full 20-Seal run in under 75 seconds."],
             secret_shogun_rematch: ["Glutton for Ink", "Respawn the Ink Shogun at least 3 times at the Celestial Rematch Shrine."],
             secret_thousand_folds: ["Thousand-Fold Pilgrim", "Perform 500 jumps across your folded paper journey."]
         }
@@ -303,7 +303,7 @@ const EXTRA_I18N = {
             heavy_metal: ["Origami Métal Lourd", "Maîtrisez le parchemin de Frappe Brise-Pierre."],
             now_you_see_me: ["Maintenant Tu Me Vois", "Apprenez la technique de la Ruée d’Origami."],
             no_gravity: ["La Gravité ? Connais Pas", "Récupérez les 3 parchemins de techniques anciennes."],
-            seal_team: ["Escouade des 15 Sceaux", "Rassemblez les 15 Sceaux d’Or cachés dans le monde."],
+            seal_team: ["Escouade des 15 Sceaux", "Rassemblez les 20 Sceaux d’Or cachés dans le monde."],
             shogun_slayer: ["Le Pire Cauchemar du Shogun", "Battez le Shogun d’Encre dans la Citadelle Cramoisie."],
             void_tourist: ["Touriste du Néant", "Faites une excursion imprévue dans l’abîme."],
             secret_konami: ["Haut, Haut, Bas, Bas...", "Entrez le code légendaire pour revêtir la Robe Dorée."],
@@ -335,7 +335,7 @@ const EXTRA_I18N = {
             heavy_metal: ["Origami Heavy Metal", "Padroneggia la pergamena dello Schianto Spaccapietra."],
             now_you_see_me: ["Ora Mi Vedi", "Impara la tecnica dello Scatto d’Origami."],
             no_gravity: ["Gravità? Mai Sentita", "Raccogli tutte e 3 le antiche pergamene abilità."],
-            seal_team: ["Squadra Sigilli 15", "Raccogli tutti i 15 Sigilli d’Oro nascosti nel mondo."],
+            seal_team: ["Squadra Sigilli 15", "Raccogli tutti i 20 Sigilli d’Oro nascosti nel mondo."],
             shogun_slayer: ["Il Peggior Incubo dello Shogun", "Sconfiggi lo Shogun d’Inchiostro nella Cittadella Cremisi."],
             void_tourist: ["Turista del Vuoto", "Fai una gita non programmata nell’abisso."],
             secret_konami: ["Su, Su, Giù, Giù...", "Inserisci il codice leggendario per indossare la Veste Dorata."],
@@ -409,7 +409,7 @@ const EXTRA_I18N = {
             secret_sky: ["Himmelhohe Signatur", "Steige zur höchsten schwebenden Papierinsel im Himmelsreich auf."],
             secret_all_deaths: ["Chancengleiches Opfer", "Werde von jedem Gegnertyp im Reich besiegt (Klecks, Stachler, Wespe und Tinten-Shogun)."],
             ink_exterminator: ["Tinten-Kammerjäger", "Plätte 25 Tintenkreaturen im gesamten Reich."],
-            master_speedster: ["Origami-Windläufer", "Schließe einen kompletten 15-Siegel-Lauf in unter 75 Sekunden ab."],
+            master_speedster: ["Origami-Windläufer", "Schließe einen kompletten 20-Siegel-Lauf in unter 75 Sekunden ab."],
             secret_shogun_rematch: ["Unersättlich nach Tinte", "Beschwöre den Tinten-Shogun mindestens 3-mal am Himmlischen Rückkampf-Schrein neu."],
             secret_thousand_folds: ["Pilger der Tausend Falten", "Führe 500 Sprünge auf deiner Papierreise aus."]
         }
@@ -431,7 +431,7 @@ const EXTRA_I18N = {
             heavy_metal: ["Origami Heavy Metal", "Domina el pergamino del Golpe Rompepiedras."],
             now_you_see_me: ["Ahora Me Ves", "Aprende la técnica del Impulso Origami."],
             no_gravity: ["¿Gravedad? Ni Idea", "Consigue los 3 pergaminos de habilidades ancestrales."],
-            seal_team: ["Equipo Sello 15", "Reúne los 15 Sellos de Oro ocultos por el mundo."],
+            seal_team: ["Equipo Sello 15", "Reúne los 20 Sellos de Oro ocultos por el mundo."],
             shogun_slayer: ["La Peor Pesadilla del Shogún", "Derrota al Shogún de Tinta en la Ciudadela Carmesí."],
             void_tourist: ["Turista del Vacío", "Haz una excursión no planeada hacia el abismo."],
             secret_konami: ["Arriba, Arriba, Abajo, Abajo...", "Introduce el código legendario para vestir la Túnica Dorada."],
@@ -463,7 +463,7 @@ const EXTRA_I18N = {
             heavy_metal: ["Тяжёлый Металл Оригами", "Освойте свиток Каменного Удара."],
             now_you_see_me: ["Теперь Ты Меня Видишь", "Изучите технику Рывка Оригами."],
             no_gravity: ["Гравитация? Не Слышал", "Соберите все 3 древних свитка способностей."],
-            seal_team: ["Отряд Печатей 15", "Соберите все 15 Золотых Печатей, спрятанных в мире."],
+            seal_team: ["Отряд Печатей 15", "Соберите все 20 Золотых Печатей, спрятанных в мире."],
             shogun_slayer: ["Худший Кошмар Сёгуна", "Победите Сёгуна Туши в Багровой Цитадели."],
             void_tourist: ["Турист Бездны", "Совершите незапланированную экскурсию в пропасть."],
             secret_konami: ["Вверх, Вверх, Вниз, Вниз...", "Введите легендарный код, чтобы надеть Золотое Одеяние Мастера."],
@@ -495,7 +495,7 @@ const EXTRA_I18N = {
             heavy_metal: ["Origami Heavy Metal", "Domine o pergaminho do Impacto Quebra-Pedra."],
             now_you_see_me: ["Agora Você Me Vê", "Aprenda a técnica do Impulso de Origami."],
             no_gravity: ["Gravidade? Nunca Ouvi Falar", "Colete todos os 3 pergaminhos de habilidades ancestrais."],
-            seal_team: ["Equipe Selo 15", "Reúna todos os 15 Selos de Ouro escondidos pelo mundo."],
+            seal_team: ["Equipe Selo 15", "Reúna todos os 20 Selos de Ouro escondidos pelo mundo."],
             shogun_slayer: ["O Pior Pesadelo do Xogum", "Derrote o Xogum da Tinta na Cidadela Carmesim."],
             void_tourist: ["Turista do Abismo", "Faça um passeio não planejado direto para o abismo."],
             secret_konami: ["Cima, Cima, Baixo, Baixo...", "Digite o código lendário para vestir o Manto Dourado."],
@@ -527,7 +527,7 @@ const EXTRA_I18N = {
             heavy_metal: ["ヘヴィメタル折り紙", "石割りの急降下巻物を習得する。"],
             now_you_see_me: ["神出鬼没", "折り紙疾風駆けの技を習得する。"],
             no_gravity: ["重力？聞いたことないね", "3つの古代の巻物をすべて集める。"],
-            seal_team: ["シールチーム15", "世界中に隠された15個の金の印章をすべて集める。"],
+            seal_team: ["シールチーム15", "世界中に隠された20個の金の印章をすべて集める。"],
             shogun_slayer: ["墨将軍の最悪の悪夢", "紅蓮の城塞で墨将軍を打ち倒す。"],
             void_tourist: ["奈落の観光客", "予定外の奈落観光ツアーへ旅立つ。"],
             secret_konami: ["上、上、下、下…", "伝説のコマンドを入力し、黄金の達人装束を纏う。"],
@@ -537,7 +537,7 @@ const EXTRA_I18N = {
             secret_sky: ["天空のサイン", "天上の折り紙界で最も高い浮島へ昇りつめる。"],
             secret_all_deaths: ["平等なる犠牲者", "王国中の全種類の敵（墨玉・トゲ・ハチ・墨将軍）に倒される。"],
             ink_exterminator: ["墨の掃討者", "墨の魔物を合計25体踏みつぶす。"],
-            master_speedster: ["折り紙の風走り", "15個の金の印章をすべて集めて75秒以内にクリアする。"],
+            master_speedster: ["折り紙の風走り", "20個の金の印章をすべて集めて75秒以内にクリアする。"],
             secret_shogun_rematch: ["墨将軍への執着", "天空の再戦の祠で墨将軍を3回以上復活させる。"],
             secret_thousand_folds: ["千折りの巡礼者", "折り紙の世界で累計500回ジャンプする。"]
         }
@@ -559,7 +559,7 @@ const EXTRA_I18N = {
             heavy_metal: ["重金属折纸", "掌握碎石下砸卷轴。"],
             now_you_see_me: ["神出鬼没", "学会折纸疾风冲刺技巧。"],
             no_gravity: ["重力？没听说过", "集齐全部3卷古老能力卷轴。"],
-            seal_team: ["15印章特遣队", "收集隐藏在世界各地的全部15枚金印章。"],
+            seal_team: ["20印章特遣队", "收集隐藏在世界各地的全部15枚金印章。"],
             shogun_slayer: ["墨将军的噩梦", "在绯红要塞击败墨将军。"],
             void_tourist: ["深渊观光客", "来一场计划之外的深渊坠落观光。"],
             secret_konami: ["上上下下左右左右…", "输入传说秘籍，披上黄金宗师长袍。"],
@@ -591,7 +591,7 @@ const EXTRA_I18N = {
             heavy_metal: ["헤비메탈 종이접기", "바위깨기 내려찍기 두루마리를 통달하세요."],
             now_you_see_me: ["동에 번쩍 서에 번쩍", "종이 질풍 돌진 기술을 배우세요."],
             no_gravity: ["중력? 그게 뭐죠?", "3개의 고대 능력 두루마리를 모두 모으세요."],
-            seal_team: ["실 팀 15", "세계 곳곳에 숨겨진 15개의 황금 인장을 모두 모으세요."],
+            seal_team: ["실 팀 15", "세계 곳곳에 숨겨진 20개의 황금 인장을 모두 모으세요."],
             shogun_slayer: ["먹물 쇼군의 최악의 악몽", "진홍빛 성채에서 먹물 쇼군을 물리치세요."],
             void_tourist: ["심연 관광객", "계획에 없던 심연 추락 관광을 떠나세요."],
             secret_konami: ["위, 위, 아래, 아래...", "전설의 커맨드를 입력해 황금 대가 로브를 걸치세요."],
@@ -601,7 +601,7 @@ const EXTRA_I18N = {
             secret_sky: ["하늘 끝 서명", "천상의 종이 세계에서 가장 높은 부유섬에 오르세요."],
             secret_all_deaths: ["기회균등 피해자", "왕국의 모든 적 유형(먹물, 가시, 말벌, 먹물 쇼군)에게 패배하세요."],
             ink_exterminator: ["먹물 소탕자", "왕국 전역에서 먹물 생물 25마리를 밟아 처치하세요."],
-            master_speedster: ["종이접기 바람질주자", "75초 이내에 15개의 황금 인장을 모두 모아 완주하세요."],
+            master_speedster: ["종이접기 바람질주자", "75초 이내에 20개의 황금 인장을 모두 모아 완주하세요."],
             secret_shogun_rematch: ["먹물 쇼군 중독자", "천상 재대결 성소에서 먹물 쇼군을 최소 3번 다시 소환하세요."],
             secret_thousand_folds: ["천 번 접힌 순례자", "종이 여정 동안 누적 500회 점프하세요."]
         }
@@ -633,7 +633,7 @@ const EXTRA_I18N = {
             secret_sky: ["Gökyüzü İmzası", "Göksel Kağıt Diyarı’ndaki en yüksek uçan adaya çık."],
             secret_all_deaths: ["Eşit Fırsat Kurbanı", "Diyardaki her düşman türüne (Leke, Dikenli, Eşek Arısı ve Mürekkep Şogunu) yenil."],
             ink_exterminator: ["Mürekkep Avcısı", "Diyar genelinde 25 mürekkep yaratığını ez."],
-            master_speedster: ["Origami Rüzgâr Koşucusu", "15 Altın Mührün tamamını 75 saniyenin altında toplayarak oyunu bitir."],
+            master_speedster: ["Origami Rüzgâr Koşucusu", "20 Altın Mührün tamamını 75 saniyenin altında toplayarak oyunu bitir."],
             secret_shogun_rematch: ["Mürekkep Tutkunu", "Göksel Rövanş Tapınağı’nda Mürekkep Şogunu’nu en az 3 kez yeniden canlandır."],
             secret_thousand_folds: ["Bin Katlı Gezgin", "Kağıt yolculuğun boyunca toplam 500 zıplama yap."]
         }
