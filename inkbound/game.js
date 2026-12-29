@@ -286,6 +286,8 @@ window.addEventListener('keydown', e => {
         konamiIdx = konamiSteps[0].includes(e.code) ? 1 : 0;
     }
     if (!isPlaying) return;
+    if (window.actTitleCard && window.actTitleCard.timer > 0) { window.actTitleCard.timer--; if (window.actTitleCard.timer <= 0) window.actTitleCard = null; return; }
+    if (window.tutPopup) return;
     if (showCredits) {
         if (e.code === 'KeyR' || e.code === 'KeyM' || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape' || isActionKey('respawn', e.code)) {
             showCredits = false; playSfx('shrine');
@@ -695,7 +697,13 @@ function update() {
     else if (player.x >= 6350 && player.y < 220) newRegion = 'cloud';
     else if (player.x >= 4450) newRegion = 'inkwell';
     else if (player.x >= 2050) newRegion = 'bamboo';
-    if (newRegion !== currentRegion) { currentRegion = newRegion; showBanner(I18N[currentLang].regions[newRegion], 180); }
+    if (newRegion !== currentRegion) {
+        currentRegion = newRegion;
+        if (newRegion === "inkwell") triggerActBanner(2);
+        else if (newRegion === "cloud") triggerActBanner(3);
+        else if (newRegion === "citadel") triggerActBanner(4);
+        else showBanner(I18N[currentLang].regions[newRegion], 180);
+    }
 
     for (const s of shrines) {
         if (Math.hypot(player.x - s.x, player.y - (s.y - 30)) < 48 && saveData.activeShrine !== s.id) {
@@ -709,14 +717,26 @@ function update() {
     for (const sc of scrolls) {
         if (Math.hypot(player.x - sc.x, player.y - sc.y) < 42) {
             if (sc.id === 'glide' && !saveData.canGlide) {
-                saveData.canGlide = true; unlockAchievement('frequent_flyer'); persistSave(); playSfx('shrine');
-                spawnParticles(sc.x, sc.y, '#2b8a78', 25, 5); showBanner(I18N[currentLang].abilities.glide, 280);
+                saveData.canGlide = true; if (!window.isTutorialLevel) unlockAchievement('frequent_flyer'); persistSave(); playSfx('shrine');
+                spawnParticles(sc.x, sc.y, '#2b8a78', 25, 5);
+                if (window.isTutorialLevel) {
+                    const jk = (keybinds.jump || ["Space"])[0].replace("Key", "").replace("Arrow", "");
+                    showTutorialPopup("ABILITY UNLOCKED • 1 OF 3", "Wind-Dart Glider", ["Jump into the air with [" + jk + "], then HOLD [" + jk + "] to open your paper wings.", "Glide slowly across wide chasms and catch rising wind currents", "to soar high above obstacles!"]);
+                } else showBanner(I18N[currentLang].abilities.glide, 280);
             } else if (sc.id === 'slam' && !saveData.canSlam) {
-                saveData.canSlam = true; unlockAchievement('heavy_metal'); persistSave(); playSfx('shrine');
-                spawnParticles(sc.x, sc.y, '#b8332a', 25, 5); showBanner(I18N[currentLang].abilities.slam, 280);
+                saveData.canSlam = true; if (!window.isTutorialLevel) unlockAchievement('heavy_metal'); persistSave(); playSfx('shrine');
+                spawnParticles(sc.x, sc.y, '#b8332a', 25, 5);
+                if (window.isTutorialLevel) {
+                    const sk = (keybinds.slam || ["KeyS"])[0].replace("Key", "").replace("Arrow", "");
+                    showTutorialPopup("ABILITY UNLOCKED • 3 OF 3", "Stone-Crease Slam", ["While airborne, press [" + sk + "] to drop straight down like folded stone.", "Slamming crushes Ink Blots on impact and shatters cracked", "parchment floors to uncover hidden Gold Seals!"]);
+                } else showBanner(I18N[currentLang].abilities.slam, 280);
             } else if (sc.id === 'dash' && !saveData.canDash) {
-                saveData.canDash = true; unlockAchievement('now_you_see_me'); persistSave(); playSfx('shrine');
-                spawnParticles(sc.x, sc.y, '#d49b35', 25, 5); showBanner(I18N[currentLang].abilities.dash, 280);
+                saveData.canDash = true; if (!window.isTutorialLevel) unlockAchievement('now_you_see_me'); persistSave(); playSfx('shrine');
+                spawnParticles(sc.x, sc.y, '#d49b35', 25, 5);
+                if (window.isTutorialLevel) {
+                    const dk = (keybinds.dash || ["KeyQ"])[0].replace("Key", "").replace("ShiftLeft", "SHIFT");
+                    showTutorialPopup("ABILITY UNLOCKED • 2 OF 3", "Gale-Dash (Wind-Falcon)", ["Press [" + dk + "] on the ground or in mid-air to fold into a Wind-Falcon.", "You will burst forward horizontally with brief speed—", "combine Jump + Glide + Dash to cross huge gaps!"]);
+                } else showBanner(I18N[currentLang].abilities.dash, 280);
             }
             if (saveData.canGlide && saveData.canSlam && saveData.canDash) {
                 unlockAchievement('no_gravity');

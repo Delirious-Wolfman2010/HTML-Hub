@@ -291,7 +291,7 @@ function loop(now = performance.now()) {
 
 document.getElementById('btn-play').addEventListener('click', () => {
     if (!saveData.heroName) { promptHeroName(); return; }
-    playSfx('shrine'); startAmbientMusic(); overlay.classList.add('hidden'); isPlaying = true;
+    playSfx('shrine'); startAmbientMusic(); overlay.classList.add('hidden'); isPlaying = true; if (typeof triggerActBanner === "function") triggerActBanner(1);
 });
 
 let resetArmed = false, resetTimer = null;
@@ -937,3 +937,5 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'ArrowLeft') { e.preventDefault(); btnLorePrev.click(); }
     else if (e.code === 'Escape') { e.preventDefault(); closeLoreCutscene(); }
 });
+
+canvas.addEventListener("pointerdown", () => { if (window.tutPopup) dismissTutorialPopup(); });

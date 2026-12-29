@@ -280,7 +280,7 @@ function draw() {
     }
 
     // Secret 1: Far-Left Multi-Crease Origami Paper Sailboat (x = -640, y = 520)
-    if (-800 <= viewR && -480 >= viewL) {
+    if (!window.isTutorialLevel && -800 <= viewR && -480 >= viewL) {
     ctx.save();
     const by = 520 + Math.sin(time * 2.2) * 4;
     ctx.lineJoin = 'round';
@@ -424,4 +424,5 @@ function draw() {
     }
     ctx.restore();
     drawHudAndMinimap(w, h, inDepths, inCitadel);
+    if (typeof drawTutorialAndActOverlays === "function") drawTutorialAndActOverlays(w, h);
 }
