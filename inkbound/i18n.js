@@ -281,7 +281,7 @@ const EXTRA_I18N = {
             secret_sky: ["Sky-High Signature", "Ascend to the highest floating paper island in the Celestial Realm."],
             secret_all_deaths: ["Equal Opportunity Victim", "Get defeated by every enemy type in the realm (Blot, Spiky, Wasp, and the Ink Shogun)."],
             ink_exterminator: ["Ink Exterminator", "Flatten 25 ink creatures across the realm."],
-            master_speedster: ["Origami Windrunner", "Complete a full 15-Seal run in under 60 seconds."],
+            master_speedster: ["Origami Windrunner", "Complete a full 15-Seal run in under 75 seconds."],
             secret_shogun_rematch: ["Glutton for Ink", "Respawn the Ink Shogun at least 3 times at the Celestial Rematch Shrine."],
             secret_thousand_folds: ["Thousand-Fold Pilgrim", "Perform 500 jumps across your folded paper journey."]
         }
@@ -313,7 +313,7 @@ const EXTRA_I18N = {
             secret_sky: ["Signature Céleste", "Montez jusqu’à la plus haute île flottante du Royaume Céleste."],
             secret_all_deaths: ["Victime Égalitaire", "Soyez vaincu par chaque type d’ennemi du royaume (Tache, Épineux, Guêpe et Shogun d’Encre)."],
             ink_exterminator: ["Exterminateur d’Encre", "Aplatissez 25 créatures d’encre dans le royaume."],
-            master_speedster: ["Coureur du Vent Origami", "Terminez une partie complète aux 15 Sceaux en moins de 60 secondes."],
+            master_speedster: ["Coureur du Vent Origami", "Terminez une partie complète aux 15 Sceaux en moins de 75 secondes."],
             secret_shogun_rematch: ["Insatiable d’Encre", "Faites réapparaître le Shogun d’Encre au moins 3 fois au Sanctuaire de Revanche."],
             secret_thousand_folds: ["Pèlerin aux Mille Plis", "Effectuez 500 sauts au cours de votre voyage de papier."]
         }
@@ -345,7 +345,7 @@ const EXTRA_I18N = {
             secret_sky: ["Firma ad Alta Quota", "Sali sull’isola di carta più alta del Regno Celeste."],
             secret_all_deaths: ["Vittima Pari Opportunità", "Fatti sconfiggere da ogni tipo di nemico del regno (Macchia, Spinoso, Vespa e Shogun d’Inchiostro)."],
             ink_exterminator: ["Sterminatore d’Inchiostro", "Appiattisci 25 creature d’inchiostro nel regno."],
-            master_speedster: ["Corridore del Vento Origami", "Completa una partita con tutti i 15 Sigilli in meno di 60 secondi."],
+            master_speedster: ["Corridore del Vento Origami", "Completa una partita con tutti i 15 Sigilli in meno di 75 secondi."],
             secret_shogun_rematch: ["Goloso d’Inchiostro", "Fai riapparire lo Shogun d’Inchiostro almeno 3 volte al Santuario della Rivincita."],
             secret_thousand_folds: ["Pellegrino dalle Mille Pieghe", "Esegui 500 salti nel tuo viaggio di carta."]
         }
@@ -377,7 +377,7 @@ const EXTRA_I18N = {
             secret_sky: ["Hemelhoge Handtekening", "Stijg op naar het hoogste zwevende papiereiland in het Hemelrijk."],
             secret_all_deaths: ["Slachtoffer van Gelijke Kansen", "Word verslagen door elk vijandtype in het rijk (Vlek, Stekel, Wesp en Inkt-Shogun)."],
             ink_exterminator: ["Inktverdelger", "Plet 25 inktwezens in het rijk."],
-            master_speedster: ["Origami-Windloper", "Voltooi een volledige run met 15 Zegels in minder dan 60 seconden."],
+            master_speedster: ["Origami-Windloper", "Voltooi een volledige run met 15 Zegels in minder dan 75 seconden."],
             secret_shogun_rematch: ["Honger naar Inkt", "Roep de Inkt-Shogun minstens 3 keer opnieuw op bij het Hemelse Altaar."],
             secret_thousand_folds: ["Pelgrim van Duizend Vouwen", "Maak 500 sprongen tijdens je papieren reis."]
         }
@@ -409,7 +409,7 @@ const EXTRA_I18N = {
             secret_sky: ["Himmelhohe Signatur", "Steige zur höchsten schwebenden Papierinsel im Himmelsreich auf."],
             secret_all_deaths: ["Chancengleiches Opfer", "Werde von jedem Gegnertyp im Reich besiegt (Klecks, Stachler, Wespe und Tinten-Shogun)."],
             ink_exterminator: ["Tinten-Kammerjäger", "Plätte 25 Tintenkreaturen im gesamten Reich."],
-            master_speedster: ["Origami-Windläufer", "Schließe einen kompletten 15-Siegel-Lauf in unter 60 Sekunden ab."],
+            master_speedster: ["Origami-Windläufer", "Schließe einen kompletten 15-Siegel-Lauf in unter 75 Sekunden ab."],
             secret_shogun_rematch: ["Unersättlich nach Tinte", "Beschwöre den Tinten-Shogun mindestens 3-mal am Himmlischen Rückkampf-Schrein neu."],
             secret_thousand_folds: ["Pilger der Tausend Falten", "Führe 500 Sprünge auf deiner Papierreise aus."]
         }
@@ -441,7 +441,7 @@ const EXTRA_I18N = {
             secret_sky: ["Firma en las Alturas", "Asciende hasta la isla flotante más alta del Reino Celestial."],
             secret_all_deaths: ["Víctima de Igualdad de Oportunidades", "Sé derrotado por cada tipo de enemigo del reino (Mancha, Espinoso, Avispa y Shogún de Tinta)."],
             ink_exterminator: ["Exterminador de Tinta", "Aplasta a 25 criaturas de tinta en todo el reino."],
-            master_speedster: ["Corredor del Viento Origami", "Completa una partida de 15 Sellos en menos de 60 segundos."],
+            master_speedster: ["Corredor del Viento Origami", "Completa una partida de 15 Sellos en menos de 75 segundos."],
             secret_shogun_rematch: ["Glotón de Tinta", "Haz reaparecer al Shogún de Tinta al menos 3 veces en el Santuario de Revancha."],
             secret_thousand_folds: ["Peregrino de los Mil Pliegues", "Realiza 500 saltos a lo largo de tu viaje de papel."]
         }
@@ -473,7 +473,7 @@ const EXTRA_I18N = {
             secret_sky: ["Автограф в Облаках", "Поднимитесь на самый высокий парящий остров Небесного Мира."],
             secret_all_deaths: ["Жертва Равных Возможностей", "Потерпите поражение от каждого вида врагов (Клякса, Шипастый, Оса и Сёгун Туши)."],
             ink_exterminator: ["Истребитель Туши", "Раздавите 25 чернильных существ по всему миру."],
-            master_speedster: ["Бегущий по Ветру Оригами", "Завершите полное прохождение с 15 Печатями быстрее чем за 60 секунд."],
+            master_speedster: ["Бегущий по Ветру Оригами", "Завершите полное прохождение с 15 Печатями быстрее чем за 75 секунд."],
             secret_shogun_rematch: ["Жаждущий Туши", "Призовите Сёгуна Туши заново не менее 3 раз у Небесного Алтаря Реванша."],
             secret_thousand_folds: ["Пилигрим Тысячи Складок", "Совершите 500 прыжков за время вашего бумажного странствия."]
         }
@@ -505,7 +505,7 @@ const EXTRA_I18N = {
             secret_sky: ["Assinatura nas Alturas", "Suba até a ilha flutuante mais alta do Reino Celestial."],
             secret_all_deaths: ["Vítima de Oportunidades Iguais", "Seja derrotado por cada tipo de inimigo do reino (Mancha, Espinhoso, Vespa e Xogum da Tinta)."],
             ink_exterminator: ["Exterminador de Tinta", "Esmague 25 criaturas de tinta pelo reino."],
-            master_speedster: ["Corredor dos Ventos Origami", "Complete uma jornada com os 15 Selos em menos de 60 segundos."],
+            master_speedster: ["Corredor dos Ventos Origami", "Complete uma jornada com os 15 Selos em menos de 75 segundos."],
             secret_shogun_rematch: ["Faminto por Tinta", "Faça o Xogum da Tinta renascer pelo menos 3 vezes no Santuário da Revanche."],
             secret_thousand_folds: ["Peregrino das Mil Dobras", "Realize 500 saltos durante sua jornada de papel."]
         }
@@ -537,7 +537,7 @@ const EXTRA_I18N = {
             secret_sky: ["天空のサイン", "天上の折り紙界で最も高い浮島へ昇りつめる。"],
             secret_all_deaths: ["平等なる犠牲者", "王国中の全種類の敵（墨玉・トゲ・ハチ・墨将軍）に倒される。"],
             ink_exterminator: ["墨の掃討者", "墨の魔物を合計25体踏みつぶす。"],
-            master_speedster: ["折り紙の風走り", "15個の金の印章をすべて集めて60秒以内にクリアする。"],
+            master_speedster: ["折り紙の風走り", "15個の金の印章をすべて集めて75秒以内にクリアする。"],
             secret_shogun_rematch: ["墨将軍への執着", "天空の再戦の祠で墨将軍を3回以上復活させる。"],
             secret_thousand_folds: ["千折りの巡礼者", "折り紙の世界で累計500回ジャンプする。"]
         }
@@ -569,7 +569,7 @@ const EXTRA_I18N = {
             secret_sky: ["云端留名", "登上天界折纸王国最高的浮空纸岛。"],
             secret_all_deaths: ["雨露均沾的受害者", "被王国中每一种敌人（墨团、尖刺怪、黄蜂和墨将军）击败过一次。"],
             ink_exterminator: ["水墨清道夫", "在王国中踩扁25只墨水生物。"],
-            master_speedster: ["折纸御风者", "在60秒内集齐全部15枚金印章并通关。"],
+            master_speedster: ["折纸御风者", "在75秒内集齐全部15枚金印章并通关。"],
             secret_shogun_rematch: ["墨将军狂热者", "在天界再战神龛至少复活墨将军3次。"],
             secret_thousand_folds: ["千折朝圣者", "在折纸旅程中累计跳跃500次。"]
         }
@@ -601,7 +601,7 @@ const EXTRA_I18N = {
             secret_sky: ["하늘 끝 서명", "천상의 종이 세계에서 가장 높은 부유섬에 오르세요."],
             secret_all_deaths: ["기회균등 피해자", "왕국의 모든 적 유형(먹물, 가시, 말벌, 먹물 쇼군)에게 패배하세요."],
             ink_exterminator: ["먹물 소탕자", "왕국 전역에서 먹물 생물 25마리를 밟아 처치하세요."],
-            master_speedster: ["종이접기 바람질주자", "60초 이내에 15개의 황금 인장을 모두 모아 완주하세요."],
+            master_speedster: ["종이접기 바람질주자", "75초 이내에 15개의 황금 인장을 모두 모아 완주하세요."],
             secret_shogun_rematch: ["먹물 쇼군 중독자", "천상 재대결 성소에서 먹물 쇼군을 최소 3번 다시 소환하세요."],
             secret_thousand_folds: ["천 번 접힌 순례자", "종이 여정 동안 누적 500회 점프하세요."]
         }
@@ -633,7 +633,7 @@ const EXTRA_I18N = {
             secret_sky: ["Gökyüzü İmzası", "Göksel Kağıt Diyarı’ndaki en yüksek uçan adaya çık."],
             secret_all_deaths: ["Eşit Fırsat Kurbanı", "Diyardaki her düşman türüne (Leke, Dikenli, Eşek Arısı ve Mürekkep Şogunu) yenil."],
             ink_exterminator: ["Mürekkep Avcısı", "Diyar genelinde 25 mürekkep yaratığını ez."],
-            master_speedster: ["Origami Rüzgâr Koşucusu", "15 Altın Mührün tamamını 60 saniyenin altında toplayarak oyunu bitir."],
+            master_speedster: ["Origami Rüzgâr Koşucusu", "15 Altın Mührün tamamını 75 saniyenin altında toplayarak oyunu bitir."],
             secret_shogun_rematch: ["Mürekkep Tutkunu", "Göksel Rövanş Tapınağı’nda Mürekkep Şogunu’nu en az 3 kez yeniden canlandır."],
             secret_thousand_folds: ["Bin Katlı Gezgin", "Kağıt yolculuğun boyunca toplam 500 zıplama yap."]
         }

@@ -753,7 +753,7 @@ function update() {
                 if (!saveData.runCompleted) {
                     saveData.runCompleted = true;
                     const finalMs = Math.round(saveData.runTimeMs || 0);
-                    if (finalMs > 0 && finalMs < 60000) unlockAchievement('master_speedster');
+                    if (finalMs > 0 && finalMs < 75000) unlockAchievement('master_speedster');
                     if (finalMs > 0 && (bestTimeMs === 0 || finalMs < bestTimeMs)) {
                         bestTimeMs = finalMs;
                         localStorage.setItem('inkbound_best_time', String(bestTimeMs));
