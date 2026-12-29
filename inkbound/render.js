@@ -12,7 +12,7 @@ function draw() {
             p1: [192, 180, 160, 0.32], p2: [170, 158, 138, 0.38], p3: [148, 134, 116, 0.42], p4: [126, 112, 94, 0.40]
         },
         dep: {
-            top: [44, 48, 56], bot: [67, 73, 84], sun: [215, 220, 230, 0.16],
+            top: [34, 38, 48], bot: [56, 63, 76], sun: [252, 254, 255, 0.96],
             p1: [76, 82, 94, 0.34], p2: [62, 68, 78, 0.48], p3: [50, 55, 64, 0.62], p4: [38, 42, 50, 0.76]
         },
         cit: {
@@ -45,8 +45,17 @@ function draw() {
     skyGrad.addColorStop(1, toRgb(scCur.bot));
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
 
+    const sunX = w * 0.72 - camera.x * 0.02, sunY = h * 0.23 - camera.y * 0.015;
+    if (inDepths) {
+        const moonHalo = ctx.createRadialGradient(sunX, sunY, 56, sunX, sunY, 175);
+        moonHalo.addColorStop(0, "rgba(240, 248, 255, 0.34)");
+        moonHalo.addColorStop(0.5, "rgba(210, 230, 255, 0.12)");
+        moonHalo.addColorStop(1, "rgba(210, 230, 255, 0)");
+        ctx.fillStyle = moonHalo;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 175, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = toRgba(scCur.sun);
-    ctx.beginPath(); ctx.arc(w * 0.72 - camera.x * 0.02, h * 0.23 - camera.y * 0.015, 76, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sunX, sunY, 76, 0, Math.PI * 2); ctx.fill();
 
     drawParallaxPeaks(0.04, h * 0.62, 260, toRgba(scCur.p1), 1.1, 290);
     drawParallaxPeaks(0.10, h * 0.71, 185, toRgba(scCur.p2), 2.7, 210);
