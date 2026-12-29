@@ -271,7 +271,7 @@ function respawnAtShrine(isManual = false) {
     player.x = saveData.spawnX; player.y = saveData.spawnY - 20;
     player.vx = 0; player.vy = 0; player.hp = player.maxHp; player.invuln = 40;
     player.gliding = false; player.slamming = false; player.dashTimer = 0;
-    enemies = cloneObj(initialEnemies);
+    enemies = cloneObj(window.isTutorialLevel && typeof TUTORIAL_WORLD !== "undefined" ? TUTORIAL_WORLD.enemies : initialEnemies);
     if (!saveData.bossDefeated) boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
     else if (boss.isRematch) boss.hp = 0;
     spawnParticles(player.x, player.y, '#fdf8ee', 18, 5);
