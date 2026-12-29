@@ -74,8 +74,10 @@ function triggerActBanner(actNum) {
     window.actTitleCard = {
         roman: actData.roman,
         subtitle: actData.subtitle,
-        timer: 120,
-        maxTimer: 120
+        startTime: performance.now(),
+        fadeInMs: 500,
+        holdMs: 2000,
+        fadeOutMs: 600
     };
     playSfx("shrine");
 }
@@ -234,13 +236,20 @@ function drawTutorialWorld(time) {
 }
 
 function drawTutorialAndActOverlays(w, h) {
-    // 1. Fancy 2-second full-screen ACT X title pause card
-    if (window.actTitleCard && window.actTitleCard.timer > 0) {
+    // 1. Non-blocking ACT X title card: 0.5s fade-in -> 2.0s full hold -> 0.6s fade-out
+    if (window.actTitleCard) {
         const card = window.actTitleCard;
-        const progress = 1 - card.timer / card.maxTimer;
-        const fadeIn = Math.min(1, progress * 6);
-        const fadeOut = Math.min(1, (card.timer / 22));
-        const alpha = Math.min(fadeIn, fadeOut);
+        const elapsed = performance.now() - card.startTime;
+        const totalMs = card.fadeInMs + card.holdMs + card.fadeOutMs;
+        if (elapsed >= totalMs) {
+            window.actTitleCard = null;
+        } else {
+        let alpha = 1;
+        if (elapsed < card.fadeInMs) {
+            alpha = Math.max(0, elapsed / card.fadeInMs);
+        } else if (elapsed > card.fadeInMs + card.holdMs) {
+            alpha = Math.max(0, 1 - (elapsed - card.fadeInMs - card.holdMs) / card.fadeOutMs);
+        }
 
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -284,6 +293,7 @@ function drawTutorialAndActOverlays(w, h) {
         ctx.font = "italic 19px Georgia, serif";
         ctx.fillText(card.subtitle, cx, cy + 42);
         ctx.restore();
+        }
     }
 
     // 2. Game-pausing Tutorial Move Explanation Popup

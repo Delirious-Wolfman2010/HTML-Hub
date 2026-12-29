@@ -286,7 +286,6 @@ window.addEventListener('keydown', e => {
         konamiIdx = konamiSteps[0].includes(e.code) ? 1 : 0;
     }
     if (!isPlaying) return;
-    if (window.actTitleCard && window.actTitleCard.timer > 0) { window.actTitleCard.timer--; if (window.actTitleCard.timer <= 0) window.actTitleCard = null; return; }
     if (window.tutPopup) return;
     if (showCredits) {
         if (e.code === 'KeyR' || e.code === 'KeyM' || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape' || isActionKey('respawn', e.code)) {
