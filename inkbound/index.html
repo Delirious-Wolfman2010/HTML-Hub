@@ -1,14 +1,19 @@
 <!DOCTYPE html>
+<!-- bro it is 3:47 am why did i decide to make a whole metroidvania in vanilla html -->
+<!-- if i fail ap world history tomorrow mr henderson is gonna cook me -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- copied this viewport tag from stackoverflow so mobile safari stops zooming in when u tap jump -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Inkbound</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- the main canvas. DO NOT TOUCH THE ID OR EVERYTHING EXPLODES -->
     <canvas id="game"></canvas>
 
+    <!-- mobile buttons i threw together during 4th period lunch -->
     <div id="touch-controls">
         <div class="tc-top">
             <button id="tc-shrine" class="tc-pill" type="button">SHRINE</button>
@@ -25,12 +30,14 @@
         </div>
     </div>
 
+    <!-- title screen overlay -->
     <div id="overlay">
         <div class="title-stamp">
             <h1>INKBOUND</h1>
         </div>
         <p class="subtitle" id="ui-subtitle">An Origami &amp; Ink Adventure</p>
 
+        <!-- 12 languages cuz i spent 2 hours with google translate instead of doing my chem lab -->
         <div class="lang-bar" style="display:grid;grid-template-columns:repeat(4,minmax(112px,1fr));max-width:520px;gap:8px;margin:0 auto 18px;">
             <button class="lang-btn active" data-lang="en">English</button>
             <button class="lang-btn" data-lang="es">Español</button>
@@ -63,6 +70,7 @@
         <p class="copyright-tag">© 2026 StriderTheLiar</p>
     </div>
 
+    <!-- name prompt popup -->
     <div id="name-modal" class="hidden">
         <div class="name-panel">
             <h2 id="name-prompt-title">Hero, what is your name?</h2>
@@ -73,6 +81,7 @@
         </div>
     </div>
 
+    <!-- achievement flex popup -->
     <div id="ach-toast" class="ach-toast hidden">
         <div class="ach-toast-badge">★</div>
         <div class="ach-toast-text">
@@ -82,6 +91,7 @@
         </div>
     </div>
 
+    <!-- settings modal -->
     <div id="options-modal" class="modal-backdrop hidden">
         <div class="modal-panel">
             <h2>Options &amp; Keybinds</h2>
@@ -97,6 +107,7 @@
         </div>
     </div>
 
+    <!-- achievements modal -->
     <div id="achievements-modal" class="modal-backdrop hidden">
         <div class="modal-panel" style="max-width:660px;">
             <h2>Achievements <span id="ach-count" style="font-size:1rem;color:#5c4b3b;"></span></h2>
@@ -108,6 +119,7 @@
         </div>
     </div>
 
+    <!-- leaderboard modal -->
     <div id="leaderboard-modal" class="modal-backdrop hidden">
         <div class="modal-panel" style="max-width:680px;">
             <h2>Origami Leaderboard</h2>
@@ -120,6 +132,7 @@
         </div>
     </div>
 
+    <!-- lore cutscene -->
     <div id="lore-cutscene-modal" class="modal-backdrop hidden">
         <div class="modal-panel lore-panel">
             <div class="lore-header">
@@ -138,6 +151,7 @@
         </div>
     </div>
 
+    <!-- DO NOT CHANGE SCRIPT ORDER OR UNDEFINED ERRORS WILL RAIN FROM THE SKY -->
     <script src="i18n.js"></script>
     <script src="audio.js"></script>
     <script src="acts/act1.js"></script>

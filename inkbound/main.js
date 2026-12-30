@@ -1,3 +1,4 @@
+// main.js - HUD/minimap rendering, fixed-timestep loop, UI modals, touch controls, and leaderboard
 function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     const t = I18N[currentLang] || I18N.en;
     const heroName = (saveData.heroName && saveData.heroName.trim()) ? saveData.heroName.trim() : t.defaultHero;
@@ -10,7 +11,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.strokeStyle = '#b8332a'; ctx.stroke();
     ctx.fillStyle = '#2b2118'; ctx.textAlign = 'left'; ctx.fillText(sealText, 66, 50);
 
-    // Speedrun Timer & Best Time pill beneath the top-left Seal badge
+    // speedrun timer & personal best pill beneath the top-left seal badge
     const runStr = formatSpeedrunTime(saveData.runTimeMs || 0);
     const pbStr = bestTimeMs > 0 ? `  •  PB ${formatSpeedrunTime(bestTimeMs)}` : '';
     const timerText = `⏱ ${runStr}${pbStr}`;
@@ -51,7 +52,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
     ctx.beginPath(); ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // Top-right FPS Tracker pill directly beneath the minimap
+    // top-right FPS readout directly beneath the minimap
     const fpsW = 94, fpsH = 26, fpsX = w - fpsW - 22, fpsY = mmY + mmH + 8;
     ctx.save();
     ctx.fillStyle = 'rgba(253, 248, 238, 0.9)'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.8;
@@ -89,7 +90,7 @@ function drawHudAndMinimap(w, h, inDepths, inCitadel) {
         ctx.fillText(bannerText, w / 2, 113); ctx.restore();
     }
 
-    // Live Interactive Tutorial Coach for new fingerprints during the early meadows trail
+    // prologue banner (legacy inline coach kept disabled in favor of the playable prologue level)
     if (window.isTutorialLevel) {
         ctx.save();
         ctx.fillStyle = "rgba(31, 25, 20, 0.9)"; ctx.strokeStyle = "#d49b35"; ctx.lineWidth = 2;
@@ -264,7 +265,7 @@ function loop(now = performance.now()) {
 
     if (!isPlaying && typeof pollGamepadInput === 'function') pollGamepadInput();
 
-    // Fixed 60Hz physics accumulator so game speed never slows down or speeds up
+    // fixed 60Hz physics accumulator so movement and gravity stay identical across 60Hz/120Hz displays
     physicsAccum += frameDelta;
     let steps = 0;
     while (physicsAccum >= FIXED_STEP_MS && steps < 4) {
@@ -273,7 +274,7 @@ function loop(now = performance.now()) {
         steps++;
     }
 
-    // Skip unnecessary renders if over 120 FPS cap or when static menu overlay is covering the canvas
+    // cap rendering at 120 FPS and throttle redraws while the title overlay covers the canvas
     const sinceLastDraw = now - lastDrawTime;
     if (sinceLastDraw < (1000 / MAX_FPS) - 0.5) return;
     if (!isPlaying && !showCredits && sinceLastDraw < 66) return;
@@ -548,8 +549,7 @@ function renderAchievementsUI() {
 document.getElementById('btn-achievements').onclick = () => { playSfx('fold'); renderAchievementsUI(); achModal.classList.remove('hidden'); };
 document.getElementById('btn-close-ach').onclick = () => { playSfx('fold'); achModal.classList.add('hidden'); };
 
-
-// Mobile & Touch Controls wiring
+// on-screen touch & pointer controls for mobile/tablet devices
 (function initTouchControls() {
     const tc = document.getElementById('touch-controls');
     if (!tc) return;
@@ -585,7 +585,7 @@ document.getElementById('btn-close-ach').onclick = () => { playSfx('fold'); achM
     });
 })();
 
-// Browser Fingerprinting & Deduplicated Speedrun / Mastery Leaderboard
+// FNV-1a canvas + device fingerprint to deduplicate local leaderboard entries
 const LB_STORAGE_KEY = 'inkbound_leaderboard_v1';
 function getBrowserFingerprint() {
     if (window._cachedBrowserFp) return window._cachedBrowserFp;
@@ -719,7 +719,7 @@ if (btnCloseLb && lbModal) btnCloseLb.onclick = () => { playSfx('fold'); lbModal
 if (btnSyncLb) btnSyncLb.onclick = () => { playSfx('seal'); renderLeaderboardUI(); };
 setInterval(() => { if (typeof isPlaying !== 'undefined' && isPlaying) syncLeaderboardEntry(); }, 5000);
 
-// 4-Act Illustrated Origami Lore Cutscene & First-Time Fingerprint Onboarding
+// 4-act illustrated lore modal (delegates to the playable prologue level when tutorial.js is loaded)
 const FP_INTRO_SEEN_KEY = 'inkbound_seen_fp_intro_v1';
 let loreSlideIndex = 0;
 let loreLaunchAfter = false;
@@ -790,7 +790,7 @@ function drawLoreIllustration(slideIdx, now) {
     const w = c.width, h = c.height, t = now * 0.002;
     g.clearRect(0, 0, w, h);
 
-    // Warm parchment sky gradient
+    // warm parchment sky gradient
     const sky = g.createLinearGradient(0, 0, 0, h);
     if (slideIdx === 0) { sky.addColorStop(0, '#f4ede0'); sky.addColorStop(1, '#dfd0b4'); }
     else if (slideIdx === 1) { sky.addColorStop(0, '#fbf5e8'); sky.addColorStop(1, '#edd9b4'); }
@@ -798,18 +798,18 @@ function drawLoreIllustration(slideIdx, now) {
     else { sky.addColorStop(0, '#f6efe2'); sky.addColorStop(1, '#e5d6bc'); }
     g.fillStyle = sky; g.fillRect(0, 0, w, h);
 
-    // Rising sun emblem
+    // rising sun emblem
     g.fillStyle = slideIdx === 0 ? 'rgba(184, 51, 42, 0.72)' : 'rgba(245, 176, 65, 0.65)';
     g.beginPath(); g.arc(w * 0.78, 56, 36, 0, Math.PI * 2); g.fill();
 
-    // Distant folded paper mountains
+    // distant folded paper mountains
     g.fillStyle = 'rgba(148, 134, 116, 0.42)';
     g.beginPath(); g.moveTo(0, h); g.lineTo(130, 88); g.lineTo(270, h); g.closePath(); g.fill();
     g.fillStyle = 'rgba(120, 106, 90, 0.52)';
     g.beginPath(); g.moveTo(190, h); g.lineTo(360, 74); g.lineTo(540, h); g.closePath(); g.fill();
 
     if (slideIdx === 0) {
-        // Act I: Origami Crane soaring over dark Shogun ink wave
+        // act I: origami crane soaring over dark Shogun ink wave
         g.fillStyle = '#261b1c';
         g.beginPath();
         g.moveTo(0, h); g.lineTo(0, 148);
@@ -824,7 +824,7 @@ function drawLoreIllustration(slideIdx, now) {
         g.beginPath(); g.moveTo(12, -4); g.lineTo(-16, -28 + Math.sin(t * 5) * 6); g.lineTo(-6, 0); g.closePath(); g.fill(); g.stroke();
         g.restore();
     } else if (slideIdx === 1) {
-        // Act II: 3 Golden Seals & Crimson Pagoda
+        // act II: 3 golden seals preview
         [155, 310, 465].forEach((sx, i) => {
             const sy = 95 + Math.sin(t * 2.5 + i) * 7;
             g.save(); g.translate(sx, sy);
@@ -836,7 +836,7 @@ function drawLoreIllustration(slideIdx, now) {
             g.restore();
         });
     } else if (slideIdx === 2) {
-        // Act III: Lit Meditation Shrine & Keycap Badges
+        // act III: lit meditation shrine & keycap badges
         g.fillStyle = '#3b2b20'; g.fillRect(175, 92, 10, 68); g.fillRect(156, 154, 48, 8);
         const sy = 76 + Math.sin(t * 2.2) * 4;
         g.fillStyle = 'rgba(245,176,65,0.34)'; g.beginPath(); g.arc(180, sy, 28, 0, Math.PI * 2); g.fill();
@@ -854,7 +854,7 @@ function drawLoreIllustration(slideIdx, now) {
             g.fillText(lbl, kx, 126);
         });
     } else {
-        // Act IV: The 3 Makimono Scrolls side-by-side
+        // act IV: the 3 makimono scrolls side-by-side
         const items = [
             { x: 145, color: '#2b8a78', name: 'GLIDE' },
             { x: 310, color: '#d49b35', name: 'DASH' },

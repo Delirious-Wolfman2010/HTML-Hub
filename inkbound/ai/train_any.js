@@ -1,3 +1,5 @@
+// train_any.js - 8-core Any% TAS speedrun trainer (all 20 Gold Seals + Ink Shogun)
+// seeds a valid run via parallel RRT segment racing, then mutates/splices frames continuously
 const fs = require("fs");
 const os = require("os");
 const vm = require("vm");
@@ -20,6 +22,7 @@ function sealGoal(id, extra = {}) {
     };
 }
 
+// ordered route across Acts I-IV (grabs Seals 13-15 up top before dropping for Seal 12)
 function buildAnyGoals() {
     return [
         // Act I
@@ -101,6 +104,7 @@ function evaluateAny(actions, sharedSim = null) {
     return { ok: false };
 }
 
+// worker loop: alternates random frame mutations with targeted RRT checkpoint re-planning
 if (!isMainThread) {
     const GOALS = buildAnyGoals();
     const evalSim = new InkboundSim();
@@ -181,6 +185,7 @@ if (!isMainThread) {
     return;
 }
 
+// atomic write via temp file + rename so Ctrl+C never corrupts replay_any.js
 function saveBestAny(res) {
     const out = {
         category: "Any% (All 20 Seals + Shogun)",

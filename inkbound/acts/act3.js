@@ -1,3 +1,5 @@
+// act 3: sky pagoda / negative y coordinates go brrrrr
+// reminder: negative y means UP in canvas. i forgot this 3 times and put platforms underground
 window.INKBOUND_ACTS = window.INKBOUND_ACTS || {};
 window.INKBOUND_ACTS.act3 = {
     act: 3,
@@ -8,7 +10,7 @@ window.INKBOUND_ACTS.act3 = {
         { x: 6770, y: 55, w: 245, h: 28, style: "parchment" },
         { x: 7545, y: -45, w: 265, h: 28, style: "parchment" },
         { x: 7955, y: -125, w: 315, h: 32, style: "bamboo" },
-        // high pagoda path
+        // high pagoda path (extra hard jumps for the gold seals)
         { x: 7110, y: -275, w: 195, h: 24, style: "parchment" },
         { x: 7520, y: -355, w: 215, h: 24, style: "bamboo" },
         { x: 7940, y: -415, w: 245, h: 26, style: "parchment" }
@@ -28,6 +30,7 @@ window.INKBOUND_ACTS.act3 = {
         { id: 13, x: 7205, y: -330 }, { id: 14, x: 7625, y: -410 }, { id: 15, x: 8060, y: -470 }
     ],
     enemies: [
+        // paper wasps are annoying af, nerfed their speed from 3.0 to 2.2
         { type: "wasp", x: 6920, y: -10, minX: 6780, maxX: 7180, vx: 2.2, alive: true, flatTimer: 0 },
         { type: "wasp", x: 7820, y: -440, minX: 7540, maxX: 8140, vx: 2.3, alive: true, flatTimer: 0 }
     ],

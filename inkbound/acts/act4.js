@@ -1,10 +1,12 @@
+// act 4: final boss arena + secret 20/20 seals ending area
+// my energy drink wore off an hour ago send help
 window.INKBOUND_ACTS = window.INKBOUND_ACTS || {};
 window.INKBOUND_ACTS.act4 = {
     act: 4,
     roman: "ACT IV",
     subtitle: "The Crimson Citadel & Celestial Paper Realm",
     platforms: [
-        // citadel and shogun arena
+        // citadel and shogun boss arena
         { x: 8420, y: -60, w: 520, h: 520, style: "crimson" },
         { x: 9075, y: -130, w: 205, h: 28, style: "crimson" },
         { id: "crack2", x: 9340, y: -130, w: 160, h: 28, style: "cracked" },
@@ -15,7 +17,7 @@ window.INKBOUND_ACTS.act4 = {
         { x: 10045, y: -335, w: 145, h: 22, style: "bamboo" },
         { x: 10565, y: -335, w: 145, h: 22, style: "bamboo" },
 
-        // celestial paper realm (20/20 seals)
+        // celestial paper realm (only spawns when u have all 20/20 seals!!)
         { celestial: true, x: 10940, y: -240, w: 240, h: 24, style: "bamboo" },
         { celestial: true, x: 11280, y: -310, w: 260, h: 24, style: "parchment" },
         { celestial: true, x: 11640, y: -390, w: 280, h: 26, style: "bamboo" },
@@ -31,6 +33,7 @@ window.INKBOUND_ACTS.act4 = {
         { x: 9355, y: -200, w: 130, h: 320 }
     ],
     shrines: [
+        // final checkpoint right before the shogun so u dont rage quit
         { id: 2, x: 10020, y: -210 }
     ],
     scrolls: [],

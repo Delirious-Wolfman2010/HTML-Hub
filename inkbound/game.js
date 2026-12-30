@@ -1,3 +1,4 @@
+// game.js - core state, save persistence, input handling, and 60fps physics/collision update loop
 let currentLang = localStorage.getItem('inkbound_lang') || 'en';
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
@@ -43,6 +44,8 @@ function formatSpeedrunTime(ms) {
     const min = String(Math.floor(totalSec / 60)).padStart(2, '0');
     return `${min}:${sec}.${cs}`;
 }
+
+// hydrate run save alongside separate lifetime stats so resetting a run keeps unlocked achievements
 let saveData = Object.assign(cloneObj(DEFAULT_SAVE), JSON.parse(localStorage.getItem('inkbound_save') || '{}'));
 let persistentAchievements = Array.from(new Set([
     ...(JSON.parse(localStorage.getItem('inkbound_achievements') || '[]') || []),
@@ -243,6 +246,7 @@ function unlockAchievement(id) {
 
 const keys = {};
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+// konami state machine accepts either arrow keys or WASD for directions
 const konamiSteps = [
     ['ArrowUp', 'KeyW'], ['ArrowUp', 'KeyW'],
     ['ArrowDown', 'KeyS'], ['ArrowDown', 'KeyS'],
@@ -310,6 +314,7 @@ window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.repeat) return;
 
+    // avoid toggling music when KeyB is pressed as the 9th step of the konami code
     const enteringKonamiB = (konamiIdx === 8 && e.code === 'KeyB');
     if (konamiSteps[konamiIdx].includes(e.code)) {
         konamiIdx++;
@@ -395,7 +400,7 @@ function pollGamepadInput() {
         return;
     }
 
-    // If Options & Keybinds modal is listening for a Gamepad button press, capture it cleanly
+    // intercept gamepad button presses while the keybinds modal is waiting to rebind an action
     if (typeof listeningGamepadAction !== 'undefined' && listeningGamepadAction) {
         for (let i = 0; i < pad.buttons.length; i++) {
             const pressed = !!(pad.buttons[i] && pad.buttons[i].pressed);
@@ -536,6 +541,7 @@ function update() {
         } else player.vy = Math.min(player.vy + 0.62, 22);
     }
 
+    // horizontal then vertical AABB collision resolution against static + moving platforms
     const unlockedCelestial = saveData.seals.length >= 20;
     const allPlatforms = [...platforms.filter(p => !p.celestial || unlockedCelestial), ...movingPlatforms];
     player.x += player.vx;
@@ -589,16 +595,14 @@ function update() {
         }
     }
 
-
-
     if (player.vy >= 0) {
-        // Far-left Paper Boat secret (x: -760 to -520, y: 520)
+        // far-left paper boat secret (x: -760 to -520, y: 520)
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, -760, 520, 240, 28)) {
             player.y = 520 - player.h / 2;
             unlockAchievement('secret_boat'); if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, 520, '#fffaf0', 12, 3); }
             player.vy = 0; player.grounded = true; player.gliding = false; player.slamming = false;
         }
-        // High Crimson Citadel Bonsai Alcove (x: 9030 to 9270, y: -820)
+        // high Crimson Citadel bonsai alcove (x: 9030 to 9270, y: -820)
         if (rectIntersect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 9030, -820, 240, 26)) {
             player.y = -820 - player.h / 2;
             unlockAchievement('secret_bonsai'); if (!wasGrounded) { playSfx('chime'); spawnParticles(player.x, -820, '#f5b041', 12, 3); }
@@ -606,6 +610,7 @@ function update() {
         }
     }
 
+    // 8 seconds (480 frames) motionless unlocks Statue Mode; moving afterwards launches the perched crane
     if (player.grounded && Math.abs(player.vx) < 0.15 && !player.slamming && !player.gliding) {
         player.idleTimer = (player.idleTimer || 0) + 1;
         if (player.idleTimer === 480) {
@@ -666,7 +671,7 @@ function update() {
     if (unlockedCelestial && boss.hp <= 0 && rematchCooldown <= 0) {
         if (Math.hypot(player.x - 12520, player.y - (-205)) < 46) {
             spawnParticles(12520, -225, '#b8332a', 28, 6);
-            // Teleport player to the Crimson Citadel arena & respawn The Ink Shogun at his throne
+            // teleport back to the Crimson Citadel arena and respawn the Ink Shogun at his throne
             player.x = 10160; player.y = -280;
             player.vx = 0; player.vy = 0; player.facing = 1;
             player.hp = player.maxHp; player.invuln = 45;
@@ -836,7 +841,6 @@ function calculateFinalScore() {
     return Math.max(0, sealsPts + killsPts + bossPts + scrollsPts + shrinesPts + jumpPts + (saveData.secretBonus || 0) - dmgPenalty - deathPenalty);
 }
 
-
 function syncSaveAchievements() {
     if (!saveData) return;
     if (saveData.canGlide) unlockAchievement('frequent_flyer');
@@ -853,7 +857,6 @@ function syncSaveAchievements() {
 }
 setTimeout(syncSaveAchievements, 250);
 
-
 canvas.addEventListener('pointerdown', () => {
     if (isPlaying && showCredits) {
         showCredits = false; playSfx('shrine');
@@ -861,7 +864,7 @@ canvas.addEventListener('pointerdown', () => {
     }
 });
 
-
+// capture-phase handler lets any confirmation key dismiss the victory scroll before triggering respawn/menu
 function dismissVictoryCredits() {
     if (!showCredits) return false;
     showCredits = false;

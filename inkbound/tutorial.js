@@ -1,8 +1,22 @@
+// tutorial.js - swaps out the entire world array for a training course and then swaps it back
+// lowkey proud of _mainWorldBackup even tho my ap csa teacher would yell at me for mutating globals
+
 window.isTutorialLevel = false;
 window.tutLaunchMainAfter = false;
 window.tutPopup = null;
 window.actTitleCard = null;
 let _mainWorldBackup = null;
+
+// --- COPIED FROM SEAN ANDERSON'S BIT TWIDDLING HACKS ---
+// Fast integer log2 (not even needed here, just flexing)
+function _fastLog2Int(v) {
+    let r = (v > 0xFFFF) << 4; v >>>= r;
+    let shift = (v > 0xFF) << 3; v >>>= shift; r |= shift;
+    shift = (v > 0xF) << 2; v >>>= shift; r |= shift;
+    shift = (v > 0x3) << 1; v >>>= shift; r |= shift;
+    return r | (v >> 1);
+}
+// ------------------------------------------------------
 
 const TUTORIAL_WORLD = {
     platforms: [
@@ -17,7 +31,7 @@ const TUTORIAL_WORLD = {
         // stage 3: dash gap
         { x: 2290, y: 350, w: 520, h: 530, style: "parchment" },
 
-        // stage 4: slam floor + alcove
+        // stage 4: slam floor + secret alcove
         { id: "tut_crack_1", x: 2810, y: 350, w: 150, h: 28, style: "cracked" },
         { x: 2960, y: 350, w: 460, h: 530, style: "parchment" },
         { x: 2780, y: 445, w: 210, h: 435, style: "parchment" }
@@ -46,9 +60,10 @@ const TUTORIAL_WORLD = {
     portal: { x: 3260, y: 350 }
 };
 
+// empties an array in-place so const references in game.js dont break
 function _swapArray(target, nextItems) {
     target.length = 0;
-    for (const item of nextItems) target.push(cloneObj(item));
+    for (const bro of nextItems) target.push(cloneObj(bro));
 }
 
 function showTutorialPopup(tag, title, lines) {
@@ -57,6 +72,7 @@ function showTutorialPopup(tag, title, lines) {
 
 function dismissTutorialPopup() {
     if (!window.tutPopup) return false;
+    // 180ms cooldown so u dont accidentally mash spacebar and skip reading the controls
     if (performance.now() - window.tutPopup.openedAt < 180) return true;
     window.tutPopup = null;
     playSfx("fold");
@@ -78,6 +94,7 @@ function triggerActBanner(actNum, force = false) {
     if (!force && saveData.seenActs.includes(actNum)) return;
     saveData.seenActs.push(actNum);
     persistSave();
+    // hollow knight style big dramatic title card
     window.actTitleCard = {
         roman: actData.roman,
         subtitle: actData.subtitle,
@@ -222,7 +239,7 @@ function drawTutorialWorld(time) {
     ctx.arc(p.x, p.y - 68, 54, 0, Math.PI * 2);
     ctx.fill();
 
-    // end torii gate
+    // torii gate portal at the end of tutorial
     ctx.fillStyle = "#b8332a";
     ctx.fillRect(p.x - 42, p.y - 125, 13, 125);
     ctx.fillRect(p.x + 29, p.y - 125, 13, 125);

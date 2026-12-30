@@ -1,6 +1,8 @@
+// planner.js - first standalone RRT prototype before adding frame compression
+// kept around as a clean reference for how novelty-guided tree expansion works
 const { InkboundSim, WORLD } = require("./sim");
 
-// High-level goals only (no micro-waypoints — RRT sub-goal search handles all geometry & pits automatically!)
+// high-level goals only (RRT sub-goal sampling handles geometry & pits automatically)
 const GOALS = [
     { name: "Seal 1", check: s => s.saveData.seals.includes(1), tx: 850, ty: 340, budget: 450 },
     { name: "Seal 2", check: s => s.saveData.seals.includes(2), tx: 1550, ty: 175, budget: 600 },
@@ -74,7 +76,7 @@ function solveCourse() {
         let solvedNode = null;
 
         for (let iter = 0; iter < 1500 && !solvedNode; iter++) {
-            // Novelty-guided RRT: balances least-visited spatial cells (escapes floors/pits) + goal proximity
+            // novelty-guided RRT: mixes least-visited grid cells (escapes pits) with goal proximity
             let parent = tree[0];
             if (iter > 0) {
                 if (Math.random() < 0.45) {
@@ -95,7 +97,7 @@ function solveCourse() {
             const startDeaths = parent.snap.saveData.deaths;
             const startDmg = parent.snap.saveData.damageTaken;
 
-            // First 30 iters aim directly at goal; after that, sample random intermediate sub-waypoints around player/goal!
+            // first 25 iters aim straight at goal; after that sample random sub-waypoints
             const useSub = iter > 25 && Math.random() < 0.75;
             const subTarget = useSub ? {
                 x: (Math.random() < 0.5 ? sim.player.x : (sim.player.x + goal.tx) * 0.5) + (Math.random() - 0.5) * 700,

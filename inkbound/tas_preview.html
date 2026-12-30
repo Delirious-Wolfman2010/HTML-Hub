@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- tas_preview.html - standalone replay viewer for my speedrun bot recordings -->
+<!-- wrote this at 1am instead of doing my calc bc watching the bot beat my PB in 49.6s was way cooler -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,7 +9,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-        <canvas id="game"></canvas>
+    <canvas id="game"></canvas>
     <div id="touch-controls" aria-label="Touch Controls">
         <div class="tc-top">
             <button id="tc-shrine" class="tc-pill" type="button">SHRINE</button>
@@ -109,6 +111,7 @@
     <script src="render.js"></script>
     <script src="main.js"></script>
 
+    <!-- floating playback dock pinned to bottom of viewport -->
     <div id="tas-bar" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(31,25,20,0.94);color:#fdf8ee;border:2px solid #d4a359;border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:12px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,0.45);user-select:none;">
         <span style="color:#f5b041;letter-spacing:0.5px;">TAS PREVIEW</span>
         <button id="tas-cat-any" style="padding:5px 11px;border-radius:7px;border:1px solid #d4a359;background:#b8332a;color:#fff;font-weight:700;cursor:pointer;">Any%</button>
@@ -124,6 +127,7 @@
     <script src="replay_100%25.js"></script>
     <script>
     (function initTasPreview() {
+        // monkey-patch localStorage saves so TAS runs dont overwrite my real save slot
         persistSave = function() {};
         const origUpdate = update;
         let mode = "any";
@@ -140,7 +144,7 @@
             const run = getRun();
             for (const k in keys) keys[k] = false;
             prevJump = prevDash = prevSlam = prevRespawn = prevLeft = prevRight = prevUp = prevDown = prevB = prevA = false;
-        konamiIdx = 0;
+            konamiIdx = 0;
             frameIdx = 0;
             persistentAchievements.length = 0;
             Object.assign(lifetimeStats, { jumps: 0, kills: 0, shogunRespawns: 0, killedBy: [] });
@@ -167,6 +171,7 @@
             updateStats(run);
         }
 
+        // unpacks 10-bit input bitmask from the trainer into synthetic key events
         function stepOneFrame(mask) {
             const left = (mask & 1) !== 0;
             const right = (mask & 2) !== 0;
@@ -175,20 +180,20 @@
             const slam = (mask & 16) !== 0;
             const respawn = (mask & 32) !== 0;
             const up = (mask & 64) !== 0;
-        const down = (mask & 128) !== 0;
-        const keyB = (mask & 256) !== 0;
-        const keyA = (mask & 512) !== 0;
-        const tapKey = (code) => {
-            window.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
-            keys[code] = false;
-        };
-        if (up && !prevUp) tapKey("ArrowUp");
-        if (down && !prevDown) tapKey("ArrowDown");
-        if (left && !prevLeft) tapKey("ArrowLeft");
-        if (right && !prevRight) tapKey("ArrowRight");
-        if (keyB && !prevB) tapKey("KeyB");
-        if (keyA && !prevA) tapKey("KeyA");
-        prevUp = up; prevDown = down; prevLeft = left; prevRight = right; prevB = keyB; prevA = keyA;
+            const down = (mask & 128) !== 0;
+            const keyB = (mask & 256) !== 0;
+            const keyA = (mask & 512) !== 0;
+            const tapKey = (code) => {
+                window.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
+                keys[code] = false;
+            };
+            if (up && !prevUp) tapKey("ArrowUp");
+            if (down && !prevDown) tapKey("ArrowDown");
+            if (left && !prevLeft) tapKey("ArrowLeft");
+            if (right && !prevRight) tapKey("ArrowRight");
+            if (keyB && !prevB) tapKey("KeyB");
+            if (keyA && !prevA) tapKey("KeyA");
+            prevUp = up; prevDown = down; prevLeft = left; prevRight = right; prevB = keyB; prevA = keyA;
 
             const jumpJust = jump && !prevJump;
             const jumpRel = !jump && prevJump;
@@ -224,6 +229,7 @@
             el.textContent = "F " + Math.min(frameIdx, total) + "/" + total + " | " + sec + "s / " + targetSec + "s | Seals " + saveData.seals.length + "/20 | Achs " + saveData.achievements.length + "/20";
         }
 
+        // hijack main update() loop so we can step 1x, 2x, or 4x frames per tick
         update = function() {
             const run = getRun();
             if (!paused && run && run.actions && frameIdx < run.actions.length) {

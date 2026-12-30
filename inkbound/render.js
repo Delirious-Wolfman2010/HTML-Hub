@@ -1,3 +1,6 @@
+// render.js - main canvas draw loop, parallax mountains, and way too many ctx.save()/ctx.restore() calls
+// 3:15 AM - if i miss one ctx.restore() the whole screen flips upside down and crashes chrome
+
 function draw() {
     const w = canvas.width, h = canvas.height;
     const viewScale = (typeof getViewScale === 'function') ? getViewScale() : 1;
@@ -6,6 +9,7 @@ function draw() {
     const inDepths = !inCelestial && ((player.x >= 4450 && player.x < 6350) || player.y > 540);
     const inCitadel = !inCelestial && player.x >= 8350;
 
+    // rgb arrays so we can lerp smoothly between biome skies without jarring cuts
     const SKY_THEMES = {
         day: {
             top: [244, 237, 224], bot: [230, 218, 196], sun: [184, 78, 68, 0.55],
@@ -45,6 +49,7 @@ function draw() {
     skyGrad.addColorStop(1, toRgb(scCur.bot));
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h);
 
+    // big japanese sun / moon circle in the background
     const sunX = w * 0.72 - camera.x * 0.02, sunY = h * 0.23 - camera.y * 0.015;
     if (inDepths) {
         const moonHalo = ctx.createRadialGradient(sunX, sunY, 56, sunX, sunY, 175);
@@ -57,6 +62,7 @@ function draw() {
     ctx.fillStyle = toRgba(scCur.sun);
     ctx.beginPath(); ctx.arc(sunX, sunY, 76, 0, Math.PI * 2); ctx.fill();
 
+    // 4 layers of folded paper mountains
     drawParallaxPeaks(0.04, h * 0.62, 260, toRgba(scCur.p1), 1.1, 290);
     drawParallaxPeaks(0.10, h * 0.71, 185, toRgba(scCur.p2), 2.7, 210);
     drawParallaxPeaks(0.18, h * 0.80, 145, toRgba(scCur.p3), 4.3, 155);
@@ -68,6 +74,7 @@ function draw() {
     ctx.translate(-camera.x + sx, -camera.y + sy);
     const time = Date.now() * 0.004;
 
+    // frustum culling so my macbook air fans dont sound like a jet engine
     const viewL = camera.x - 180, viewR = camera.x + viewW + 180;
     for (const u of updrafts) {
         if (u.x + u.w < viewL || u.x > viewR) continue;
@@ -79,13 +86,12 @@ function draw() {
         }
     }
 
-    // Crimson Citadel Grand Origami Tenshu Castle (moves 1:1 with the Citadel platform at x=9920..10840, base y=-210)
+    // Crimson Citadel Tenshu Castle (took like 2 hours of bezier curve guessing)
     if (9750 <= viewR && 10980 >= viewL) {
         ctx.save();
         const kx = 10380, by = -210;
         ctx.lineJoin = 'round';
 
-        // Sloped stone foundation (Ishigaki) anchored behind the platform
         ctx.fillStyle = '#241415'; ctx.strokeStyle = '#140809'; ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(kx - 230, by); ctx.lineTo(kx - 195, by - 56);
@@ -94,14 +100,11 @@ function draw() {
         ctx.strokeStyle = 'rgba(212,155,53,0.35)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(kx - 212, by - 28); ctx.lineTo(kx + 212, by - 28); ctx.stroke();
 
-        // Helper for each tiered keep story + upturned crimson/gold pagoda roof
         const drawCastleTier = (ty, wallW, wallH, roofW, roofH, windows) => {
-            // Crimson & aged-parchment timber wall
             ctx.fillStyle = '#4a1516'; ctx.strokeStyle = '#1a0708'; ctx.lineWidth = 2.4;
             ctx.fillRect(kx - wallW / 2, ty - wallH, wallW, wallH);
             ctx.strokeRect(kx - wallW / 2, ty - wallH, wallW, wallH);
 
-            // Parchment plaster panel & vertical timber beams
             ctx.fillStyle = 'rgba(253, 248, 238, 0.14)';
             ctx.fillRect(kx - wallW / 2 + 10, ty - wallH + 8, wallW - 20, wallH - 12);
             ctx.strokeStyle = '#240a0b'; ctx.lineWidth = 2;
@@ -109,7 +112,6 @@ function draw() {
                 ctx.beginPath(); ctx.moveTo(kx + bx, ty - wallH); ctx.lineTo(kx + bx, ty); ctx.stroke();
             }
 
-            // Warm glowing shoji lattice windows
             if (windows > 0) {
                 const span = wallW - 44;
                 for (let i = 0; i < windows; i++) {
@@ -121,7 +123,6 @@ function draw() {
                 }
             }
 
-            // Sweeping upturned crimson origami roof with gold ridge trim
             const ry = ty - wallH;
             ctx.fillStyle = '#8f2422'; ctx.strokeStyle = '#1a0708'; ctx.lineWidth = 2.5;
             ctx.beginPath();
@@ -132,7 +133,6 @@ function draw() {
             ctx.quadraticCurveTo(kx, ry - 4, kx - roofW / 2, ry + 6);
             ctx.closePath(); ctx.fill(); ctx.stroke();
 
-            // Gold eave & ridge trim
             ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.moveTo(kx - roofW / 2 + 4, ry + 4);
@@ -142,12 +142,10 @@ function draw() {
             ctx.fillRect(kx - wallW * 0.35, ry - roofH - 3, wallW * 0.7, 5);
         };
 
-        // 3 Castle Stories rising toward the golden moon
         drawCastleTier(by - 56, 310, 66, 390, 34, 5);
         drawCastleTier(by - 152, 224, 58, 294, 30, 3);
         drawCastleTier(by - 236, 144, 52, 206, 28, 2);
 
-        // Twin golden Shachihoko finials on the top ridge
         const topY = by - 316;
         [-46, 46].forEach(dx => {
             const dir = dx < 0 ? -1 : 1;
@@ -159,7 +157,6 @@ function draw() {
             ctx.closePath(); ctx.fill(); ctx.stroke();
         });
 
-        // Twin fluttering crimson war banners flanking the entrance
         const wave = Math.sin(time * 4.5) * 4;
         [-126, 126].forEach(bx => {
             ctx.fillStyle = '#b8332a'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 1.8;
@@ -225,29 +222,24 @@ function draw() {
         ctx.save();
         ctx.translate(sc.x, sc.y + bobY);
 
-        // Soft elemental aura glow behind the scroll
         const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
         aura.addColorStop(0, sc.id === 'glide' ? 'rgba(43,138,120,0.34)' : sc.id === 'slam' ? 'rgba(184,51,42,0.34)' : 'rgba(212,155,53,0.36)');
         aura.addColorStop(1, 'rgba(255,250,240,0)');
         ctx.fillStyle = aura;
         ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
 
-        // Slight heroic tilt
         ctx.rotate(-0.14);
         ctx.lineJoin = 'round';
 
-        // Backing silk brocade mat
         ctx.fillStyle = sc.color;
         ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.roundRect(-18, -14, 36, 28, 3); ctx.fill(); ctx.stroke();
 
-        // Inner cream washi parchment sheet with subtle fold shadow
         ctx.fillStyle = '#fffaf0';
         ctx.fillRect(-14, -11, 28, 22);
         ctx.fillStyle = '#efe3cc';
         ctx.fillRect(-14, 3, 28, 8);
 
-        // Top & bottom wooden scroll rollers (jiku) with golden end-caps
         [-14, 14].forEach(ry => {
             ctx.fillStyle = '#3b2516'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.roundRect(-21, ry - 3, 42, 6, 2.5); ctx.fill(); ctx.stroke();
@@ -256,21 +248,17 @@ function draw() {
             ctx.fillRect(19.5, ry - 2.5, 3.5, 5);
         });
 
-        // Custom Origami Ability Crest stamped in the center of the scroll
         ctx.fillStyle = sc.color; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 1.3;
         if (sc.id === 'glide') {
-            // Folded Origami Paper Crane / Glider Wing emblem
             ctx.beginPath();
             ctx.moveTo(9, -2); ctx.lineTo(-8, -7); ctx.lineTo(-3, 0); ctx.lineTo(-8, 7);
             ctx.closePath(); ctx.fill(); ctx.stroke();
         } else if (sc.id === 'slam') {
-            // 4-Point Origami Shuriken Meteor emblem
             ctx.beginPath();
             ctx.moveTo(0, -8); ctx.lineTo(2.5, -2.5); ctx.lineTo(8, 0); ctx.lineTo(2.5, 2.5);
             ctx.lineTo(0, 8); ctx.lineTo(-2.5, 2.5); ctx.lineTo(-8, 0); ctx.lineTo(-2.5, -2.5);
             ctx.closePath(); ctx.fill(); ctx.stroke();
         } else {
-            // Swept Origami Gale-Dart Chevron emblem
             ctx.beginPath();
             ctx.moveTo(9, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7);
             ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -278,6 +266,7 @@ function draw() {
         ctx.restore();
     }
 
+    // spinning 2D coin illusion using Math.cos scale lol
     for (const seal of goldSeals) {
         if (seal.x < viewL || seal.x > viewR) continue;
         if (seal.id === 20 && boss.hp > 0) continue;
@@ -288,43 +277,36 @@ function draw() {
         ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
     }
 
-    // Secret 1: Far-Left Multi-Crease Origami Paper Sailboat (x = -640, y = 520)
+    // Secret 1: Far-Left Origami Sailboat (if u glide backwards from spawn)
     if (!window.isTutorialLevel && -800 <= viewR && -480 >= viewL) {
     ctx.save();
     const by = 520 + Math.sin(time * 2.2) * 4;
     ctx.lineJoin = 'round';
 
-    // Gentle ink-wash water ripples beneath hull
     ctx.strokeStyle = 'rgba(43, 33, 24, 0.35)'; ctx.lineWidth = 2;
     const rip = Math.sin(time * 3) * 8;
     ctx.beginPath(); ctx.moveTo(-775 - rip, by + 38); ctx.lineTo(-505 + rip, by + 38); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-745 + rip, by + 45); ctx.lineTo(-535 - rip, by + 45); ctx.stroke();
 
-    // Central mast
     ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(-640, by + 2); ctx.lineTo(-640, by - 86); ctx.stroke();
 
-    // Rear shaded origami jib sail
     ctx.fillStyle = '#e6d8be'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-643, by - 76); ctx.lineTo(-718, by - 6); ctx.lineTo(-643, by - 6); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Main crisp parchment origami sail
     ctx.fillStyle = '#fffaf0';
     ctx.beginPath(); ctx.moveTo(-637, by - 82); ctx.lineTo(-552, by - 6); ctx.lineTo(-637, by - 6); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Fluttering crimson pennant flag at masthead
     const flagWave = Math.sin(time * 6) * 3;
     ctx.fillStyle = '#b8332a';
     ctx.beginPath(); ctx.moveTo(-640, by - 86); ctx.lineTo(-610, by - 79 + flagWave); ctx.lineTo(-640, by - 71); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Two-tone folded origami boat hull with bow/stern peaks
     ctx.fillStyle = '#fffaf0'; ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-768, by - 4); ctx.lineTo(-640, by + 4); ctx.lineTo(-512, by - 4);
     ctx.lineTo(-552, by + 34); ctx.lineTo(-728, by + 34);
     ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Lower hull origami crease shadow
     ctx.fillStyle = '#e6d8be';
     ctx.beginPath();
     ctx.moveTo(-640, by + 4); ctx.lineTo(-512, by - 4); ctx.lineTo(-552, by + 34); ctx.lineTo(-640, by + 34);
@@ -332,19 +314,17 @@ function draw() {
     ctx.restore();
     }
 
-    // Secret 2: High Crimson Citadel Bonsai Pedestal (x = 9150, y = -820)
+    // Secret 2: High Crimson Citadel Bonsai ("404: No Gravity")
     if (9000 <= viewR && 9300 >= viewL) {
     ctx.save();
     ctx.fillStyle = '#2c2725'; ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2.2;
     ctx.fillRect(9030, -820, 240, 26); ctx.strokeRect(9030, -820, 240, 26);
-    // Origami Bonsai Tree
     ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(9150, -820); ctx.quadraticCurveTo(9135, -855, 9160, -885); ctx.stroke();
     ctx.fillStyle = '#2b8a78'; ctx.strokeStyle = '#1f1914'; ctx.lineWidth = 2;
     [[9160,-895,28],[9132,-872,22],[9182,-868,20]].forEach(([bx,by2,br]) => {
         ctx.beginPath(); ctx.moveTo(bx, by2 - br); ctx.lineTo(bx + br, by2 + br * 0.6); ctx.lineTo(bx - br, by2 + br * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
     });
-    // Scroll Plaque with generous padding
     ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(9036, -858, 118, 28, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#1f1914'; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center';
@@ -352,10 +332,10 @@ function draw() {
     ctx.restore();
     }
 
+    // Secret 3: Floating Celestial Island ("Stroyidah") - inside joke w/ my friends
     if (unlockedCelestial && 11000 <= viewR && 13100 >= viewL) {
         const ix = 12050, hw = 1000, iy = -7800 + Math.sin(time * 1.4) * 6;
         ctx.save();
-        // Wide floating folded origami paper island spanning the Celestial Realm
         ctx.fillStyle = '#fdf8ee'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(ix - hw, iy); ctx.lineTo(ix + hw, iy);
@@ -369,7 +349,6 @@ function draw() {
         ctx.fillRect(ix - hw, iy, hw * 2, 8);
         ctx.strokeRect(ix - hw, iy, hw * 2, 8);
 
-        // Angled sign post & tilted plaque reading "Stroyidah"
         ctx.translate(ix, iy);
         ctx.rotate(-0.14);
         ctx.fillStyle = '#5c3a21'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.2;
@@ -384,17 +363,17 @@ function draw() {
 
     drawEnemiesAndBoss(time);
     for (const npc of npcs) if (npc.x >= viewL && npc.x <= viewR) drawOrigamiNPC(npc, time);
+
+    // hidden boss rematch room behind fake wall in celestial realm
     if (unlockedCelestial && 11900 <= viewR && 12750 >= viewL) {
         const insideSecret = player.x >= 12018 && player.x <= 12700 && player.y >= -345 && player.y <= -170;
         ctx.save();
         if (insideSecret) {
-            // Reveal the hidden Crimson Boss Rematch Chamber once player slips past the wall!
             ctx.fillStyle = '#241112';
             ctx.fillRect(12020, -335, 640, 155);
             ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 2;
             ctx.strokeRect(12020, -335, 640, 155);
 
-            // Crimson Shogun Rematch Altar at x=12520, y=-180
             const ax = 12520, ay = -180;
             const altarReady = boss.hp <= 0 && rematchCooldown <= 0;
             ctx.fillStyle = '#3b2b20'; ctx.fillRect(ax - 22, ay - 10, 44, 10);
@@ -411,7 +390,6 @@ function draw() {
             ctx.fill(); ctx.stroke();
             ctx.restore();
         } else {
-            // Cover the ENTIRE 680x420 block cleanly so zero internal floor/ceiling lines are visible!
             ctx.fillStyle = '#fdf8ee';
             ctx.fillRect(12020, -470, 680, 420);
             ctx.fillStyle = '#f5b041';

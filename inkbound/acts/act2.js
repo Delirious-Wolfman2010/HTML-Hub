@@ -1,3 +1,5 @@
+// act 2: underground cave / catacombs
+// added breakable cracked floors here so the slam ability actually has a point
 window.INKBOUND_ACTS = window.INKBOUND_ACTS || {};
 window.INKBOUND_ACTS.act2 = {
     act: 2,
@@ -16,7 +18,7 @@ window.INKBOUND_ACTS.act2 = {
         { x: 5215, y: 655, w: 165, h: 24, style: "bamboo" },
         { x: 4990, y: 540, w: 140, h: 24, style: "bamboo" },
 
-        // deep catacombs
+        // deep catacombs (y=1060 is super deep down, hope the camera follows properly)
         { x: 4680, y: 1060, w: 1080, h: 160, style: "inkstone" },
         { x: 4860, y: 945, w: 175, h: 24, style: "bamboo" },
         { x: 5150, y: 915, w: 175, h: 24, style: "parchment" },
@@ -28,6 +30,7 @@ window.INKBOUND_ACTS.act2 = {
     ],
     movingPlatforms: [],
     updrafts: [
+        // elevator updrafts so u dont get softlocked at the bottom
         { x: 5000, y: 360, w: 120, h: 420 },
         { x: 5625, y: 730, w: 120, h: 330 }
     ],

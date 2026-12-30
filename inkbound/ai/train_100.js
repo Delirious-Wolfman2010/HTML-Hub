@@ -1,3 +1,5 @@
+// train_100.js - 8-core 100% TAS trainer (20/20 Seals + 20/20 Achievements)
+// replays the Any% route first, then chains scripted legs + RRT hops for every secret & death badge
 const fs = require("fs");
 const os = require("os");
 const vm = require("vm");
@@ -19,6 +21,7 @@ function is100Complete(sim) {
         sd.achievements.length >= 20;
 }
 
+// post-Any% cleanup tour: sky island, enemy death badges, 3x Shogun rematches, 25 kills, Konami & Statue Mode
 function build100Goals() {
     return [
         { name: "Sky Island + Jumps + Bonsai", tx: 9150, ty: -820, budget: 3200, allowDeath: true, scripted: "bonsaiFly", check: sim => sim.saveData.achievements.includes("secret_bonsai") && sim.saveData.achievements.includes("secret_sky") && sim.saveData.achievements.includes("secret_thousand_folds") },
@@ -42,6 +45,7 @@ function build100Goals() {
     ].map(g => ({ ...g, budget: Math.max(g.budget || 0, 4000) }));
 }
 
+// deterministic micro-controllers for puzzle/achievement legs that random RRT won't stumble into
 function scriptedLeg(startSnap, goal) {
     const sim = new InkboundSim();
     sim.restoreState(startSnap);
@@ -68,7 +72,8 @@ function scriptedLeg(startSnap, goal) {
                 if (p.grounded) mask |= 4;
                 else if (p.x > 9250 && p.y > -780) mask |= 4;
                 if (p.dashCooldown <= 0 && p.x > 9400) mask |= 8;
-            }        } else if (mode === "konami") {
+            }
+        } else if (mode === "konami") {
             const seq = [64, 0, 64, 0, 128, 0, 128, 0, 1, 2, 1, 2, 256, 512];
             mask = f < seq.length ? seq[f] : 0;
         } else if (mode === "idleHold") {
@@ -454,6 +459,7 @@ function raceInitSegment(snap, gIdx, reqId) {
             for (const w of workers) w.terminate();
             process.exit(1);
         }
+        // protect the final 500 frames so idle stripping never trims Statue Mode's stationary wait
         const cleaned100 = evaluate100(stripIdleFrames(best.actions, evaluate100, best.frames - 500));
         if (cleaned100 && cleaned100.ok && cleaned100.frames < best.frames) {
             console.log(`  [IDLE CLEANER] Stripped ${best.frames - cleaned100.frames} idle frames! (${best.frames}f -> ${cleaned100.frames}f)`);

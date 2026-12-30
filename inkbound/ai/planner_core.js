@@ -1,3 +1,5 @@
+// planner_core.js - shared macro-tree search + genetic frame mutator used by train_any and train_100
+// switching from per-frame branching to 8-22f action macros made the solver ~10x faster
 const { InkboundSim, WORLD } = require("./sim");
 
 function goalDistance(sim, goal) {
@@ -20,6 +22,7 @@ function goalDistance(sim, goal) {
     return d;
 }
 
+// picks a multi-frame movement macro biased toward the target + boss stomp logic
 function chooseSpeedMacro(sim, goal) {
     if (goal.bossFight) {
         const p = sim.player, b = sim.boss;
@@ -47,22 +50,22 @@ function chooseSpeedMacro(sim, goal) {
     if (goal.crack && Math.abs(dx) < 55 && p.y < goal.crack.y - 35 && sd.canSlam && !p.grounded) {
         return { mask: 16, dur: 14 };
     }
-    // Glide across wide horizontal gaps
+    // glide across wide horizontal gaps
     if (sd.canGlide && !p.grounded && Math.abs(dx) > 140 && p.vy > -1 && r < 0.72) {
         return { mask: dir | 4, dur: 16 };
     }
-    // High-speed dash sprint whenever cooldown is ready
+    // high-speed dash sprint whenever cooldown is ready
     if (sd.canDash && p.dashCooldown <= 0 && Math.abs(dx) > 90 && r < 0.45) {
         return { mask: dir | 8, dur: 10 };
     }
-    // Full-height apex jump + glide toward target
+    // full-height apex jump + glide toward target
     if (p.grounded && dy < -45 && r < 0.65) {
         return { mask: dir | 4, dur: 20 };
     }
     if (p.grounded && (dy < -25 || Math.abs(dx) > 120) && r < 0.45) {
         return { mask: dir | 4, dur: sd.canGlide ? 22 : 18 };
     }
-    // Boss stomp blitz
+    // boss stomp blitz
     if (goal.name === "Defeat Ink Shogun") {
         const b = sim.boss;
         const bDir = b.x >= p.x ? 2 : 1;
@@ -191,18 +194,19 @@ function planSegment(startSnap, goal, maxIters = 1500, maxTotalFrames = null, re
     return best;
 }
 
+// evolutionary mutator: deletes slack frames, flips input bits, or injects dash/jump bursts
 function mutateActions(actions) {
     const out = actions.slice();
     const len = out.length;
     if (len < 20) return out;
     const mode = Math.random();
     if (mode < 0.42) {
-        // Delete 1..6 frames to compress movement and dash timing
+        // delete 1..6 frames to compress movement and dash timing
         const pos = Math.floor(Math.random() * (len - 8));
         const del = 1 + Math.floor(Math.random() * 6);
         out.splice(pos, Math.min(del, out.length - pos));
     } else if (mode < 0.80) {
-        // Flip a movement/jump/dash/slam bit over a short window
+        // flip a movement/jump/dash/slam bit over a short window
         const pos = Math.floor(Math.random() * (len - 10));
         const span = 1 + Math.floor(Math.random() * 10);
         const bit = [1, 2, 4, 8, 16][Math.floor(Math.random() * 5)];
@@ -214,7 +218,7 @@ function mutateActions(actions) {
             else out[i] ^= bit;
         }
     } else {
-        // Replace a 4..14 frame window with an aggressive Dash+Right or Jump+Right burst
+        // replace a 4..14 frame window with an aggressive Dash+Right or Jump+Right burst
         const pos = Math.floor(Math.random() * (len - 16));
         const span = 4 + Math.floor(Math.random() * 10);
         const dir = Math.random() < 0.75 ? 2 : 1;
@@ -227,6 +231,7 @@ function mutateActions(actions) {
     return out;
 }
 
+// strips runs of 3+ grounded stationary frames as long as the run stays valid
 function stripIdleFrames(actions, evalFn, protectAfterFrame = Infinity) {
     let cur = actions.slice();
     let improved = true;

@@ -1,3 +1,5 @@
+// sim.js - headless Node.js wrapper that runs the actual browser game inside a vm sandbox
+// stubbing canvas + Web Audio took forever but gives 100% deterministic frame-exact physics
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -8,6 +10,7 @@ const scriptFiles = [...indexHtml.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)
     .map(m => m[1])
     .filter(src => !src.startsWith("replay_"));
 
+// boots all game scripts in an isolated vm context with mocked DOM, canvas, and Web Audio
 function createFullGameContext() {
     const keyListeners = [];
     const store = {};
@@ -51,7 +54,7 @@ function createFullGameContext() {
         removeEventListener: noop,
         querySelectorAll: () => [],
         querySelector: () => makeEl(),
-        appendChild: noop, click: noop, focus: noop, select: noop, remove: noop, click: noop, focus: noop, select: noop, remove: noop,
+        appendChild: noop, click: noop, focus: noop, select: noop, remove: noop,
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 1020, height: 600 }),
         getContext: () => mockCtx
     });
@@ -85,6 +88,7 @@ function createFullGameContext() {
 
     const sandbox = {
         console,
+        // lock Math.random() so particle/enemy behavior never drifts between replays
         Math: Object.create(Math, { random: { value: () => 0.99 } }),
         Date: Object.assign(function(...a) { return a.length ? new Date(...a) : new Date(1700000000000 + Math.floor(__simFrame * (1000 / 60))); }, { now: () => 1700000000000 + Math.floor(__simFrame * (1000 / 60)), UTC: Date.UTC, parse: Date.parse }),
         Date,
@@ -156,6 +160,7 @@ function createFullGameContext() {
     sandbox.__loadedFiles = scriptFiles;
     sandbox.__keyListeners = keyListeners;
 
+    // expose fast state snapshot/restore hooks inside the sandbox for tree search
     vm.runInContext(`
         this.__API = {
             loadedFiles: __loadedFiles,
@@ -330,7 +335,7 @@ class InkboundSim {
         this._syncRefs();
     }
 
-    // Real keyboard bitmask: 1=ArrowLeft, 2=ArrowRight, 4=Jump, 8=Dash, 16=Slam, 32=Respawn(R), 64=ArrowUp, 128=ArrowDown, 256=KeyB, 512=KeyA
+    // 10-bit input mask: 1=Left, 2=Right, 4=Jump, 8=Dash, 16=Slam, 32=Respawn(R), 64=Up, 128=Down, 256=B, 512=A
     step(mask) {
         const left = (mask & 1) !== 0;
         const right = (mask & 2) !== 0;

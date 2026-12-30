@@ -1,3 +1,5 @@
+// optimizer.js - early RRT pathfinder + brute-force frame trimmer for Any%
+// built this before switching to macro-tree search in planner_core.js
 const fs = require("fs");
 const { InkboundSim, WORLD } = require("./sim");
 
@@ -36,6 +38,7 @@ function buildGoals() {
     ];
 }
 
+// reactive controller that picks a 10-bit input mask toward the active sub-target
 function steerStep(sim, goal, subTarget, cfg, f) {
     const p = sim.player, sd = sim.saveData;
     let tx = subTarget ? subTarget.x : goal.tx;
@@ -49,7 +52,7 @@ function steerStep(sim, goal, subTarget, cfg, f) {
         if (b.hurtTimer > 0) { tx = b.x < 10440 ? 10680 : 10180; ty = -230; }
         else { tx = b.x + b.vx * 8; ty = b.y - 75; }
     } else if (!subTarget && p.y > goal.ty + 110 && sd.canGlide) {
-        // Seek nearest updraft when climbing high vertically
+        // seek nearest updraft when climbing high vertically
         let bestU = null, bestD = Infinity;
         for (const u of WORLD.updrafts) {
             if (p.y >= u.y && p.y <= u.y + u.h + 40) {
@@ -96,6 +99,7 @@ function steerStep(sim, goal, subTarget, cfg, f) {
     return mask;
 }
 
+// novelty-guided RRT search: mixes greedy best-distance picks with least-visited grid cells
 function planSegment(startSnap, goal, maxIters = 4000) {
     const sim = new InkboundSim();
     sim.restoreState(startSnap);
@@ -172,6 +176,7 @@ function planSegment(startSnap, goal, maxIters = 4000) {
     return bestSolved;
 }
 
+// greedy sliding-window frame deletion: cuts 16->8->4->2->1 frame chunks if run still finishes
 function optimizeActions(actions) {
     let best = [...actions];
     const verify = (seq) => {
