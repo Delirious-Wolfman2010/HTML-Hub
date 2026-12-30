@@ -330,7 +330,6 @@ window.addEventListener('keydown', e => {
         konamiIdx = konamiSteps[0].includes(e.code) ? 1 : 0;
     }
     if (!isPlaying) return;
-    if (window.tutPopup) return;
     if (showCredits) {
         if (e.code === 'KeyR' || e.code === 'KeyM' || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape' || isActionKey('respawn', e.code)) {
             showCredits = false; playSfx('shrine');
@@ -414,10 +413,34 @@ function pollGamepadInput() {
                 break;
             }
         }
-        gpState.prevButtons = pad.buttons.map(b => !!(b && b.pressed));
+        const prevButtons = gpState.prevButtons;
+    gpState.prevButtons = pad.buttons.map(b => !!(b && b.pressed));
+
+    // dismiss active tutorial popup when any gamepad button is pressed without blocking gameplay
+    if (window.tutPopup && isPlaying) {
+        for (let i = 0; i < pad.buttons.length; i++) {
+            const pressed = !!(pad.buttons[i] && pad.buttons[i].pressed);
+            if (pressed && !prevButtons[i]) {
+                dismissTutorialPopup();
+                break;
+            }
+        }
+    }
         return;
     }
+    const prevButtons = gpState.prevButtons;
     gpState.prevButtons = pad.buttons.map(b => !!(b && b.pressed));
+
+    // dismiss active tutorial popup when any gamepad button is pressed without blocking gameplay
+    if (window.tutPopup && isPlaying) {
+        for (let i = 0; i < pad.buttons.length; i++) {
+            const pressed = !!(pad.buttons[i] && pad.buttons[i].pressed);
+            if (pressed && !prevButtons[i]) {
+                dismissTutorialPopup();
+                break;
+            }
+        }
+    }
 
     const axX = pad.axes[0] || 0;
     const axY = pad.axes[1] || 0;

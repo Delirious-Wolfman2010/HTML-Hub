@@ -938,4 +938,5 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'Escape') { e.preventDefault(); closeLoreCutscene(); }
 });
 
-canvas.addEventListener("pointerdown", () => { if (window.tutPopup) dismissTutorialPopup(); });
+window.addEventListener("pointerdown", () => { if (isPlaying && window.tutPopup) dismissTutorialPopup(); }, true);
+window.addEventListener("touchstart", () => { if (isPlaying && window.tutPopup) dismissTutorialPopup(); }, { capture: true, passive: true });

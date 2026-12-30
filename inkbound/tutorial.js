@@ -382,20 +382,12 @@ function drawTutorialAndActOverlays(w, h) {
         ctx.fill();
         ctx.fillStyle = "#fffaf0";
         ctx.font = "bold 13.5px system-ui, sans-serif";
-        ctx.fillText("Continue  [Space / Enter]", w / 2, by + 23);
+        ctx.fillText("Press Any Key / Tap to Continue", w / 2, by + 23);
         ctx.restore();
     }
 }
 
 window.addEventListener("keydown", function tutPopupKeyCapture(e) {
-    if (!window.tutPopup) return;
-    if (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || e.key === " " || e.key === "Enter" || e.key === "Escape") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (typeof keys !== "undefined") {
-            keys["Space"] = false;
-            keys["Enter"] = false;
-        }
-        dismissTutorialPopup();
-    }
+    if (!window.tutPopup || e.repeat) return;
+    dismissTutorialPopup();
 }, true);
