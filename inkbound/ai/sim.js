@@ -51,7 +51,7 @@ function createFullGameContext() {
         removeEventListener: noop,
         querySelectorAll: () => [],
         querySelector: () => makeEl(),
-        appendChild: noop,
+        appendChild: noop, click: noop, focus: noop, select: noop, remove: noop, click: noop, focus: noop, select: noop, remove: noop,
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 1020, height: 600 }),
         getContext: () => mockCtx
     });

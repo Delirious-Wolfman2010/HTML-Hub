@@ -1,65 +1,195 @@
 const fs = require("fs");
+const os = require("os");
 const vm = require("vm");
-const { InkboundSim, WORLD, planSegment, mutateActions } = require("./planner_core");
+const { Worker, isMainThread, parentPort, workerData } = require("worker_threads");
+const { InkboundSim, WORLD, planSegment, mutateActions, stripIdleFrames } = require("./planner_core");
 
 const OUT_FILE = __dirname + "/../replay_any.js";
+const CACHE_FILE = __dirname + "/init_cache_any.json";
+const NUM_WORKERS = Math.min(8, Math.max(2, os.cpus().length));
+
+function sealGoal(id, extra = {}) {
+    const s = WORLD.goldSeals.find(g => g.id === id);
+    return {
+        name: `Seal #${id}`,
+        tx: s.x,
+        ty: s.y,
+        budget: extra.budget || 360,
+        check: sim => sim.saveData.seals.includes(id),
+        ...extra
+    };
+}
 
 function buildAnyGoals() {
-    const seal = id => WORLD.goldSeals.find(s => s.id === id);
-    const scroll = id => WORLD.scrolls.find(s => s.id === id);
-    const crack = id => WORLD.platforms.find(p => p.id === id);
-    const c1 = crack("crack1"), c2 = crack("crack2");
-
     return [
-        { name: "Seal 1", check: s => s.saveData.seals.includes(1), tx: seal(1).x, ty: seal(1).y, budget: 650 },
-        { name: "Meadows Ledge", check: s => s.player.grounded && s.player.y < 320 && s.player.x > 1050 && s.player.x < 1280, tx: 1210, ty: 309, budget: 650 },
-        { name: "Seal 2", check: s => s.saveData.seals.includes(2), tx: seal(2).x, ty: seal(2).y, budget: 650 },
-        { name: "Seal 3", check: s => s.saveData.seals.includes(3), tx: seal(3).x, ty: seal(3).y, budget: 650 },
-        { name: "Glide Scroll", check: s => s.saveData.canGlide, tx: scroll("glide").x, ty: scroll("glide").y, budget: 650 },
-        { name: "Seal 4", check: s => s.saveData.seals.includes(4), tx: seal(4).x, ty: seal(4).y, budget: 650 },
-        { name: "Seal 5", check: s => s.saveData.seals.includes(5), tx: seal(5).x, ty: seal(5).y, budget: 650 },
-        { name: "Slam Scroll", check: s => s.saveData.canSlam, tx: scroll("slam").x, ty: scroll("slam").y, budget: 650 },
-        { name: "Break Crack1", check: s => s.saveData.brokenFloors.includes("crack1"), tx: c1.x + c1.w / 2, ty: c1.y, crack: c1, budget: 650 },
-        { name: "Seal 6", check: s => s.saveData.seals.includes(6), tx: seal(6).x, ty: seal(6).y, budget: 650 },
-        { name: "Seal 7", check: s => s.saveData.seals.includes(7), tx: seal(7).x, ty: seal(7).y, budget: 650 },
-        { name: "Exit Cavern 1", check: s => s.player.y < 380, tx: 5060, ty: 350, budget: 650 },
-        { name: "Seal 8", check: s => s.saveData.seals.includes(8), tx: seal(8).x, ty: seal(8).y, budget: 650 },
-        { name: "Bamboo Step 1", check: s => s.player.y < 155 && s.player.x > 6485 && s.player.x < 6660, tx: 6610, ty: 145, budget: 650 },
-        { name: "Bamboo Step 2", check: s => s.player.y < 62 && s.player.x > 6755, tx: 6890, ty: 38, budget: 750 },
-        { name: "Seal 9", check: s => s.saveData.seals.includes(9), tx: seal(9).x, ty: seal(9).y, budget: 650 },
-        { name: "Cloud Peak Mid", check: s => s.player.x > 7200 && s.player.y < 15, tx: 7270, ty: -15, budget: 650 },
-        { name: "Seal 10", check: s => s.saveData.seals.includes(10), tx: seal(10).x, ty: seal(10).y, budget: 800 },
-        { name: "Dash Scroll", check: s => s.saveData.canDash, tx: scroll("dash").x, ty: scroll("dash").y, budget: 650 },
-        { name: "Seal 11", check: s => s.saveData.seals.includes(11), tx: seal(11).x, ty: seal(11).y, budget: 650 },
-        { name: "Seal 12", check: s => s.saveData.seals.includes(12), tx: seal(12).x, ty: seal(12).y, budget: 650 },
-        { name: "Seal 13", check: s => s.saveData.seals.includes(13), tx: seal(13).x, ty: seal(13).y, budget: 650 },
-        { name: "Break Crack2", check: s => s.saveData.brokenFloors.includes("crack2"), tx: c2.x + c2.w / 2, ty: c2.y, crack: c2, budget: 650 },
-        { name: "Seal 14", check: s => s.saveData.seals.includes(14), tx: seal(14).x, ty: seal(14).y, budget: 650 },
-        { name: "Exit Cavern 2", check: s => s.player.y < -190, tx: 9420, ty: -210, budget: 650 },
-        { name: "Enter Arena", check: s => s.player.x > 9960 && s.player.grounded, tx: 10020, ty: -231, budget: 650 },
-        { name: "Defeat Ink Shogun", check: s => s.boss.hp <= 0, tx: 10520, ty: -255, bossFight: true, budget: 1100 },
-        { name: "Seal 15 (15/15)", check: s => s.saveData.seals.includes(15), tx: seal(15).x, ty: seal(15).y, budget: 650 }
+        // Act I
+        { name: "Glide Scroll", tx: 435, ty: 405, budget: 160, check: sim => sim.saveData.canGlide },
+        sealGoal(1, { budget: 240 }),
+        { name: "Dash Scroll", tx: 1190, ty: 265, budget: 260, check: sim => sim.saveData.canDash },
+        sealGoal(2, { budget: 280 }),
+        { name: "Slam Scroll", tx: 1615, ty: 385, budget: 220, check: sim => sim.saveData.canSlam },
+        { name: "Whispering Bamboo", tx: 2300, ty: 340, budget: 300, check: sim => sim.player.x >= 2200 && sim.player.y <= 390 },
+        sealGoal(3, { budget: 340 }),
+        sealGoal(4, { budget: 340, noSlam: true }),
+
+        // Act II
+        { name: "Act I Bamboo Overlook", tx: 3830, ty: 290, budget: 320, check: sim => sim.player.x >= 3750 && sim.player.y <= 340 },
+        { name: "Act I End Gate", tx: 4300, ty: 390, budget: 320, check: sim => sim.player.x >= 4200 && sim.player.y <= 430 },
+        sealGoal(5, { budget: 360 }),
+        { name: "Break crack1", tx: 5060, ty: 380, crack: { y: 420 }, budget: 360, check: sim => sim.saveData.brokenFloors.includes("crack1") },
+        sealGoal(6, { budget: 420 }),
+        sealGoal(7, { budget: 420 }),
+        { name: "Break crack_catacomb", tx: 5335, ty: 740, crack: { y: 780 }, budget: 360, check: sim => sim.saveData.brokenFloors.includes("crack_catacomb") },
+        sealGoal(8, { budget: 420 }),
+        sealGoal(9, { budget: 420 }),
+        { name: "Catacomb Updraft", tx: 5680, ty: 740, budget: 480, check: sim => sim.player.y <= 760 },
+        { name: "Inkwell Upper", tx: 5060, ty: 390, budget: 520, check: sim => sim.player.y <= 410 },
+        { name: "Inkwell Ledge", tx: 5560, ty: 250, budget: 360, check: sim => sim.player.x >= 5470 && sim.player.y <= 300 },
+        { name: "Upper Sanctuary", tx: 6350, ty: 270, budget: 480, check: sim => sim.player.x >= 6220 && sim.player.y <= 310 },
+
+        // Act III: Cloud-Scroll Peaks & High Pagoda Sky-Gauntlet
+        sealGoal(10, { budget: 360 }),
+        { name: "Cloud Bamboo Step", tx: 6570, ty: 135, budget: 320, check: sim => sim.player.y <= 175 && sim.player.x >= 6480 },
+        sealGoal(11, { budget: 380 }),
+        { name: "Pagoda Updraft", tx: 7415, ty: -240, budget: 480, check: sim => sim.player.x >= 7330 && sim.player.y <= -180 },
+        sealGoal(13, { budget: 420 }),
+        sealGoal(14, { budget: 380 }),
+        sealGoal(15, { budget: 380 }),
+        sealGoal(12, { budget: 420 }),
+
+        // Act IV: Crimson Citadel & Ink Shogun
+        sealGoal(16, { budget: 460 }),
+        sealGoal(17, { budget: 420 }),
+        sealGoal(18, { budget: 360 }),
+        { name: "Break crack2", tx: 9420, ty: -170, crack: { y: -130 }, budget: 360, check: sim => sim.saveData.brokenFloors.includes("crack2") },
+        sealGoal(19, { budget: 360 }),
+        { name: "Enter Shogun Arena", tx: 10180, ty: -280, budget: 520, check: sim => sim.player.x >= 10050 && sim.player.y <= -240 },
+        {
+            name: "Defeat Ink Shogun",
+            tx: 10520,
+            ty: -255,
+            budget: 950,
+            bossFight: true,
+            check: sim => sim.saveData.bossDefeated
+        },
+        sealGoal(20, { budget: 480 })
     ];
 }
 
-function evaluateAny(actions) {
-    const sim = new InkboundSim();
+function isAnyComplete(sim) {
+    return sim.saveData.seals.length === 20 && sim.saveData.bossDefeated;
+}
+
+const BASE_SNAP = new InkboundSim().cloneState();
+function evaluateAny(actions, sharedSim = null) {
+    const sim = sharedSim || new InkboundSim();
+    sim.restoreState(BASE_SNAP);
     for (let i = 0; i < actions.length; i++) {
         sim.step(actions[i]);
-        if (sim.saveData.seals.length === 15) {
-            return { ok: true, frames: i + 1, timeMs: Math.round(sim.saveData.runTimeMs), sim, actions: actions.slice(0, i + 1) };
+        if (isAnyComplete(sim)) {
+            return {
+                ok: true,
+                frames: i + 1,
+                timeMs: Math.round(sim.saveData.runTimeMs),
+                seals: sim.saveData.seals.length,
+                kills: sim.saveData.kills,
+                achievements: sim.saveData.achievements.length,
+                actions: actions.slice(0, i + 1)
+            };
         }
     }
     return { ok: false };
 }
 
-function saveBest(res) {
+if (!isMainThread) {
+    const GOALS = buildAnyGoals();
+    const evalSim = new InkboundSim();
+    let bestActions = null;
+    let bestFrames = Infinity;
+    let optimizing = false;
+    let localGens = 0;
+
+    parentPort.on("message", msg => {
+        if (msg.type === "solve_init") {
+            const goal = GOALS[msg.gIdx];
+            const res = planSegment(msg.snap, goal, 3000, null, 2);
+            parentPort.postMessage({ type: "init_result", gIdx: msg.gIdx, reqId: msg.reqId, res });
+        } else if (msg.type === "sync_best") {
+            if (!bestActions || msg.frames < bestFrames) {
+                bestActions = msg.actions;
+                bestFrames = msg.frames;
+            }
+            if (!optimizing) {
+                optimizing = true;
+                setImmediate(optLoop);
+            }
+        }
+    });
+
+    function optLoop() {
+        if (!bestActions) return;
+        const BATCH = 24;
+        for (let b = 0; b < BATCH; b++) {
+            localGens++;
+            if (localGens % 18 === 0) {
+                evalSim.restoreState(BASE_SNAP);
+                const checkpoints = [];
+                let gIdx = 0;
+                for (let f = 0; f < bestActions.length && gIdx < GOALS.length; f++) {
+                    evalSim.step(bestActions[f]);
+                    while (gIdx < GOALS.length && GOALS[gIdx].check(evalSim)) {
+                        checkpoints.push({ gIdx, frame: f + 1, snap: evalSim.cloneState() });
+                        gIdx++;
+                    }
+                }
+                if (checkpoints.length > 2) {
+                    const pick = checkpoints[Math.floor(Math.random() * (checkpoints.length - 1))];
+                    const nextGoal = GOALS[pick.gIdx + 1];
+                    const nextCp = checkpoints.find(c => c.gIdx === pick.gIdx + 1);
+                    if (nextGoal && nextCp) {
+                        const oldLen = nextCp.frame - pick.frame;
+                        if (oldLen > 12) {
+                            const fasterSeg = planSegment(pick.snap, nextGoal, 900, oldLen - 1, 2);
+                            if (fasterSeg && fasterSeg.acts.length < oldLen) {
+                                const spliced = bestActions.slice(0, pick.frame).concat(fasterSeg.acts, bestActions.slice(nextCp.frame));
+                                const res = evaluateAny(spliced, evalSim);
+                                if (res.ok && res.frames < bestFrames) {
+                                    bestActions = res.actions;
+                                    bestFrames = res.frames;
+                                    parentPort.postMessage({ type: "new_best", source: "RRT", res });
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                let cand = mutateActions(bestActions);
+                if (Math.random() < 0.35) cand = mutateActions(cand);
+                if (cand.length <= bestFrames) {
+                    const res = evaluateAny(cand, evalSim);
+                    if (res.ok && res.frames < bestFrames) {
+                        bestActions = res.actions;
+                        bestFrames = res.frames;
+                        parentPort.postMessage({ type: "new_best", source: "MUT", res });
+                    }
+                }
+            }
+        }
+        parentPort.postMessage({ type: "stats", gens: BATCH });
+        setImmediate(optLoop);
+    }
+    return;
+}
+
+function saveBestAny(res) {
     const out = {
+        category: "Any% (All 20 Seals + Shogun)",
         completed: true,
         frames: res.frames,
         timeMs: res.timeMs,
-        seals: res.sim.saveData.seals.length,
-        achievements: res.sim.saveData.achievements.length,
+        seals: res.seals,
+        kills: res.kills,
+        achievements: res.achievements,
         actions: res.actions
     };
     const tmp = OUT_FILE + ".tmp";
@@ -67,7 +197,7 @@ function saveBest(res) {
     fs.renameSync(tmp, OUT_FILE);
 }
 
-function loadSeed() {
+function loadSeedAny() {
     if (!fs.existsSync(OUT_FILE)) return null;
     try {
         const box = { window: {} };
@@ -79,107 +209,132 @@ function loadSeed() {
     return null;
 }
 
+const workers = [];
+for (let i = 0; i < NUM_WORKERS; i++) {
+    workers.push(new Worker(__filename, {
+        resourceLimits: { maxOldGenerationSizeMb: 420, maxYoungGenerationSizeMb: 64 }
+    }));
+}
+
 let running = true;
 process.on("SIGINT", () => {
-    console.log("\n[Any% Trainer] Caught ^C — latest record safely saved to inkbound/replay_any.js.");
+    console.log("\n[Any% 8-Core Trainer] Caught ^C — latest record safely saved to inkbound/replay_any.js.");
     running = false;
+    for (const w of workers) w.terminate();
     process.exit(0);
 });
 
+function raceInitSegment(snap, gIdx, reqId) {
+    return new Promise(resolve => {
+        let pending = workers.length;
+        let done = false;
+        const onMsg = msg => {
+            if (msg.type !== "init_result" || msg.reqId !== reqId || done) return;
+            if (msg.res) {
+                done = true;
+                for (const w of workers) w.off("message", onMsg);
+                resolve(msg.res);
+            } else {
+                pending--;
+                if (pending === 0) {
+                    done = true;
+                    for (const w of workers) w.off("message", onMsg);
+                    resolve(null);
+                }
+            }
+        };
+        for (const w of workers) {
+            w.on("message", onMsg);
+            w.postMessage({ type: "solve_init", snap, gIdx, reqId });
+        }
+    });
+}
+
 (async function main() {
     const GOALS = buildAnyGoals();
-    let best = loadSeed();
-
-    console.log("[Any% Trainer] Running high-speed 6-restart RRT sprint build to beat previous seed...");
-    const sim = new InkboundSim();
-    const acts = [];
-    let freshOk = true;
-    for (const g of GOALS) {
-        const seg = planSegment(sim.cloneState(), g, 2500, null, 6) || planSegment(sim.cloneState(), g, 8000, null, 15);
-        if (!seg) { console.log("  [ANY% INIT MISS]", g.name); freshOk = false; break; }
-        console.log(`  [ANY% INIT] ${g.name.padEnd(20)} | +${String(seg.acts.length).padStart(4)}f | Total: ${acts.length + seg.acts.length}f`);
-        sim.restoreState(seg.snap);
-        acts.push(...seg.acts);
-    }
-    if (freshOk) {
-        const freshRes = evaluateAny(acts);
-        if (freshRes.ok && (!best || !best.ok || freshRes.frames < best.frames)) {
-            best = freshRes;
-            saveBest(best);
-            console.log(`[Any% Trainer] New Speed-Sprint Seed: ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s)!`);
-        }
-    }
+    let best = loadSeedAny();
 
     if (!best || !best.ok) {
-        console.error("Failed to build initial Any% route.");
-        process.exit(1);
-    }
+        console.log(`[Any% 8-Core Trainer] Racing ${NUM_WORKERS} M1 cores across Acts I–IV (20 Seals + Ink Shogun)...`);
+        const sim = new InkboundSim();
+        const acts = [];
+        let cached = {};
+        try { cached = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")); } catch (_) {}
 
-    console.log(`\n[Any% Trainer] Grinding! Current Best: ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s) | Press ^C to stop.\n`);
-    let gen = 0, lastLog = Date.now(), lastGen = 0;
-
-    while (running) {
-        gen++;
-        if (gen % 12 === 0) {
-            await new Promise(r => setImmediate(r));
-            const sim = new InkboundSim();
-            const checkpoints = [{ gIdx: -1, frame: 0, snap: sim.cloneState() }];
-            let gIdx = 0;
-            for (let f = 0; f < best.actions.length && gIdx < GOALS.length; f++) {
-                sim.step(best.actions[f]);
-                while (gIdx < GOALS.length && GOALS[gIdx].check(sim)) {
-                    checkpoints.push({ gIdx, frame: f + 1, snap: sim.cloneState() });
-                    gIdx++;
-                }
-            }
-            if (checkpoints.length > 2) {
-                const startIdx = Math.floor(Math.random() * (checkpoints.length - 1));
-                const spanGoals = Math.random() < 0.45 ? 2 : 1;
-                const endIdx = Math.min(checkpoints.length - 1, startIdx + spanGoals);
-                const startCp = checkpoints[startIdx];
-                const endCp = checkpoints[endIdx];
-                const oldLen = endCp.frame - startCp.frame;
-                if (oldLen > 12 && endIdx > startIdx) {
-                    let curSnap = startCp.snap;
-                    let newActs = [];
-                    let ok = true;
-                    for (let k = startCp.gIdx + 1; k <= endCp.gIdx; k++) {
-                        const remBudget = (oldLen - 1) - newActs.length;
-                        if (remBudget <= 5) { ok = false; break; }
-                        const seg = planSegment(curSnap, GOALS[k], 1400, remBudget, 3);
-                        if (!seg) { ok = false; break; }
-                        curSnap = seg.snap;
-                        newActs.push(...seg.acts);
-                    }
-                    if (ok && newActs.length < oldLen) {
-                        const spliced = best.actions.slice(0, startCp.frame).concat(newActs, best.actions.slice(endCp.frame));
-                        const res = evaluateAny(spliced);
-                        if (res.ok && res.frames < best.frames) {
-                            best = res;
-                            saveBest(best);
-                            console.log(`  [NEW BEST - RRT] Gen ${gen} | ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s)`);
-                        }
-                    }
-                }
-            }
-        } else {
-            let cand = mutateActions(best.actions);
-            if (Math.random() < 0.4) cand = mutateActions(cand);
-            if (cand.length <= best.frames) {
-                const res = evaluateAny(cand);
-                if (res.ok && res.frames < best.frames) {
-                    best = res;
-                    saveBest(best);
-                    console.log(`  [NEW BEST - MUT] Gen ${gen} | ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s)`);
-                }
+        let startIdx = 0;
+        for (let gi = GOALS.length - 1; gi >= 0; gi--) {
+            const entry = cached[GOALS[gi].name];
+            if (entry && Array.isArray(entry.acts) && entry.snap) {
+                sim.restoreState(entry.snap);
+                acts.push(...entry.acts);
+                startIdx = gi + 1;
+                console.log(`  [CACHE] Resumed after ${GOALS[gi].name.padEnd(20)} | Total: ${acts.length}f`);
+                break;
             }
         }
 
-        if (Date.now() - lastLog > 5000) {
-            const gps = Math.round((gen - lastGen) / ((Date.now() - lastLog) / 1000));
-            lastLog = Date.now();
-            lastGen = gen;
-            console.log(`  ... [Any%] Gen ${gen} (${gps}/s) | Best: ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s)`);
+        let reqId = 1;
+        for (let gi = startIdx; gi < GOALS.length; gi++) {
+            const g = GOALS[gi];
+            let seg = null;
+            for (let round = 0; round < 6 && !seg; round++) {
+                seg = await raceInitSegment(sim.cloneState(), gi, reqId++);
+            }
+            if (!seg) {
+                console.error("Failed initial segment:", g.name, "at", Math.round(sim.player.x), Math.round(sim.player.y));
+                for (const w of workers) w.terminate();
+                process.exit(1);
+            }
+            sim.restoreState(seg.snap);
+            acts.push(...seg.acts);
+            cached[g.name] = { acts: acts.slice(), snap: sim.cloneState() };
+            fs.writeFileSync(CACHE_FILE, JSON.stringify(cached));
+            console.log(`  [INIT] ${g.name.padEnd(20)} | +${String(seg.acts.length).padStart(3)}f | Total: ${acts.length}f`);
         }
+
+        best = evaluateAny(acts);
+        if (!best || !best.ok) {
+            console.error("Seed actions did not complete run.");
+            for (const w of workers) w.terminate();
+            process.exit(1);
+        }
+        const cleaned = evaluateAny(stripIdleFrames(best.actions, evaluateAny));
+        if (cleaned && cleaned.ok && cleaned.frames < best.frames) {
+            console.log(`  [IDLE CLEANER] Stripped ${best.frames - cleaned.frames} idle frames! (${best.frames}f -> ${cleaned.frames}f)`);
+            best = cleaned;
+        }
+        saveBestAny(best);
     }
+
+    console.log(`\n[Any% ${NUM_WORKERS}-Core Trainer] Optimizing! Record: ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s) | Press ^C to stop.\n`);
+    let totalGens = 0;
+    let lastGens = 0;
+    let lastLog = Date.now();
+
+    for (const w of workers) {
+        w.on("message", msg => {
+            if (msg.type === "stats") {
+                totalGens += msg.gens;
+            } else if (msg.type === "new_best" && msg.res && msg.res.ok && msg.res.frames < best.frames) {
+                let candidate = msg.res;
+                const trimmed = evaluateAny(stripIdleFrames(candidate.actions, evaluateAny));
+                if (trimmed && trimmed.ok && trimmed.frames < candidate.frames) candidate = trimmed;
+                if (candidate.frames < best.frames) {
+                    best = candidate;
+                    saveBestAny(best);
+                    console.log(`  [Any% NEW BEST - ${msg.source}] Gen ${totalGens} | ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s)`);
+                    for (const ow of workers) ow.postMessage({ type: "sync_best", frames: best.frames, actions: best.actions });
+                }
+            }
+        });
+        w.postMessage({ type: "sync_best", frames: best.frames, actions: best.actions });
+    }
+
+    setInterval(() => {
+        const now = Date.now();
+        const gps = Math.round((totalGens - lastGens) / ((now - lastLog) / 1000));
+        lastGens = totalGens;
+        lastLog = now;
+        console.log(`  ... [Any% ${NUM_WORKERS}-Core] Gen ${totalGens} (${gps}/s) | Best: ${best.frames}f (${(best.timeMs / 1000).toFixed(3)}s)`);
+    }, 5000);
 })();

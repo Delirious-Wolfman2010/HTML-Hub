@@ -15,7 +15,5 @@ const initialEnemies = ALL_ACTS.flatMap(a => a.enemies);
 const npcs = ALL_ACTS.flatMap(a => a.npcs);
 
 function loadActWorld(actNum) {
-    const actData = window.INKBOUND_ACTS["act" + actNum];
-    if (!actData) return null;
-    return actData;
+    return window.INKBOUND_ACTS["act" + actNum] || null;
 }

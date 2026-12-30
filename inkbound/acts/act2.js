@@ -4,7 +4,7 @@ window.INKBOUND_ACTS.act2 = {
     roman: "ACT II",
     subtitle: "The Inkwell Depths & Sunken Catacombs",
     platforms: [
-        // Region 3: The Inkwell Depths
+        // upper inkwell
         { x: 4500, y: 420, w: 480, h: 55, style: "inkstone" },
         { id: "crack1", x: 4980, y: 420, w: 160, h: 28, style: "cracked" },
         { x: 5140, y: 420, w: 640, h: 55, style: "inkstone" },
@@ -16,13 +16,13 @@ window.INKBOUND_ACTS.act2 = {
         { x: 5215, y: 655, w: 165, h: 24, style: "bamboo" },
         { x: 4990, y: 540, w: 140, h: 24, style: "bamboo" },
 
-        // Level Expansion A: The Sunken Paper Catacombs (Deep Sub-Level y=940..1080)
+        // deep catacombs
         { x: 4680, y: 1060, w: 1080, h: 160, style: "inkstone" },
         { x: 4860, y: 945, w: 175, h: 24, style: "bamboo" },
         { x: 5150, y: 915, w: 175, h: 24, style: "parchment" },
         { x: 5440, y: 955, w: 165, h: 24, style: "bamboo" },
 
-        // Upper Inkwell Sanctuary
+        // sanctuary exit
         { x: 5895, y: 355, w: 205, h: 28, style: "bamboo" },
         { x: 6195, y: 300, w: 565, h: 450, style: "parchment" }
     ],

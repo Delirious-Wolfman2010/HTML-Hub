@@ -14,6 +14,9 @@ function goalDistance(sim, goal) {
         if (p.y > goal.crack.y + 40) d += 600;
         else if (Math.abs(dx) < 55 && p.y < goal.crack.y - 30) d -= 40;
     }
+    if (!goal.allowIdle && p.idleTimer > 6) {
+        d += p.idleTimer * 45;
+    }
     return d;
 }
 
@@ -44,6 +47,10 @@ function chooseSpeedMacro(sim, goal) {
     if (goal.crack && Math.abs(dx) < 55 && p.y < goal.crack.y - 35 && sd.canSlam && !p.grounded) {
         return { mask: 16, dur: 14 };
     }
+    // Glide across wide horizontal gaps
+    if (sd.canGlide && !p.grounded && Math.abs(dx) > 140 && p.vy > -1 && r < 0.72) {
+        return { mask: dir | 4, dur: 16 };
+    }
     // High-speed dash sprint whenever cooldown is ready
     if (sd.canDash && p.dashCooldown <= 0 && Math.abs(dx) > 90 && r < 0.45) {
         return { mask: dir | 8, dur: 10 };
@@ -65,11 +72,11 @@ function chooseSpeedMacro(sim, goal) {
         return { mask: bDir | (Math.random() < 0.55 ? 4 : 0) | (sd.canDash && p.dashCooldown <= 0 ? 8 : 0), dur: 12 };
     }
 
-    const dirs = [0, 1, 2, 1, 2, dir, dir];
+    const dirs = Math.abs(dx) < 10 ? [0, 1, 2] : [dir, dir, dir, dir, 1, 2];
     const d = dirs[Math.floor(Math.random() * dirs.length)];
     const j = Math.random() < 0.45 ? 4 : 0;
     const da = (sd.canDash && p.dashCooldown <= 0 && Math.random() < 0.25) ? 8 : 0;
-    const sl = (sd.canSlam && !p.grounded && dy > 40 && Math.random() < 0.22) ? 16 : 0;
+    const sl = (!goal.noSlam && sd.canSlam && !p.grounded && dy > 40 && Math.random() < 0.22) ? 16 : 0;
     return { mask: d | j | da | sl, dur: 8 + Math.floor(Math.random() * 14) };
 }
 
@@ -81,6 +88,7 @@ function planSingleTree(startSnap, goal, maxIters, maxTotalFrames) {
     const startDeaths = startSim.saveData.deaths;
     const startDmg = startSim.saveData.damageTaken;
 
+    const sim = new InkboundSim();
     const nodes = [{
         snap: startSnap,
         parent: -1,
@@ -106,7 +114,6 @@ function planSingleTree(startSnap, goal, maxIters, maxTotalFrames) {
         if (parent.depth >= goal.budget) continue;
         if (maxTotalFrames && parent.depth >= maxTotalFrames) continue;
 
-        const sim = new InkboundSim();
         sim.restoreState(parent.snap);
 
         const macro = chooseSpeedMacro(sim, goal);
@@ -220,4 +227,43 @@ function mutateActions(actions) {
     return out;
 }
 
-module.exports = { InkboundSim, WORLD, planSegment, mutateActions };
+function stripIdleFrames(actions, evalFn, protectAfterFrame = Infinity) {
+    let cur = actions.slice();
+    let improved = true;
+    while (improved) {
+        improved = false;
+        const sim = new InkboundSim();
+        const idleRuns = [];
+        let runStart = -1;
+        for (let f = 0; f < cur.length && f < protectAfterFrame; f++) {
+            sim.step(cur[f]);
+            const isIdle = sim.player.grounded && Math.abs(sim.player.vx) < 0.25 && cur[f] < 32;
+            if (isIdle) {
+                if (runStart === -1) runStart = f;
+            } else if (runStart !== -1) {
+                if (f - runStart >= 3) idleRuns.push([runStart, f - runStart]);
+                runStart = -1;
+            }
+        }
+        if (runStart !== -1 && Math.min(cur.length, protectAfterFrame) - runStart >= 3) {
+            idleRuns.push([runStart, Math.min(cur.length, protectAfterFrame) - runStart]);
+        }
+        for (let i = idleRuns.length - 1; i >= 0; i--) {
+            const [pos, len] = idleRuns[i];
+            for (const cut of [len, Math.ceil(len / 2), 3]) {
+                if (cut > len) continue;
+                const cand = cur.slice(0, pos).concat(cur.slice(pos + cut));
+                const res = evalFn(cand);
+                if (res && res.ok) {
+                    cur = res.actions;
+                    improved = true;
+                    break;
+                }
+            }
+            if (improved) break;
+        }
+    }
+    return cur;
+}
+
+module.exports = { InkboundSim, WORLD, planSegment, mutateActions, stripIdleFrames };

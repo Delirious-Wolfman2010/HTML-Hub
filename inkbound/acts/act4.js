@@ -4,7 +4,7 @@ window.INKBOUND_ACTS.act4 = {
     roman: "ACT IV",
     subtitle: "The Crimson Citadel & Celestial Paper Realm",
     platforms: [
-        // Region 5: The Crimson Citadel & Boss Arena
+        // citadel and shogun arena
         { x: 8420, y: -60, w: 520, h: 520, style: "crimson" },
         { x: 9075, y: -130, w: 205, h: 28, style: "crimson" },
         { id: "crack2", x: 9340, y: -130, w: 160, h: 28, style: "cracked" },
@@ -15,7 +15,7 @@ window.INKBOUND_ACTS.act4 = {
         { x: 10045, y: -335, w: 145, h: 22, style: "bamboo" },
         { x: 10565, y: -335, w: 145, h: 22, style: "bamboo" },
 
-        // Region 6: The Celestial Paper Realm (Unlocks when 20/20 Gold Seals are collected!)
+        // celestial paper realm (20/20 seals)
         { celestial: true, x: 10940, y: -240, w: 240, h: 24, style: "bamboo" },
         { celestial: true, x: 11280, y: -310, w: 260, h: 24, style: "parchment" },
         { celestial: true, x: 11640, y: -390, w: 280, h: 26, style: "bamboo" },

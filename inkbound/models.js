@@ -65,7 +65,7 @@ function drawPlayer(time) {
         ctx.strokeStyle = '#b8332a'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(-12, -18); ctx.lineTo(-12, -52); ctx.moveTo(12, -18); ctx.lineTo(12, -52); ctx.stroke();
 
-        ctx.rotate((performance.now() * 0.024) % (Math.PI * 2));
+        ctx.rotate((performance.now() * 0.0094) % (Math.PI * 2));
         for (let k = 0; k < 4; k++) {
             ctx.rotate(Math.PI / 2);
             // Shaded fold half

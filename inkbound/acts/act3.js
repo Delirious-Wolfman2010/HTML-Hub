@@ -8,7 +8,7 @@ window.INKBOUND_ACTS.act3 = {
         { x: 6770, y: 55, w: 245, h: 28, style: "parchment" },
         { x: 7545, y: -45, w: 265, h: 28, style: "parchment" },
         { x: 7955, y: -125, w: 315, h: 32, style: "bamboo" },
-        // High Pagoda Sky-Gauntlet upper sky route (y=-280..-410)
+        // high pagoda path
         { x: 7110, y: -275, w: 195, h: 24, style: "parchment" },
         { x: 7520, y: -355, w: 215, h: 24, style: "bamboo" },
         { x: 7940, y: -415, w: 245, h: 26, style: "parchment" }

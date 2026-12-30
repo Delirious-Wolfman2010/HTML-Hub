@@ -1,85 +1,45 @@
 const fs = require("fs");
+const os = require("os");
 const vm = require("vm");
-const { InkboundSim, WORLD, planSegment, mutateActions } = require("./planner_core");
+const { Worker, isMainThread, parentPort } = require("worker_threads");
+const { InkboundSim, WORLD, planSegment, mutateActions, stripIdleFrames } = require("./planner_core");
 
 const OUT_FILE = __dirname + "/../replay_100%.js";
 const ANY_FILE = __dirname + "/../replay_any.js";
+const CACHE_FILE = __dirname + "/init_cache_100.json";
+const NUM_WORKERS = Math.min(8, Math.max(2, os.cpus().length));
+const BASE_SNAP = new InkboundSim().cloneState();
 
-// True 100%: ALL 20/20 Achievements + 15/15 Seals + 3/3 Scrolls + 9/9 Shrines + 25/25 Kills + All Secrets
 function is100Complete(sim) {
     const sd = sim.saveData;
-    return (
-        sd.seals.length === 15 &&
+    return sd.seals.length === 20 &&
         sd.bossDefeated &&
-        sd.shrinesLit >= 9 &&
+        sd.shrinesLit >= 3 &&
         sd.kills >= 25 &&
-        sd.achievements.length >= 20
-    );
+        sd.achievements.length >= 20;
 }
 
 function build100Goals() {
-    const seal = id => WORLD.goldSeals.find(s => s.id === id);
-    const scroll = id => WORLD.scrolls.find(s => s.id === id);
-    const shrine = id => WORLD.shrines.find(s => s.id === id);
-    const crack = id => WORLD.platforms.find(p => p.id === id);
-    const c1 = crack("crack1"), c2 = crack("crack2");
-
     return [
-        // Phase 1 already replayed from replay_any.js (2,033f / 33.883s)!
-        { name: "Konami Code", check: s => s.saveData.achievements.includes("secret_konami"), tx: 10390, ty: -306, scripted: "konami", budget: 5 },
-
-        // Phase 2: Defeat Shogun + Celestial Realm Secrets & Rematch x3
-        { name: "Defeat Ink Shogun", check: s => s.saveData.bossDefeated, tx: 10520, ty: -255, bossFight: true, budget: 4000 },
-        { name: "Celestial Sky Left", check: s => s.player.x > 11850 && s.player.y < -490, tx: 11920, ty: -520, budget: 4000 },
-        { name: "Celestial Shrine 9", check: s => s.saveData.activeShrine === 9, tx: shrine(9).x, ty: shrine(9).y - 30, budget: 4000 },
-        { name: "Shogun Rematch x3", check: s => s.saveData.achievements.includes("secret_shogun_rematch"), tx: shrine(9).x, ty: shrine(9).y - 30, scripted: "rematch3", budget: 90 },
-        { name: "Secret Sky (-7800)", check: s => s.saveData.achievements.includes("secret_sky") && s.player.grounded && s.player.y < -7790, tx: 11920, ty: -7850, scripted: "celestialFly", budget: 1800 },
-        { name: "Thousand Folds (500j)", check: s => s.saveData.achievements.includes("secret_thousand_folds"), tx: 12050, ty: -7825, scripted: "jumpFarm", budget: 2200 },
-        { name: "Secret Bonsai", check: s => s.saveData.achievements.includes("secret_bonsai"), tx: 9150, ty: -845, scripted: "skyGlide", budget: 2000 },
-
-        // Phase 3: Equal Opportunity Victim (4 death types) + 25/25 Kills + Secret Boat + Abyss + Crane
-        { name: "Death 1: Shogun", check: s => s.saveData.killedBy.includes("boss"), tx: 10520, ty: -255, scripted: "dieShogun", allowDeath: true, budget: 1400 },
-        { name: "Light All Shrines (8..1)", check: s => s.saveData.shrinesLit >= 9, tx: 1750, ty: 410, scripted: "lightAllShrines", budget: 3500 },
-        { name: "Return Step Shrine 6", check: s => s.player.grounded && s.player.x > 7920 && s.player.x < 8230 && s.player.y < -115, tx: 8050, ty: -141, budget: 4000 },
-        { name: "Return Peak 7660", check: s => s.player.grounded && s.player.x > 7520 && s.player.x < 7790 && s.player.y < -35, tx: 7600, ty: -61, budget: 4000 },
-        { name: "Return Cloud Peak", check: s => s.player.grounded && s.player.x > 7160 && s.player.x < 7370 && s.player.y < 10, tx: 7240, ty: -11, budget: 4000 },
-        { name: "Return Step Shrine 5", check: s => s.player.x < 6500 && s.player.y < 330, tx: 6420, ty: 270, budget: 4000 },
-        { name: "Return Step Shrine 3", check: s => s.player.x < 4350 && s.player.y < 430, tx: 4280, ty: 390, budget: 4000 },
-        { name: "Return Bamboo 3840", check: s => s.player.grounded && s.player.x > 3685 && s.player.x < 3995 && s.player.y < 320, tx: 3740, ty: 299, budget: 4000 },
-        { name: "Return Bamboo Shrine 2", check: s => s.player.x < 3100 && s.player.y < 220, tx: 2940, ty: 185, budget: 4000 },
-        { name: "Return Bamboo 2380", check: s => s.player.grounded && s.player.x > 2185 && s.player.x < 2555 && s.player.y < 360, tx: 2350, ty: 339, budget: 4000 },
-        { name: "Reach Shrine 1", check: s => s.saveData.activeShrine === 1, tx: 1750, ty: 410, budget: 4000 },
-        { name: "25 Kills + Death: Blot", check: s => s.saveData.kills >= 25 && s.saveData.killedBy.includes("blot"), tx: 1750, ty: 410, scripted: "farmBlotAndDie", allowDeath: true, budget: 40000 },
-        { name: "Spiky Waypoint 1", check: s => s.player.x > 2520 && s.player.y < 300, tx: 2590, ty: 240, budget: 4000 },
-        { name: "Spiky Waypoint 2", check: s => s.player.x > 3280 && s.player.y < 220, tx: 3325, ty: 110, budget: 4000 },
-        { name: "Spiky Bamboo 3840", check: s => s.player.grounded && s.player.x > 3685 && s.player.x < 3995 && s.player.y < 320, tx: 3880, ty: 299, budget: 4000 },
-        { name: "Spiky Waypoint 3", check: s => s.player.x > 4200 && s.player.y < 430, tx: 4280, ty: 390, budget: 4000 },
-        { name: "Death 3: Spiky", check: s => s.saveData.killedBy.includes("spiky"), tx: 4750, ty: 402, scripted: "dieSpiky", allowDeath: true, budget: 650 },
-        { name: "Drop Spiky WP1", check: s => s.player.x > 2520 && s.player.y < 300, tx: 2590, ty: 240, budget: 4000 },
-        { name: "Drop Spiky WP2", check: s => s.player.x > 3280 && s.player.y < 220, tx: 3325, ty: 110, budget: 4000 },
-        { name: "Drop Spiky Bamboo 3840", check: s => s.player.grounded && s.player.x > 3685 && s.player.x < 3995 && s.player.y < 320, tx: 3880, ty: 299, budget: 4000 },
-        { name: "Drop Spiky WP3", check: s => s.player.x > 4200 && s.player.y < 430, tx: 4280, ty: 390, budget: 4000 },
-        { name: "Reach Spiky 4750", check: s => s.player.grounded && s.player.x > 4520 && s.player.x < 4980 && s.player.y < 430, tx: 4700, ty: 399, budget: 4000 },
-        { name: "Drop to 1HP (Spiky)", check: s => s.player.hp === 1 && s.player.x > 4500, scripted: "dropTo1HP", budget: 900 },
-        { name: "Wasp Waypoint 2", check: s => s.player.x > 4200 && s.player.y < 430, tx: 4280, ty: 390, budget: 4000 },
-        { name: "Wasp Inkwell Edge", check: s => s.player.grounded && s.player.x > 5650 && s.player.x < 5775 && s.player.y < 410, tx: 5730, ty: 399, budget: 4000 },
-        { name: "Wasp Waypoint 3", check: s => s.player.x > 5885 && s.player.y < 355, tx: 5980, ty: 339, budget: 4000 },
-        { name: "Wasp Step Shrine 5", check: s => s.saveData.activeShrine === 5, tx: 6420, ty: 270, budget: 4000 },
-        { name: "Wasp Step Bamboo 1", check: s => s.player.grounded && s.player.y < 155 && s.player.x > 6485 && s.player.x < 6655, tx: 6570, ty: 145, budget: 4000 },
-        { name: "Wasp Platform 6760", check: s => s.player.grounded && s.player.x > 6765 && s.player.x < 7015 && s.player.y < 60 && s.saveData.kills === 25, tx: 6900, ty: 39, budget: 4000 },
-        { name: "Death 4: Wasp (All 4)", check: s => s.saveData.achievements.includes("secret_all_deaths"), tx: 6920, ty: -10, scripted: "dieWasp", allowDeath: true, budget: 1200 },
-        { name: "Boat Step Shrine 3", check: s => s.player.x < 4350 && s.player.y < 430, tx: 4280, ty: 390, budget: 4000 },
-        { name: "Boat Bamboo 3840", check: s => s.player.grounded && s.player.x > 3685 && s.player.x < 3995 && s.player.y < 320, tx: 3740, ty: 299, budget: 4000 },
-        { name: "Boat Bamboo Shrine 2", check: s => s.player.x < 3100 && s.player.y < 220, tx: 2940, ty: 185, budget: 4000 },
-        { name: "Boat Bamboo 2380", check: s => s.player.grounded && s.player.x > 2185 && s.player.x < 2555 && s.player.y < 360, tx: 2350, ty: 339, budget: 4000 },
-        { name: "Boat Step Shrine 1", check: s => s.player.x < 1820 && s.player.y < 430, tx: 1750, ty: 410, budget: 4000 },
-        { name: "Boat Step 1150", check: s => s.player.grounded && s.player.x > 1060 && s.player.x < 1260 && s.player.y < 320, tx: 1150, ty: 300, budget: 4000 },
-        { name: "Boat Step 550", check: s => s.player.grounded && s.player.x > 430 && s.player.x < 650 && s.player.y < 460, tx: 550, ty: 430, budget: 12000 },
-        { name: "Boat Step Shrine 0", check: s => s.player.grounded && s.player.x < 260 && s.player.y < 460, tx: 120, ty: 430, budget: 4000 },
-        { name: "Secret Boat", check: s => s.saveData.achievements.includes("secret_boat"), tx: -640, ty: 495, scripted: "boatFromWasp", budget: 1200 },
-        { name: "Secret Crane (Idle)", check: s => s.saveData.achievements.includes("secret_crane"), tx: -640, ty: 495, scripted: "idleHold", budget: 520 },
-        { name: "Void Tourist (Abyss)", check: s => s.saveData.achievements.includes("void_tourist"), tx: -840, ty: 1200, scripted: "voidDip", budget: 250 }
-    ];
+        { name: "Sky Island + Jumps + Bonsai", tx: 9150, ty: -820, budget: 3200, allowDeath: true, scripted: "bonsaiFly", check: sim => sim.saveData.achievements.includes("secret_bonsai") && sim.saveData.achievements.includes("secret_sky") && sim.saveData.achievements.includes("secret_thousand_folds") },
+        { name: "Die to Spiky", tx: 8720, ty: -78, budget: 1500, allowDeath: true, scripted: "dieSpiky", check: sim => sim.saveData.killedBy.includes("spiky") },
+        { name: "3x Shogun Rematches + Death", tx: 12520, ty: -205, budget: 4500, allowDeath: true, scripted: "rematch3", check: sim => sim.saveData.achievements.includes("secret_shogun_rematch") && sim.saveData.killedBy.includes("boss") },
+        { name: "Die to Wasp", tx: 6920, ty: -10, budget: 3500, allowDeath: true, scripted: "dieWasp", check: sim => sim.saveData.killedBy.includes("wasp") },
+        { name: "Drop to Cloud Peaks", tx: 6880, ty: 40, budget: 2500, allowDeath: false, check: sim => sim.player.x >= 6780 && sim.player.x <= 6990 && sim.player.grounded },
+        { name: "Light Shrine 1", tx: 6420, ty: 300, budget: 1500, allowDeath: true, check: sim => sim.saveData.activeShrine === 1 },
+        { name: "Return Hop 1 (Inkwell)", tx: 5450, ty: 395, budget: 1500, allowDeath: true, check: sim => Math.hypot(sim.player.x - 5450, sim.player.y - 395) < 90 },
+        { name: "Return Hop 2 (Meadow Edge)", tx: 4300, ty: 395, budget: 1500, allowDeath: true, check: sim => Math.hypot(sim.player.x - 4300, sim.player.y - 395) < 90 },
+        { name: "Return Hop 3 (Bamboo)", tx: 2950, ty: 180, budget: 1500, allowDeath: true, check: sim => Math.hypot(sim.player.x - 2950, sim.player.y - 180) < 90 },
+        { name: "Return Hop 4 (Act I Mid)", tx: 2300, ty: 340, budget: 1500, allowDeath: true, check: sim => Math.hypot(sim.player.x - 2300, sim.player.y - 340) < 90 },
+        { name: "Return Hop 5 (East Meadow)", tx: 1650, ty: 415, budget: 1500, allowDeath: true, check: sim => Math.hypot(sim.player.x - 1650, sim.player.y - 415) < 90 },
+        { name: "Light Shrine 0", tx: 240, ty: 435, budget: 1500, allowDeath: true, check: sim => sim.saveData.activeShrine === 0 },
+        { name: "Reach East Meadow Blot", tx: 1650, ty: 415, budget: 1500, allowDeath: false, check: sim => sim.player.x >= 1520 && sim.player.grounded },
+        { name: "25 Kills + Die to Blot", tx: 1780, ty: 422, budget: 16000, allowDeath: true, scripted: "dieBlot", check: sim => sim.saveData.kills >= 25 && sim.saveData.killedBy.includes("blot") },
+        { name: "Paper Boat Secret", tx: -640, ty: 520, budget: 1500, allowDeath: true, scripted: "boatWest", check: sim => sim.saveData.achievements.includes("secret_boat") },
+        { name: "Void Tourist", tx: -900, ty: 1500, budget: 1000, allowDeath: true, scripted: "voidDip", check: sim => sim.saveData.achievements.includes("void_tourist") },
+        { name: "Konami Code", tx: 240, ty: 430, budget: 100, allowDeath: true, scripted: "konami", check: sim => sim.saveData.achievements.includes("secret_konami") },
+        { name: "Statue Mode (Crane)", tx: 240, ty: 430, budget: 700, allowDeath: true, scripted: "idleHold", allowIdle: true, check: sim => sim.saveData.achievements.includes("secret_crane") }
+    ].map(g => ({ ...g, budget: Math.max(g.budget || 0, 4000) }));
 }
 
 function scriptedLeg(startSnap, goal) {
@@ -91,134 +51,154 @@ function scriptedLeg(startSnap, goal) {
         const p = sim.player;
         let mask = 0;
         const mode = goal.scripted;
-        if (mode === "konami") {
+        if (mode === "bonsaiFly") {
+            if (f === 0) sim._bonsaiClimbed = false;
+            if (!sim._bonsaiClimbed) {
+                if (p.y <= -7800 && p.grounded) sim._bonsaiClimbed = true;
+                else {
+                    mask = p.x < 11215 ? 2 : (p.x > 11245 ? 1 : 0);
+                    if (p.x > 10860 && (f % 2 === 0)) mask |= 4;
+                    else if (p.grounded || p.coyoteTimer > 0) mask |= 4;
+                    if (p.dashCooldown <= 0 && p.x < 11180) mask |= 8;
+                }
+            }
+            if (sim._bonsaiClimbed) {
+                const dx = 9150 - p.x;
+                mask = Math.abs(dx) > 12 ? (dx < 0 ? 1 : 2) : 0;
+                if (p.grounded) mask |= 4;
+                else if (p.x > 9250 && p.y > -780) mask |= 4;
+                if (p.dashCooldown <= 0 && p.x > 9400) mask |= 8;
+            }        } else if (mode === "konami") {
             const seq = [64, 0, 64, 0, 128, 0, 128, 0, 1, 2, 1, 2, 256, 512];
             mask = f < seq.length ? seq[f] : 0;
-        } else if (mode === "rematch3") {
-            // If teleported to Boss Arena (x < 11000), press R (bit 32) to warp back to Shrine 9
-            if (p.x < 11000) {
-                mask = sim.prevRespawnHeld ? 0 : 32;
-            } else if (p.y < -350 && p.x > 11960) {
-                // Walk left off top Celestial platform (x=12020..12700) to enter cavern at x=12020, y=-250
-                mask = 1;
-            } else if (p.x <= 12015) {
-                // Drop to cavern entrance height y=-250 then dash/move right into (12520, -205)
-                mask = 2;
-                if (p.y > -235 && f % 6 === 0) mask |= 4;
-            } else {
-                // Inside cavern: move right to Rematch Shrine at (12520, -205)
-                mask = p.x < 12520 ? 2 : 1;
-                if (p.y > -205 && f % 8 === 0) mask |= 4;
-                if (p.dashCooldown <= 0 && p.x < 12380) mask |= 8;
-            }
         } else if (mode === "idleHold") {
             mask = 0;
         } else if (mode === "voidDip") {
             mask = 1;
-        } else if (mode === "rWarp") {
-            mask = sim.prevRespawnHeld ? 0 : 32;
+        } else if (mode === "dieSpiky") {
+            const sp = sim.enemies.find(e => e && e.alive && e.type === "spiky" && e.x > 8400 && e.x < 9000);
+            const tx = sp ? sp.x : 8720;
+            mask = Math.abs(tx - p.x) > 4 ? (p.x < tx ? 2 : 1) : 0;
+            if (!p.grounded && p.vy > 0.5 && p.y < -100) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
+            if (p.dashCooldown <= 0 && Math.abs(tx - p.x) > 160) mask |= 8;
+        } else if (mode === "rematch3") {
+            if (sim.boss && sim.boss.hp > 0) {
+                const tx = sim.boss.x;
+                mask = Math.abs(tx - p.x) > 4 ? (p.x < tx ? 2 : 1) : 0;
+                if (p.dashCooldown <= 0 && Math.abs(tx - p.x) > 140) mask |= 8;
+            } else if (p.x < 10940) {
+                mask = 2;
+                if (p.grounded || (!p.grounded && p.vy > 0.5 && p.y < -250)) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
+                if (p.dashCooldown <= 0) mask |= 8;
+            } else if (p.y < -350 && p.x > 11960) {
+                mask = 1;
+            } else if (p.x <= 12015) {
+                mask = 2;
+                if (p.y > -235 && f % 6 === 0) mask |= 4;
+            } else {
+                mask = p.x < 12520 ? 2 : 1;
+                if (p.y > -195 && f % 8 === 0) mask |= 4;
+                if (p.dashCooldown <= 0 && p.x < 12380) mask |= 8;
+            }
+        } else if (mode === "dieShogun") {
+            const b = sim.boss;
+            const tx = p.x < 10120 ? 10300 : (b && b.hp > 0 ? b.x : 10520);
+            mask = Math.abs(tx - p.x) > 4 ? (p.x < tx ? 2 : 1) : 0;
+            if (!p.grounded && p.vy > 0.5 && p.y < -275) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
+            if (p.dashCooldown <= 0 && p.x < 10350 && Math.abs(tx - p.x) > 160) mask |= 8;
+        } else if (mode === "celestialFly") {
+            if (p.x < 10940) {
+                mask = 2 | (p.grounded || (!sim.prevJumpHeld && p.vy > 0) ? 4 : 0) | (p.dashCooldown <= 0 ? 8 : 0);
+            } else {
+                if (p.y > -650 && p.x > 12100 && p.x < 12600) mask |= 1;
+                else if (p.x < 11600) mask |= 2;
+                else if (p.x > 12050) mask |= 1;
+                if (p.y > -7835 && (f % 22 !== 21)) mask |= 4;
+            }
         } else if (mode === "jumpFarm") {
             if (p.y > -650 && p.x > 12100 && p.x < 12600) mask |= 1;
             else if (p.x < 11600) mask |= 2;
             else if (p.x > 12050) mask |= 1;
             if (f % 2 === 0) mask |= 4;
-        } else if (mode === "celestialFly") {
-            if (p.y > -650 && p.x > 12100 && p.x < 12600) mask |= 1;
-            else if (p.x < 11600) mask |= 2;
-            else if (p.x > 12050) mask |= 1;
-            if (p.y > -7835) {
-                if (f % 22 !== 21) mask |= 4;
-            }
-        } else if (mode === "glideToShrine1") {
-            const dx = 1750 - p.x;
-            mask = Math.abs(dx) > 12 ? (dx < 0 ? 1 : 2) : 0;
-            if ((p.grounded && (Math.abs(p.vx) < 0.8 || p.x < 4150)) || (!p.grounded && p.y > 410 && p.x < 2300 && p.vy > 0 && !sim.prevJumpHeld) || (p.x > 2900 && p.x < 3420 && p.y > 190 && !sim.prevJumpHeld)) mask |= 4;
-            else if (!p.grounded && p.y > -80 && p.y < 450 && p.vy > 0.5 && !(p.x > 6400 && p.x < 6700 && p.y < 150)) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
-            if (p.dashCooldown <= 0 && Math.abs(dx) > 140 && p.x > 2100) mask |= 8;
-            if (Math.abs(dx) < 40 && p.y > 260) mask = 0;
-        } else if (mode === "skyGlide") {
-            const dx = goal.tx - p.x;
-            if (Math.abs(dx) > 10) mask |= dx < 0 ? 1 : 2;
-            if (p.y > -1350 && p.y < goal.ty - 20 && p.vy > 0.5) {
-                mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
-            }
-            if (p.dashCooldown <= 0 && !p.grounded && Math.abs(dx) > 140 && p.y > -1400 && p.y < goal.ty + 20) mask |= 8;
-        } else if (mode === "dieShogun") {
-            const b = sim.boss;
-            const tx = p.x < 10120 ? 10300 : (b && b.hp > 0 ? b.x : 10520);
-            mask = p.x < tx ? 2 : 1;
-            if (!p.grounded && p.vy > 0.5 && p.y < -275) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
-            if (p.dashCooldown <= 0 && p.x < 10350 && Math.abs(tx - p.x) > 160) mask |= 8;
-                } else if (mode === "lightAllShrines") {
-            const target = sim.saveData.shrinesLit < 8 ? { x: 10020, y: -240 } : { x: 1750, y: 410 };
-            const dx = target.x - p.x;
-            mask = Math.abs(dx) > 10 ? (dx < 0 ? 1 : 2) : 0;
-            if (p.x > 10850 && p.y > -550 && (f % 22 !== 21)) mask |= 4;
-            else if (p.grounded && p.y > target.y + 15) mask |= 4;
-            else if (!p.grounded && p.vy > 0.5 && p.y < target.y - 20) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
-            if (p.dashCooldown <= 0 && Math.abs(dx) > 160) mask |= 8;
-        } else if (mode === "farmBlotAndDie") {
-            if (sim.saveData.activeShrine !== 1) {
-                const dx = 1750 - p.x;
-                mask = Math.abs(dx) > 12 ? (dx < 0 ? 1 : 2) : 0;
-                if (p.x > 10850 && p.y > -550 && (f % 22 !== 21)) mask |= 4;
-                else if (p.grounded && Math.abs(p.vx) < 0.8) mask |= 4;
-                else if (!p.grounded && p.y < 430 && p.vy > 0.5) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
-                if (p.dashCooldown <= 0 && Math.abs(dx) > 140) mask |= 8;
-            } else {
-                const blot = sim.enemies[0];
-                if (sim.saveData.kills < 25) {
-                    if (!blot || !blot.alive) {
-                        mask = sim.prevRespawnHeld ? 0 : 32;
-                    } else {
-                        const dx = blot.x - p.x;
-                        mask = Math.abs(dx) > 14 ? (dx < 0 ? 1 : 2) : 0;
-                        if (p.grounded && Math.abs(dx) < 160) mask |= 4;
-                        if (!p.grounded && Math.abs(dx) < 32 && p.y < blot.y - 18) mask |= 16;
-                    }
-                } else {
-                    if (!blot || !blot.alive) mask = sim.prevRespawnHeld ? 0 : 32;
-                    else mask = p.grounded ? (blot.x < p.x ? 1 : 2) : 0;
-                }
-            }
-        } else if (mode === "dieSpiky") {
-            const sp = sim.enemies[1];
-            const tx = sp ? sp.x : 4750;
-            mask = p.x < tx ? 2 : 1;
-            if (p.grounded && p.x < 4090) mask |= 4;
-            if (p.dashCooldown <= 0 && Math.abs(tx - p.x) > 150) mask |= 8;
-        } else if (mode === "dropTo1HP") {
-            if (p.x < 4500) {
-                mask = 2 | (p.grounded || (!sim.prevJumpHeld && p.vy > 0) ? 4 : 0);
-            } else {
-                const e = sim.enemies.find(en => en && en.alive && en.type === "spiky" && Math.abs(en.x - 4750) < 300);
-                const tx = e ? e.x : 4750;
-                mask = Math.abs(tx - p.x) > 4 ? (p.x < tx ? 2 : 1) : 0;
-            }
         } else if (mode === "dieWasp") {
-            const wasp = sim.enemies.find(e => e && e.type === "wasp" && e.alive);
-            if (p.y > 160) {
-                const tx = p.y > 290 ? 6380 : 6545;
-                const dx = tx - p.x;
-                mask = (Math.abs(dx) > 8 ? (dx > 0 ? 2 : 1) : 0) | (p.grounded || (!sim.prevJumpHeld && p.vy > 0) ? 4 : 0);
-            } else if (p.y > 55) {
-                if (p.y < 35) {
-                    mask = 2;
-                } else {
-                    const dx = 6725 - p.x;
-                    mask = (Math.abs(dx) > 6 ? (dx > 0 ? 2 : 1) : 0) | (p.grounded || (!sim.prevJumpHeld && p.vy > 0) ? 4 : 0);
-                }
-            } else {
-                const standX = 6830;
-                if (Math.abs(standX - p.x) > 5) {
-                    mask = p.x < standX ? 2 : 1;
-                } else if (wasp && p.grounded && Math.abs(wasp.x - p.x) < 22) {
-                    mask = 4;
-                } else {
-                    mask = 0;
-                }
+            const wasps = sim.enemies.filter(e => e && e.type === "wasp" && e.alive);
+            const wasp = wasps.sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+            const tx = wasp ? wasp.x : 6920;
+            const ty = wasp ? wasp.y : -10;
+            const dx = tx - p.x;
+            const safeX = Math.abs(dx) < 85 && p.y < ty - 4 ? (dx >= 0 ? tx - 95 : tx + 95) : tx;
+            mask = Math.abs(safeX - p.x) > 4 ? (safeX < p.x ? 1 : 2) : 0;
+            if ((Math.abs(dx) > 130 || p.y >= ty - 40) && !p.grounded && p.vy > 0 && p.y < ty - 2) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
+            if (p.grounded && p.y > ty + 14) mask |= 4;
+            if (p.dashCooldown <= 0 && Math.abs(safeX - p.x) > 160 && p.y >= ty - 6) mask |= 8;
+        } else if (mode === "farmWaspKills") {
+            if (f === 0) {
+                sim._waspHopIdx = 0;
+                const seg = planSegment(sim.cloneState(), {
+                    tx: 6890, ty: -45, budget: 500, allowDeath: false,
+                    check: s => s.player.x >= 6820 && s.player.y <= -35
+                }, 2000, null, 2);
+                sim._waspHopActs = seg ? seg.acts : [2];
             }
-        } else if (mode === "boatFromWasp") {
+            if (p.x < 6500 && sim._waspHopIdx > 10) { sim._waspHopIdx = 0; }
+            const wasp = sim.enemies.find(e => e && e.type === "wasp" && e.x < 7300);
+            if (!wasp || !wasp.alive) {
+                sim._waspHopIdx = 0;
+                mask = sim.prevRespawnHeld ? 0 : 32;
+            } else if (p.x < 6760 && sim._waspHopIdx === 0 && !p.grounded) {
+                mask = 0;
+            } else if (p.x < 6760) {
+                if (!sim._waspHopActs || sim._waspHopIdx >= sim._waspHopActs.length) {
+                    const seg = planSegment(sim.cloneState(), {
+                        tx: 6890, ty: -45, budget: 500, allowDeath: false,
+                        check: s => s.player.x >= 6820 && s.player.y <= -35
+                    }, 2000, null, 2);
+                    sim._waspHopActs = seg ? seg.acts : [2];
+                    sim._waspHopIdx = 0;
+                }
+                mask = sim._waspHopActs[sim._waspHopIdx++];
+            } else {
+                const targetX = Math.max(6790, Math.min(6980, wasp.x));
+                const dx = targetX - p.x;
+                mask = Math.abs(dx) > 8 ? (dx < 0 ? 1 : 2) : 0;
+                if ((p.grounded && p.y > wasp.y - 25) || (!p.grounded && p.vy < 0 && !p.gliding)) mask |= 4;
+                if (!p.grounded && Math.abs(wasp.x - p.x) < 42 && p.y < wasp.y - 10) mask |= 16;
+            }
+        } else if (mode === "dieBlot") {
+            if (f === 0) {
+                const probe = new InkboundSim();
+                probe.restoreState(startSnap);
+                const toShrine = planSegment(probe.cloneState(), {
+                    tx: 240, ty: 430, budget: 600, allowDeath: false,
+                    check: s => Math.abs(s.player.x - 240) < 25 && s.player.grounded
+                }, 2000, null, 2);
+                const s0 = toShrine ? toShrine.snap : probe.cloneState();
+                const hop = planSegment(s0, {
+                    tx: 1650, ty: 415, budget: 900, allowDeath: false,
+                    check: s => s.player.x >= 1520 && s.player.grounded
+                }, 4000, null, 4);
+                sim._blotHopActs = hop ? hop.acts : [2];
+                sim._blotHopIdx = sim._blotHopActs.length;
+            }
+            const blot = sim.enemies[0];
+            if ((!blot || !blot.alive) && sim.saveData.kills < 25) {
+                sim._blotHopIdx = 0;
+                mask = sim.prevRespawnHeld ? 0 : 32;
+            } else if (p.x < 1480 && sim._blotHopIdx < sim._blotHopActs.length) {
+                mask = sim._blotHopActs[sim._blotHopIdx++];
+            } else if (sim.saveData.kills < 25) {
+                const dx = (blot ? blot.x : 1780) - p.x;
+                mask = Math.abs(dx) > 8 ? (dx < 0 ? 1 : 2) : 0;
+                if (p.grounded && Math.abs(dx) < 120) mask |= 4;
+                else if (!p.grounded && p.vy < 0 && !p.gliding) mask |= 4;
+                if (!p.grounded && blot && Math.abs(dx) < 36 && p.y < blot.y - 10) mask |= 16;
+            } else if (blot && blot.alive) {
+                mask = p.grounded ? (blot.x < p.x ? 1 : 2) : 0;
+            } else {
+                sim._blotHopIdx = 0;
+                mask = sim.prevRespawnHeld ? 0 : 32;
+            }
+        } else if (mode === "boatWest") {
             const dx = -640 - p.x;
             mask = Math.abs(dx) > 10 ? (dx < 0 ? 1 : 2) : 0;
             if (p.grounded && p.x < -40) mask |= 4;
@@ -232,17 +212,22 @@ function scriptedLeg(startSnap, goal) {
     return null;
 }
 
-function evaluate100(actions) {
-    const sim = new InkboundSim();
+function evaluate100(actions, sharedSim = null) {
+    const sim = sharedSim || new InkboundSim();
+    sim.restoreState(BASE_SNAP);
     for (let i = 0; i < actions.length; i++) {
         sim.step(actions[i]);
         if (is100Complete(sim)) {
             return {
                 ok: true,
                 frames: i + 1,
-                seal15Ms: Math.round(sim.saveData.runTimeMs),
+                seal20Ms: Math.round(sim.saveData.runTimeMs),
                 totalMs: Math.round(((i + 1) * 1000) / 60),
-                sim,
+                seals: sim.saveData.seals.length,
+                shrinesLit: sim.saveData.shrinesLit,
+                kills: sim.saveData.kills,
+                achievements: sim.saveData.achievements.length,
+                achievementList: sim.saveData.achievements.slice(),
                 actions: actions.slice(0, i + 1)
             };
         }
@@ -250,18 +235,98 @@ function evaluate100(actions) {
     return { ok: false };
 }
 
+if (!isMainThread) {
+    const GOALS = build100Goals();
+    const evalSim = new InkboundSim();
+    let bestActions = null;
+    let bestFrames = Infinity;
+    let optimizing = false;
+    let localGens = 0;
+
+    parentPort.on("message", msg => {
+        if (msg.type === "solve_init") {
+            const goal = GOALS[msg.gIdx];
+            const res = planSegment(msg.snap, goal, 3500, null, 3);
+            parentPort.postMessage({ type: "init_result", gIdx: msg.gIdx, reqId: msg.reqId, res });
+        } else if (msg.type === "sync_best") {
+            if (!bestActions || msg.frames < bestFrames) {
+                bestActions = msg.actions;
+                bestFrames = msg.frames;
+            }
+            if (!optimizing) {
+                optimizing = true;
+                setImmediate(optLoop);
+            }
+        }
+    });
+
+    function optLoop() {
+        if (!bestActions) return;
+        const BATCH = 12;
+        for (let b = 0; b < BATCH; b++) {
+            localGens++;
+            if (localGens % 20 === 0) {
+                evalSim.restoreState(BASE_SNAP);
+                const checkpoints = [];
+                let gIdx = 0;
+                for (let f = 0; f < bestActions.length && gIdx < GOALS.length; f++) {
+                    evalSim.step(bestActions[f]);
+                    while (gIdx < GOALS.length && GOALS[gIdx].check(evalSim)) {
+                        checkpoints.push({ gIdx, frame: f + 1, snap: evalSim.cloneState() });
+                        gIdx++;
+                    }
+                }
+                if (checkpoints.length > 2) {
+                    const pick = checkpoints[Math.floor(Math.random() * (checkpoints.length - 1))];
+                    const nextGoal = GOALS[pick.gIdx + 1];
+                    const nextCp = checkpoints.find(c => c.gIdx === pick.gIdx + 1);
+                    if (nextGoal && nextCp && !nextGoal.scripted) {
+                        const oldLen = nextCp.frame - pick.frame;
+                        if (oldLen > 12) {
+                            const fasterSeg = planSegment(pick.snap, nextGoal, 1100, oldLen - 1, 2);
+                            if (fasterSeg && fasterSeg.acts.length < oldLen) {
+                                const spliced = bestActions.slice(0, pick.frame).concat(fasterSeg.acts, bestActions.slice(nextCp.frame));
+                                const res = evaluate100(spliced, evalSim);
+                                if (res.ok && res.frames < bestFrames) {
+                                    bestActions = res.actions;
+                                    bestFrames = res.frames;
+                                    parentPort.postMessage({ type: "new_best", source: "RRT", res });
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                let cand = mutateActions(bestActions);
+                if (Math.random() < 0.35) cand = mutateActions(cand);
+                if (cand.length <= bestFrames) {
+                    const res = evaluate100(cand, evalSim);
+                    if (res.ok && res.frames < bestFrames) {
+                        bestActions = res.actions;
+                        bestFrames = res.frames;
+                        parentPort.postMessage({ type: "new_best", source: "MUT", res });
+                    }
+                }
+            }
+        }
+        parentPort.postMessage({ type: "stats", gens: BATCH });
+        setImmediate(optLoop);
+    }
+    return;
+}
+
 function saveBest100(res) {
     const out = {
-        category: "100%",
+        category: "100% (20/20 Seals + 20/20 Achievements)",
         completed: true,
         frames: res.frames,
         timeMs: res.totalMs,
-        seal15TimeMs: res.seal15Ms,
-        seals: res.sim.saveData.seals.length,
-        shrinesLit: res.sim.saveData.shrinesLit,
-        kills: res.sim.saveData.kills,
-        achievements: res.sim.saveData.achievements.length,
-        achievementList: res.sim.saveData.achievements,
+        seal20TimeMs: res.seal20Ms,
+        seals: res.seals,
+        shrinesLit: res.shrinesLit,
+        kills: res.kills,
+        achievements: res.achievements,
+        achievementList: res.achievementList,
         actions: res.actions
     };
     const tmp = OUT_FILE + ".tmp";
@@ -281,162 +346,149 @@ function loadSeed100() {
     return null;
 }
 
-let running = true;
+const workers = [];
+for (let i = 0; i < NUM_WORKERS; i++) {
+    workers.push(new Worker(__filename, {
+        resourceLimits: { maxOldGenerationSizeMb: 360, maxYoungGenerationSizeMb: 64 }
+    }));
+}
+
 process.on("SIGINT", () => {
-    console.log("\n[100% Trainer] Caught ^C — latest 100% record safely saved to inkbound/replay_100%.js.");
-    running = false;
+    console.log("\n[100% 8-Core Trainer] Caught ^C — latest 100% record safely saved to inkbound/replay_100%.js.");
+    for (const w of workers) w.terminate();
     process.exit(0);
 });
 
+function raceInitSegment(snap, gIdx, reqId) {
+    return new Promise(resolve => {
+        let pending = workers.length;
+        let done = false;
+        const onMsg = msg => {
+            if (msg.type !== "init_result" || msg.reqId !== reqId || done) return;
+            if (msg.res) {
+                done = true;
+                for (const w of workers) w.off("message", onMsg);
+                resolve(msg.res);
+            } else {
+                pending--;
+                if (pending === 0) {
+                    done = true;
+                    for (const w of workers) w.off("message", onMsg);
+                    resolve(null);
+                }
+            }
+        };
+        for (const w of workers) {
+            w.on("message", onMsg);
+            w.postMessage({ type: "solve_init", snap, gIdx, reqId });
+        }
+    });
+}
+
 (async function main() {
-    const GOALS = build100Goals().map(g => ({ ...g, budget: Math.max(g.budget || 0, 4000) }));
+    const GOALS = build100Goals();
     let best = loadSeed100();
+
     if (!best || !best.ok) {
-        console.log("[100% Trainer] Building initial 20/20 Achievement 100% route (15/15 Seals <45s + 3/3 Scrolls + 9/9 Shrines + 25/25 Kills + All 4 Deaths + Konami + Rematch x3 + Sky + 500 Jumps + Bonsai + Boat + Abyss + Crane)...");
+        if (!fs.existsSync(ANY_FILE)) {
+            console.error("[100% 8-Core Trainer] Please let train_any.js finish its initial seed first!");
+            for (const w of workers) w.terminate();
+            process.exit(1);
+        }
+        console.log(`[100% trainer] building initial route (${NUM_WORKERS} workers)...`);
         const sim = new InkboundSim();
         const acts = [];
         const anyBox = { window: {} };
-        vm.runInNewContext(fs.readFileSync(__dirname + "/../replay_any.js", "utf8"), anyBox);
+        vm.runInNewContext(fs.readFileSync(ANY_FILE, "utf8"), anyBox);
+        if (!anyBox.window.TAS_BOT_RUN || anyBox.window.TAS_BOT_RUN.seals !== 20) {
+            console.error("[100% 8-Core Trainer] replay_any.js does not have 20 seals yet.");
+            for (const w of workers) w.terminate();
+            process.exit(1);
+        }
         for (const m of anyBox.window.TAS_BOT_RUN.actions) {
             sim.step(m);
             acts.push(m);
         }
-        console.log(`  [INIT] Replayed Any% Prefix      | +${acts.length}f | Total: ${acts.length}f | Achs: ${sim.saveData.achievements.length}/20`);
-        const cachePath = __dirname + "/init_cache_100.json";
+        console.log(`  [INIT] Replayed Any% Prefix         | +${acts.length}f | Total: ${acts.length}f | Achs: ${sim.saveData.achievements.length}/20`);
+
         let cached = {};
-        try { cached = JSON.parse(fs.readFileSync(cachePath, "utf8")); } catch (_) {}
+        try { cached = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")); } catch (_) {}
         let startIdx = 0;
-        if (cached._anyLen === acts.length) for (let gi = GOALS.length - 1; gi >= 0; gi--) {
-            const entry = cached[GOALS[gi].name];
-            if (entry && Array.isArray(entry.acts) && entry.snap && entry.acts.length > 2481) {
-                sim.restoreState(entry.snap);
-                acts.length = 0; acts.push(...entry.acts);
-                startIdx = gi + 1;
-                console.log(`  [CACHE] Resumed after ${GOALS[gi].name.padEnd(26)} | Total: ${acts.length}f | Achs: ${sim.saveData.achievements.length}/20`);
-                break;
+        if (cached._anyLen === acts.length) {
+            for (let gi = GOALS.length - 1; gi >= 0; gi--) {
+                const entry = cached[GOALS[gi].name];
+                if (entry && Array.isArray(entry.acts) && entry.snap && entry.acts.length >= acts.length) {
+                    sim.restoreState(entry.snap);
+                    acts.length = 0;
+                    acts.push(...entry.acts);
+                    startIdx = gi + 1;
+                    console.log(`  [CACHE] Resumed after ${GOALS[gi].name.padEnd(28)} | Total: ${acts.length}f | Achs: ${sim.saveData.achievements.length}/20`);
+                    break;
+                }
             }
         }
+
+        let reqId = 1;
         for (let gi = startIdx; gi < GOALS.length; gi++) {
             const g = GOALS[gi];
-            const seg = g.scripted
-                ? (scriptedLeg(sim.cloneState(), g) || planSegment(sim.cloneState(), g, 2500, null, 3))
-                : (planSegment(sim.cloneState(), g, 7000, null, 10) || planSegment(sim.cloneState(), g, 15000, null, 20));
+            let seg = g.scripted ? scriptedLeg(sim.cloneState(), g) : null;
+            for (let round = 0; round < 5 && !seg; round++) {
+                seg = await raceInitSegment(sim.cloneState(), gi, reqId++);
+            }
             if (!seg) {
-                console.error("Initial 100% solve failed at", g.name, "pos:", Math.round(sim.player.x), Math.round(sim.player.y), "facing:", sim.player.facing > 0 ? "R" : "L", "vx:", sim.player.vx.toFixed(1), "hp:", sim.player.hp, "grounded:", sim.player.grounded, "deadBy:", sim.saveData.killedBy, "kills:", sim.saveData.kills);
+                console.error("Initial 100% solve failed at", g.name, "pos:", Math.round(sim.player.x), Math.round(sim.player.y), "shrine:", sim.saveData.activeShrine, "deadBy:", sim.saveData.killedBy, "kills:", sim.saveData.kills);
+                for (const w of workers) w.terminate();
                 process.exit(1);
             }
             sim.restoreState(seg.snap);
             acts.push(...seg.acts);
-            cached._anyLen = anyBox.window.TAS_BOT_RUN.actions.length; cached[g.name] = { acts: acts.slice(), snap: sim.cloneState() };
-            fs.writeFileSync(cachePath, JSON.stringify(cached));
-            console.log(`  [INIT] ${g.name.padEnd(26)} | +${String(seg.acts.length).padStart(4)}f | Total: ${acts.length}f | Achs: ${sim.saveData.achievements.length}/20`);
+            cached._anyLen = anyBox.window.TAS_BOT_RUN.actions.length;
+            cached[g.name] = { acts: acts.slice(), snap: sim.cloneState() };
+            fs.writeFileSync(CACHE_FILE, JSON.stringify(cached));
+            console.log(`  [INIT] ${g.name.padEnd(32)} | +${String(seg.acts.length).padStart(4)}f | Total: ${acts.length}f | Achs: ${sim.saveData.achievements.length}/20`);
         }
+
         best = evaluate100(acts);
         if (!best.ok) {
             console.error("Missing 100% flags:", sim.saveData);
+            for (const w of workers) w.terminate();
             process.exit(1);
+        }
+        const cleaned100 = evaluate100(stripIdleFrames(best.actions, evaluate100, best.frames - 500));
+        if (cleaned100 && cleaned100.ok && cleaned100.frames < best.frames) {
+            console.log(`  [IDLE CLEANER] Stripped ${best.frames - cleaned100.frames} idle frames! (${best.frames}f -> ${cleaned100.frames}f)`);
+            best = cleaned100;
         }
         saveBest100(best);
     }
 
-    console.log(`\n[100% Trainer] Started! Total: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | 15-Seal Split: ${(best.seal15Ms / 1000).toFixed(3)}s | Achs: ${best.sim.saveData.achievements.length}/20 | Press ^C to stop.\n`);
-    let gen = 0, lastLog = Date.now(), lastGen = 0;
-    let lastAnyMtime = fs.existsSync(ANY_FILE) ? fs.statSync(ANY_FILE).mtimeMs : 0;
+    console.log(`\n[100% trainer] optimizing (${NUM_WORKERS} workers) | best: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | achs: ${best.achievements}/20 | ctrl+c to stop\n`);
+    let totalGens = 0, lastGens = 0, lastLog = Date.now();
 
-    while (running) {
-        gen++;
-        if (gen % 60 === 0 && fs.existsSync(ANY_FILE)) {
-            try {
-                const mt = fs.statSync(ANY_FILE).mtimeMs;
-                if (mt > lastAnyMtime) {
-                    lastAnyMtime = mt;
-                    const anyBox = { window: {} };
-                    vm.runInNewContext(fs.readFileSync(ANY_FILE, "utf8"), anyBox);
-                    const newAny = anyBox.window.TAS_BOT_RUN && anyBox.window.TAS_BOT_RUN.actions;
-                    if (Array.isArray(newAny) && newAny.length > 0) {
-                        const simCheck = new InkboundSim();
-                        let splitIdx = -1;
-                        for (let f = 0; f < best.actions.length; f++) {
-                            simCheck.step(best.actions[f]);
-                            if (simCheck.saveData.seals.length === 15 && splitIdx === -1) { splitIdx = f + 1; break; }
-                        }
-                        if (splitIdx > 0) {
-                            const suffix = best.actions.slice(splitIdx);
-                            let res = evaluate100(newAny.concat(suffix));
-                            if (!res.ok) {
-                                const simEnd = new InkboundSim();
-                                for (const m of newAny) simEnd.step(m);
-                                const bridge = planSegment(simEnd.cloneState(), GOALS[1], 3000, null, 6);
-                                if (bridge) {
-                                    let shogunEnd = -1;
-                                    const simOld = new InkboundSim();
-                                    for (let f = 0; f < best.actions.length; f++) {
-                                        simOld.step(best.actions[f]);
-                                        if (GOALS[1].check(simOld)) { shogunEnd = f + 1; break; }
-                                    }
-                                    if (shogunEnd > 0) res = evaluate100(newAny.concat(bridge.acts, best.actions.slice(shogunEnd)));
-                                }
-                            }
-                            if (res.ok && res.frames < best.frames) {
-                                best = res;
-                                saveBest100(best);
-                                console.log(`  [100% NEW BEST - ANY% SYNC] Gen ${gen} | Total: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | 15-Seal: ${(best.seal15Ms / 1000).toFixed(3)}s | Achs: ${best.sim.saveData.achievements.length}/20`);
-                            }
-                        }
-                    }
-                }
-            } catch (_) {}
-        }
-        if (gen % 15 === 0) {
-            await new Promise(r => setImmediate(r));
-            const sim = new InkboundSim();
-            const checkpoints = [];
-            let gIdx = 0;
-            for (let f = 0; f < best.actions.length && gIdx < GOALS.length; f++) {
-                sim.step(best.actions[f]);
-                while (gIdx < GOALS.length && GOALS[gIdx].check(sim)) {
-                    checkpoints.push({ gIdx, frame: f + 1, snap: sim.cloneState() });
-                    gIdx++;
-                }
-            }
-            if (checkpoints.length > 2) {
-                const pick = checkpoints[Math.floor(Math.random() * (checkpoints.length - 1))];
-                const nextGoal = GOALS[pick.gIdx + 1];
-                const nextCp = checkpoints.find(c => c.gIdx === pick.gIdx + 1);
-                if (nextGoal && nextCp && !nextGoal.scripted) {
-                    const oldLen = nextCp.frame - pick.frame;
-                    if (oldLen > 12) {
-                        const fasterSeg = planSegment(pick.snap, nextGoal, 1100, oldLen - 1, 2);
-                        if (fasterSeg && fasterSeg.acts.length < oldLen) {
-                            const spliced = best.actions.slice(0, pick.frame).concat(fasterSeg.acts, best.actions.slice(nextCp.frame));
-                            const res = evaluate100(spliced);
-                            if (res.ok && res.frames < best.frames) {
-                                best = res;
-                                saveBest100(best);
-                                console.log(`  [100% NEW BEST - RRT] Gen ${gen} | Total: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | 15-Seal: ${(best.seal15Ms / 1000).toFixed(3)}s | Achs: ${best.sim.saveData.achievements.length}/20`);
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            let cand = mutateActions(best.actions);
-            if (Math.random() < 0.35) cand = mutateActions(cand);
-            if (cand.length <= best.frames) {
-                const res = evaluate100(cand);
-                if (res.ok && res.frames < best.frames) {
-                    best = res;
+    for (const w of workers) {
+        w.on("message", msg => {
+            if (msg.type === "stats") {
+                totalGens += msg.gens;
+            } else if (msg.type === "new_best" && msg.res && msg.res.ok && msg.res.frames < best.frames) {
+                let candidate = msg.res;
+                const trimmed = evaluate100(stripIdleFrames(candidate.actions, evaluate100, candidate.frames - 500));
+                if (trimmed && trimmed.ok && trimmed.frames < candidate.frames) candidate = trimmed;
+                if (candidate.frames < best.frames) {
+                    best = candidate;
                     saveBest100(best);
-                    console.log(`  [100% NEW BEST - MUT] Gen ${gen} | Total: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | 15-Seal: ${(best.seal15Ms / 1000).toFixed(3)}s | Achs: ${best.sim.saveData.achievements.length}/20`);
+                    console.log(`  [100% NEW BEST - ${msg.source}] Gen ${totalGens} | Total: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | 20-Seal: ${(best.seal20Ms / 1000).toFixed(3)}s | Achs: ${best.achievements}/20`);
+                    for (const ow of workers) ow.postMessage({ type: "sync_best", frames: best.frames, actions: best.actions });
                 }
             }
-        }
-
-        if (Date.now() - lastLog > 5000) {
-            const gps = Math.round((gen - lastGen) / ((Date.now() - lastLog) / 1000));
-            lastLog = Date.now();
-            lastGen = gen;
-            console.log(`  ... [100%] Gen ${gen} (${gps}/s) | Total: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | 15-Seal: ${(best.seal15Ms / 1000).toFixed(3)}s | Achs: ${best.sim.saveData.achievements.length}/20`);
-        }
+        });
+        w.postMessage({ type: "sync_best", frames: best.frames, actions: best.actions });
     }
+
+    setInterval(() => {
+        const now = Date.now();
+        const gps = Math.round((totalGens - lastGens) / ((now - lastLog) / 1000));
+        lastGens = totalGens;
+        lastLog = now;
+        console.log(`  gen ${totalGens} (${gps}/s) | best: ${best.frames}f (${(best.totalMs / 1000).toFixed(3)}s) | achs: ${best.achievements}/20`);
+    }, 5000);
 })();

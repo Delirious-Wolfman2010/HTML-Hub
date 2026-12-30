@@ -4,14 +4,14 @@ window.INKBOUND_ACTS.act1 = {
     roman: "ACT I",
     subtitle: "The Folded Meadows & Whispering Bamboo",
     platforms: [
-        // Region 1: The Folded Meadows
+        // starting meadows
         { x: -100, y: 460, w: 750, h: 420, style: "parchment" },
         { x: 765, y: 395, w: 210, h: 30, style: "parchment" },
         { x: 1085, y: 320, w: 225, h: 30, style: "parchment" },
         { x: 1410, y: 440, w: 640, h: 420, style: "parchment" },
         { x: 1510, y: 225, w: 175, h: 24, style: "bamboo" },
 
-        // Region 2: Whispering Bamboo
+        // bamboo section
         { x: 2180, y: 375, w: 245, h: 28, style: "bamboo" },
         { x: 2540, y: 290, w: 205, h: 28, style: "bamboo" },
         { x: 2855, y: 205, w: 300, h: 32, style: "bamboo" },

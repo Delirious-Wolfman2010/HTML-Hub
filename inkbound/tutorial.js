@@ -6,18 +6,18 @@ let _mainWorldBackup = null;
 
 const TUTORIAL_WORLD = {
     platforms: [
-        // Stage 1: Movement & Jump
+        // stage 1: movement + jump
         { x: -120, y: 460, w: 540, h: 420, style: "parchment" },
         { x: 495, y: 395, w: 185, h: 28, style: "parchment" },
         { x: 755, y: 330, w: 340, h: 550, style: "parchment" },
 
-        // Stage 2: Wind-Dart Glider & Updraft Chasm
+        // stage 2: glide + updraft
         { x: 1480, y: 350, w: 460, h: 530, style: "bamboo" },
 
-        // Stage 3: Gale-Dash Gap
+        // stage 3: dash gap
         { x: 2290, y: 350, w: 520, h: 530, style: "parchment" },
 
-        // Stage 4: Stone-Crease Slam & Shallow Parchment Alcove (easy to jump right out!)
+        // stage 4: slam floor + alcove
         { id: "tut_crack_1", x: 2810, y: 350, w: 150, h: 28, style: "cracked" },
         { x: 2960, y: 350, w: 460, h: 530, style: "parchment" },
         { x: 2780, y: 445, w: 210, h: 435, style: "parchment" }
@@ -222,7 +222,7 @@ function drawTutorialWorld(time) {
     ctx.arc(p.x, p.y - 68, 54, 0, Math.PI * 2);
     ctx.fill();
 
-    // Clean Torii Gate at the end of the Tutorial
+    // end torii gate
     ctx.fillStyle = "#b8332a";
     ctx.fillRect(p.x - 42, p.y - 125, 13, 125);
     ctx.fillRect(p.x + 29, p.y - 125, 13, 125);
@@ -244,7 +244,6 @@ function drawTutorialWorld(time) {
 }
 
 function drawTutorialAndActOverlays(w, h) {
-    // 1. Non-blocking ACT X title card: 0.5s fade-in -> 2.0s full hold -> 0.6s fade-out
     if (window.actTitleCard) {
         const card = window.actTitleCard;
         const elapsed = performance.now() - card.startTime;
@@ -252,59 +251,54 @@ function drawTutorialAndActOverlays(w, h) {
         if (elapsed >= totalMs) {
             window.actTitleCard = null;
         } else {
-        let alpha = 1;
-        if (elapsed < card.fadeInMs) {
-            alpha = Math.max(0, elapsed / card.fadeInMs);
-        } else if (elapsed > card.fadeInMs + card.holdMs) {
-            alpha = Math.max(0, 1 - (elapsed - card.fadeInMs - card.holdMs) / card.fadeOutMs);
-        }
+            let alpha = 1;
+            if (elapsed < card.fadeInMs) {
+                alpha = Math.max(0, elapsed / card.fadeInMs);
+            } else if (elapsed > card.fadeInMs + card.holdMs) {
+                alpha = Math.max(0, 1 - (elapsed - card.fadeInMs - card.holdMs) / card.fadeOutMs);
+            }
 
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = "rgba(22, 17, 13, 0.90)";
-        ctx.fillRect(0, 0, w, h);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = "rgba(22, 17, 13, 0.90)";
+            ctx.fillRect(0, 0, w, h);
 
-        const cx = w / 2, cy = h / 2;
-        const lineW = Math.min(460, w * 0.62);
+            const cx = w / 2, cy = h / 2;
+            const lineW = Math.min(460, w * 0.62);
 
-        // Vermilion diamond seal stamp above ACT title
-        ctx.fillStyle = "#b8332a";
-        ctx.strokeStyle = "#f5b041";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - 88);
-        ctx.lineTo(cx + 16, cy - 72);
-        ctx.lineTo(cx, cy - 56);
-        ctx.lineTo(cx - 16, cy - 72);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+            ctx.fillStyle = "#b8332a";
+            ctx.strokeStyle = "#f5b041";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 88);
+            ctx.lineTo(cx + 16, cy - 72);
+            ctx.lineTo(cx, cy - 56);
+            ctx.lineTo(cx - 16, cy - 72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
-        // Gold ornamental rules
-        ctx.strokeStyle = "#d49b35";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx - lineW / 2, cy - 36);
-        ctx.lineTo(cx + lineW / 2, cy - 36);
-        ctx.moveTo(cx - lineW / 2, cy + 54);
-        ctx.lineTo(cx + lineW / 2, cy + 54);
-        ctx.stroke();
+            ctx.strokeStyle = "#d49b35";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - lineW / 2, cy - 36);
+            ctx.lineTo(cx + lineW / 2, cy - 36);
+            ctx.moveTo(cx - lineW / 2, cy + 54);
+            ctx.lineTo(cx + lineW / 2, cy + 54);
+            ctx.stroke();
 
-        // Large ACT X Title
-        ctx.fillStyle = "#fdf8ee";
-        ctx.font = "bold 54px Georgia, serif";
-        ctx.textAlign = "center";
-        ctx.fillText(card.roman, cx, cy + 16);
+            ctx.fillStyle = "#fdf8ee";
+            ctx.font = "bold 54px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText(card.roman, cx, cy + 16);
 
-        // Act Subtitle
-        ctx.fillStyle = "#f5b041";
-        ctx.font = "italic 19px Georgia, serif";
-        ctx.fillText(card.subtitle, cx, cy + 42);
-        ctx.restore();
+            ctx.fillStyle = "#f5b041";
+            ctx.font = "italic 19px Georgia, serif";
+            ctx.fillText(card.subtitle, cx, cy + 42);
+            ctx.restore();
         }
     }
 
-    // 2. Game-pausing Tutorial Move Explanation Popup (auto-wrapped to fit cleanly inside box)
     if (window.tutPopup) {
         const pop = window.tutPopup;
         ctx.save();
@@ -364,7 +358,6 @@ function drawTutorialAndActOverlays(w, h) {
             ctx.fillText(line, w / 2, py + 108 + i * 25);
         });
 
-        // Continue pill button
         const bw = 220, bh = 36, bx = w / 2 - bw / 2, by = py + ph - 50;
         ctx.fillStyle = "#b8332a";
         ctx.beginPath();

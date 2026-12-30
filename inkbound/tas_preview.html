@@ -221,7 +221,7 @@
             const total = run.actions.length;
             const sec = ((saveData.runTimeMs || 0) / 1000).toFixed(3);
             const targetSec = ((run.timeMs || 0) / 1000).toFixed(3);
-            el.textContent = "F " + Math.min(frameIdx, total) + "/" + total + " | " + sec + "s / " + targetSec + "s | Seals " + saveData.seals.length + "/15 | Achs " + saveData.achievements.length + "/20";
+            el.textContent = "F " + Math.min(frameIdx, total) + "/" + total + " | " + sec + "s / " + targetSec + "s | Seals " + saveData.seals.length + "/20 | Achs " + saveData.achievements.length + "/20";
         }
 
         update = function() {
