@@ -3,6 +3,9 @@
 All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2026.12.30]
+### Added
+- **inkbound**: Make tutorial popups non-blocking and dismissible via any keyboard key, gamepad button, or mobile/desktop screen tap (`92de938`)
+
 ### Changed
 - **Codebase Comments & Readability**: Rewrote inline and header comments across all `INKBOUND` modules (`game.js`, `main.js`, `render.js`, `models.js`, `audio.js`, `tutorial.js`, `world.js`, `acts/*.js`, `ai/*.js`, `index.html`, `style.css`, and `tas_preview.html`).
 - **Documentation & Release Notes**: Added a copyright footer to `README.md` synced with `maintain-repo.yml` and updated the `DOWNLOAD HERE` release workflow notes to link directly to the live GitHub Pages deployment.

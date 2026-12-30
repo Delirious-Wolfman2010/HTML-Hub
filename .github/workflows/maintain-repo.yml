@@ -1,4 +1,4 @@
-name: Update Copyright Year & Docs
+name: Update Copyright Year & Auto-Changelog
 
 on:
   schedule:
@@ -11,20 +11,118 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: maintain-repo
+  cancel-in-progress: false
+
 jobs:
-  update-year:
+  maintain-docs:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Sync current year across LICENSE, README, CHANGELOG, and game files
+        with:
+          fetch-depth: 0
+
+      - name: Sync current year across LICENSE, README, and game files
         run: |
           YEAR=$(date +'%Y')
           sed -i -E "s/Copyright \(c\) [0-9]{4} StriderTheLiar/Copyright (c) $YEAR StriderTheLiar/g" LICENSE
           sed -i -E "s/© [0-9]{4} StriderTheLiar/© $YEAR StriderTheLiar/g" README.md inkbound/index.html inkbound/i18n.js
+
+      - name: Auto-update CHANGELOG.md from pushed commits
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import datetime, os, re, subprocess
+
+          before = os.environ.get("BEFORE_SHA", "").strip()
+          after = os.environ.get("AFTER_SHA", "HEAD").strip() or "HEAD"
+          zero = "0" * 40
+
+          if before and before != zero:
+              rev_range = f"{before}..{after}"
+          else:
+              rev_range = "-n 1 HEAD"
+
+          cmd = ["git", "log", "--reverse", "--no-merges", "--pretty=format:%h|%an|%s"]
+          cmd.extend(rev_range.split() if rev_range.startswith("-") else [rev_range])
+          raw = subprocess.check_output(cmd, text=True).strip()
+          if not raw:
+              raise SystemExit(0)
+
+          today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y.%m.%d")
+          today_header = f"## [{today}]"
+
+          with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+              changelog = f.read()
+
+          entries_by_cat = {"Added": [], "Fixed": [], "Removed": [], "Changed": []}
+          pattern = re.compile(r"^(feat|fix|remove|perf|refactor|docs|style|chore)(?:\(([^)]+)\))?:\s*(.+)$", re.I)
+
+          for line in raw.splitlines():
+              parts = line.split("|", 2)
+              if len(parts) != 3:
+                  continue
+              sha, author, subject = parts
+              if "github-actions" in author.lower() or subject.startswith("docs(changelog):"):
+                  continue
+              if f"({sha})" in changelog:
+                  continue
+
+              m = pattern.match(subject)
+              if m:
+                  kind = m.group(1).lower()
+                  scope = m.group(2)
+                  desc = m.group(3).strip()
+                  desc = desc[0].upper() + desc[1:] if desc else desc
+                  label = f"**{scope}**: {desc}" if scope else desc
+                  if kind == "feat":
+                      cat = "Added"
+                  elif kind == "fix":
+                      cat = "Fixed"
+                  elif kind == "remove":
+                      cat = "Removed"
+                  else:
+                      cat = "Changed"
+              else:
+                  desc = subject[0].upper() + subject[1:] if subject else subject
+                  label = desc
+                  cat = "Changed"
+
+              entries_by_cat[cat].append(f"- {label} (`{sha}`)")
+
+          if not any(entries_by_cat.values()):
+              raise SystemExit(0)
+
+          new_blocks = []
+          for cat in ["Added", "Fixed", "Removed", "Changed"]:
+              if entries_by_cat[cat]:
+                  new_blocks.append(f"### {cat}\n" + "\n".join(entries_by_cat[cat]))
+          rendered_new = "\n\n".join(new_blocks)
+
+          if today_header in changelog:
+              idx = changelog.index(today_header) + len(today_header)
+              changelog = changelog[:idx] + "\n" + rendered_new + "\n" + changelog[idx:].lstrip("\n")
+          else:
+              anchor = "\n## ["
+              new_section = f"\n{today_header}\n{rendered_new}\n"
+              if anchor in changelog:
+                  pos = changelog.index(anchor)
+                  changelog = changelog[:pos] + "\n" + new_section + changelog[pos:].lstrip("\n")
+              else:
+                  changelog = changelog.rstrip() + "\n" + new_section
+
+          with open("CHANGELOG.md", "w", encoding="utf-8") as f:
+              f.write(changelog)
+          PY
+
       - name: Commit updated files if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@github.com"
           git add LICENSE README.md CHANGELOG.md .gitignore inkbound/index.html inkbound/i18n.js
-          git diff --staged --quiet || git commit -m "chore: update copyright year to $(date +'%Y')"
+          git diff --staged --quiet || git commit -m "docs(changelog): auto-update changelog and copyright year"
           git push
