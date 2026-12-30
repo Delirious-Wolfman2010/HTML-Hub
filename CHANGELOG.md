@@ -3,6 +3,8 @@
 All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2026.12.30]
+### Changed
+- Ci(changelog): auto-update CHANGELOG.md from commits on push to main (`e10f3d8`)
 ### Added
 - **inkbound**: Make tutorial popups non-blocking and dismissible via any keyboard key, gamepad button, or mobile/desktop screen tap (`92de938`)
 
