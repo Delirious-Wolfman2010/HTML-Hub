@@ -2,6 +2,14 @@
 
 All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
+## [2026.12.30]
+### Changed
+- **Codebase Comments & Readability**: Rewrote inline and header comments across all `INKBOUND` modules (`game.js`, `main.js`, `render.js`, `models.js`, `audio.js`, `tutorial.js`, `world.js`, `acts/*.js`, `ai/*.js`, `index.html`, `style.css`, and `tas_preview.html`).
+- **Documentation & Release Notes**: Added a copyright footer to `README.md` synced with `maintain-repo.yml` and updated the `DOWNLOAD HERE` release workflow notes to link directly to the live GitHub Pages deployment.
+
+### Removed
+- **Root Hub Launcher**: Removed the stale `origami duel (2p)` project entry from the root `index.html` launcher.
+
 ## [2026.12.26]
 ### Added
 - **INKBOUND TAS AI Trainer & Replay Preview (`inkbound/ai/`, `inkbound/tas_preview.html`)**: Deterministic physics simulator, multi-stage beam/waypoint optimizer, Any% (`replay_any.js`) and 100% 20/20 Achievement (`replay_100%.js`) replays, and live browser preview viewer.
