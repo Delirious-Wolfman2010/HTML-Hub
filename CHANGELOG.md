@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Added
+- **snake**: Add Google Snake-style smooth interpolation, tapered body, tracking eyes, and checkerboard board (`44d591b`)
 ### Fixed
 - **2048**: Lock 4x4 grid row height on Safari and add 220ms sliding tile lerp (`c20d5ea`)
 ### Added
