@@ -16,7 +16,7 @@ A lightweight, zero-dependency launcher for pure HTML5, CSS, and JavaScript brow
 [🇺🇸 English](#english) • [🇪🇸 Español](#español) • [🇩🇪 Deutsch](#deutsch) • [🇳🇱 Nederlands](#nederlands) • [🇵🇹 Português](#português) • [🇫🇷 Français](#français) • [🇮🇹 Italiano](#italiano) • [🇹🇷 Türkçe](#türkçe) • [🇷🇺 Русский](#русский) • [🇰🇷 한국어](#한국어) • [🇯🇵 日本語](#日本語) • [🇨🇳 中文](#中文)
 
 <p align="center">
-  <a href="https://delirious-wolfman2010.github.io/HTML-Hub/">
+  <a href="https://delirious-wolfman2010.github.io/HTML-Hub/inkbound/index.html">
     <img src="https://img.shields.io/badge/Play_Inkbound!-b8332a?style=for-the-badge&labelColor=1f1914" alt="Play Inkbound!" height="44">
   </a>
 </p>
