@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **tetris**: Add independent DAS/ARR key tracking so holding Down + moving Left/Right works simultaneously (`21f8fe0`)
+### Added
 - **tetris**: Add 500ms lock delay with 15-move reset and grounded lock pulse (`a558e3d`)
 ### Added
 - **snake**: Implement true arc-length path following, smooth head rotation, and Google Snake body taper (`f01a869`)
