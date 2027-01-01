@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **snake**: Implement true arc-length path following, smooth head rotation, and Google Snake body taper (`f01a869`)
+### Added
 - **snake**: Add 135ms wall/body collision grace window and reset apple high score counter (`3e0911e`)
 ### Fixed
 - **snake**: Restore steady grid movement speed and clean body spline (`9281e6f`)
