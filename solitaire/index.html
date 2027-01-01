@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Solitaire — HTML Hub</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+html, body { max-width: 100%; overflow-x: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { background: radial-gradient(circle at 50% 10%, #143628 0%, #0b1b15 55%, #070d0b 100%); color: #e6edf3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.topbar { width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav-btn { padding: 7px 14px; border-radius: 999px; background: rgba(15,25,20,0.88); color: #c9d1d9; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid rgba(255,255,255,0.16); }
+.stats { display: flex; gap: 8px; align-items: center; }
+.pill { padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14); font-size: 0.82rem; font-weight: 700; }
+.pill span { color: #56d364; margin-left: 4px; }
+.act-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid #2ea043; background: #238636; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.table { width: 100%; max-width: 760px; flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
+.top-row, .tableau { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(4px, 1.2vw, 10px); }
+.slot { aspect-ratio: 5 / 7; border-radius: 8px; border: 1.5px dashed rgba(255,255,255,0.22); background: rgba(0,0,0,0.22); position: relative; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: rgba(255,255,255,0.35); cursor: pointer; user-select: none; }
+.pile { position: relative; min-height: 220px; }
+.card { width: 100%; aspect-ratio: 5 / 7; border-radius: 8px; background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: 0 3px 10px rgba(0,0,0,0.45); position: absolute; left: 0; padding: 4px 5px; font-weight: 800; font-size: clamp(0.72rem, 2.5vw, 0.96rem); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; user-select: none; }
+.card.red { color: #dc2626; }
+.card.back { background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e40af 6px, #1e40af 12px); border-color: #93c5fd; }
+.card.sel { outline: 3px solid #f2cc60; transform: translateY(-3px); z-index: 30; }
+.status { text-align: center; font-weight: 700; color: #f2cc60; font-size: 0.95rem; min-height: 1.2em; }
+.hint { font-size: 0.75rem; color: rgba(255,255,255,0.5); text-align: center; }
+@media (max-height: 500px) and (orientation: landscape) {
+  body { padding: 4px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+  .table { gap: 6px; padding: 2px 0; max-width: 680px; }
+  .slot, .card { aspect-ratio: 1 / 1.12; border-radius: 6px; font-size: 0.72rem; padding: 2px 4px; }
+  .pile { min-height: 135px; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="nav-btn" href="../index.html">← HTML Hub</a>
+    <div class="stats">
+      <div class="pill">Moves<span id="moves">0</span></div>
+      <button class="act-btn" id="new-btn" type="button">New Deal</button>
+    </div>
+  </header>
+  <main class="table">
+    <div class="top-row" id="top-row"></div>
+    <div class="tableau" id="tableau"></div>
+    <div class="status" id="status"></div>
+  </main>
+  <footer class="hint">Tap a card (or stack) to select, then tap destination · Double-tap card to auto-send to foundation</footer>
+<script>
+(() => {
+  const SUITS = ['♠','♥','♦','♣'], RANKS = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const isRed = s => s === '♥' || s === '♦';
+  let stock = [], waste = [], found = [[],[],[],[]], tab = [[],[],[],[],[],[],[]], sel = null, moves = 0;
+  const topEl = document.getElementById('top-row'), tabEl = document.getElementById('tableau'), movesEl = document.getElementById('moves'), statusEl = document.getElementById('status');
+
+  function deal() {
+    const deck = [];
+    for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    found = [[],[],[],[]]; tab = [[],[],[],[],[],[],[]]; waste = []; sel = null; moves = 0; statusEl.textContent = '';
+    for (let c = 0; c < 7; c++) {
+      for (let r = 0; r <= c; r++) {
+        const card = deck.pop();
+        card.up = r === c;
+        tab[c].push(card);
+      }
+    }
+    stock = deck;
+    render();
+  }
+
+  function autoFoundation(card, from) {
+    for (let f = 0; f < 4; f++) {
+      const top = found[f][found[f].length - 1];
+      if ((!top && card.r === 1) || (top && top.s === card.s && card.r === top.r + 1)) {
+        if (from.type === 'waste') waste.pop();
+        else if (from.type === 'tab') { tab[from.col].pop(); const nxt = tab[from.col][tab[from.col].length - 1]; if (nxt) nxt.up = true; }
+        found[f].push(card); moves++; sel = null; render(); return true;
+      }
+    }
+    return false;
+  }
+
+  function tryMove(dest) {
+    if (!sel) return false;
+    const moving = sel.type === 'waste' ? [waste[waste.length - 1]] : tab[sel.col].slice(sel.idx);
+    const lead = moving[0];
+    if (dest.type === 'found' && moving.length === 1) {
+      const top = found[dest.f][found[dest.f].length - 1];
+      if ((!top && lead.r === 1) || (top && top.s === lead.s && lead.r === top.r + 1)) {
+        if (sel.type === 'waste') waste.pop(); else tab[sel.col].splice(sel.idx);
+        found[dest.f].push(lead);
+        if (sel.type === 'tab' && tab[sel.col].length) tab[sel.col][tab[sel.col].length - 1].up = true;
+        moves++; sel = null; return true;
+      }
+    }
+    if (dest.type === 'tab') {
+      const col = tab[dest.col], top = col[col.length - 1];
+      if ((!top && lead.r === 13) || (top && top.up && isRed(SUITS[top.s]) !== isRed(SUITS[lead.s]) && lead.r === top.r - 1)) {
+        if (sel.type === 'waste') waste.pop(); else tab[sel.col].splice(sel.idx);
+        col.push(...moving);
+        if (sel.type === 'tab' && tab[sel.col].length) tab[sel.col][tab[sel.col].length - 1].up = true;
+        moves++; sel = null; return true;
+      }
+    }
+    return false;
+  }
+
+  function makeCardEl(card, isSel) {
+    const d = document.createElement('div');
+    d.className = 'card' + (card.up ? (isRed(SUITS[card.s]) ? ' red' : '') : ' back') + (isSel ? ' sel' : '');
+    if (card.up) d.innerHTML = `<span>${RANKS[card.r]}${SUITS[card.s]}</span><span style="align-self:flex-end">${SUITS[card.s]}</span>`;
+    return d;
+  }
+
+  function render() {
+    movesEl.textContent = moves;
+    topEl.innerHTML = '';
+
+    const stSlot = document.createElement('div'); stSlot.className = 'slot';
+    stSlot.textContent = stock.length ? `🂠 ${stock.length}` : '↻';
+    stSlot.addEventListener('click', () => {
+      sel = null;
+      if (stock.length) { const c = stock.pop(); c.up = true; waste.push(c); moves++; }
+      else if (waste.length) { stock = waste.reverse().map(c => ({ ...c, up: false })); waste = []; }
+      render();
+    });
+    topEl.appendChild(stSlot);
+
+    const wSlot = document.createElement('div'); wSlot.className = 'slot';
+    if (waste.length) {
+      const top = waste[waste.length - 1];
+      const ce = makeCardEl(top, sel && sel.type === 'waste');
+      ce.style.position = 'relative';
+      ce.addEventListener('click', e => {
+        e.stopPropagation();
+        if (sel && sel.type === 'waste') { autoFoundation(top, { type: 'waste' }); return; }
+        sel = { type: 'waste' }; render();
+      });
+      wSlot.appendChild(ce);
+    }
+    topEl.appendChild(wSlot);
+
+    const spacer = document.createElement('div'); topEl.appendChild(spacer);
+
+    for (let f = 0; f < 4; f++) {
+      const fSlot = document.createElement('div'); fSlot.className = 'slot';
+      fSlot.textContent = SUITS[f];
+      fSlot.addEventListener('click', () => { if (tryMove({ type: 'found', f })) render(); });
+      if (found[f].length) {
+        const ce = makeCardEl(found[f][found[f].length - 1], false);
+        ce.style.position = 'relative';
+        fSlot.innerHTML = ''; fSlot.appendChild(ce);
+      }
+      topEl.appendChild(fSlot);
+    }
+
+    tabEl.innerHTML = '';
+    const isLand = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
+    const step = isLand ? 14 : 20;
+    for (let c = 0; c < 7; c++) {
+      const pile = document.createElement('div'); pile.className = 'pile';
+      if (!tab[c].length) {
+        const empty = document.createElement('div'); empty.className = 'slot'; empty.textContent = 'K';
+        empty.addEventListener('click', () => { if (tryMove({ type: 'tab', col: c })) render(); });
+        pile.appendChild(empty);
+      }
+      tab[c].forEach((card, idx) => {
+        const isSel = sel && sel.type === 'tab' && sel.col === c && idx >= sel.idx;
+        const ce = makeCardEl(card, isSel);
+        ce.style.top = `${idx * step}px`;
+        ce.addEventListener('click', e => {
+          e.stopPropagation();
+          if (!card.up) { if (idx === tab[c].length - 1) { card.up = true; moves++; render(); } return; }
+          if (sel) {
+            if (sel.type === 'tab' && sel.col === c && sel.idx === idx && idx === tab[c].length - 1) {
+              autoFoundation(card, { type: 'tab', col: c }); return;
+            }
+            if (tryMove({ type: 'tab', col: c })) { render(); return; }
+          }
+          sel = { type: 'tab', col: c, idx }; render();
+        });
+        pile.appendChild(ce);
+      });
+      tabEl.appendChild(pile);
+    }
+
+    if (found.reduce((a, b) => a + b.length, 0) === 52) statusEl.textContent = `You Won in ${moves} moves!`;
+  }
+
+  window.addEventListener('resize', render);
+  document.getElementById('new-btn').addEventListener('click', deal);
+  deal();
+})();
+</script>
+</body>
+</html>

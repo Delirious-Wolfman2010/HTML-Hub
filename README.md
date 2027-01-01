@@ -260,6 +260,12 @@ Alongside **INKBOUND**, the online hub includes a growing collection of zero-dep
 
 * **Minesweeper** (`minesweeper/`): Classic logic puzzle with 9×9 Easy, 16×16 Medium, and 24×16 Hard grids, first-click safety, chord revealing, flag mode, Web Audio sound effects, and best-time records.
 
+* **2048** (`2048/`): Sliding number-merge puzzle with keyboard + touch swipe controls, Web Audio sound effects, and high-score saving.
+* **Snake** (`snake/`): Classic arcade grid runner with swipe + on-screen D-pad controls, Web Audio SFX, and high-score tracking.
+* **Tetris** (`tetris/`): Falling-block puzzle with ghost piece preview, next-piece display, wall-kick rotation, and mobile touch controls.
+* **Sudoku** (`sudoku/`): 9×9 number logic puzzle with Easy, Medium, and Hard boards, mistake counter, live timer, and touch number pad.
+* **Solitaire** (`solitaire/`): Klondike card table with stock/waste cycling, auto-foundation tap, and portrait + landscape mobile scaling.
+
 ---
 
 © 2027 StriderTheLiar

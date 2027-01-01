@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sudoku — HTML Hub</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+html, body { max-width: 100%; overflow-x: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { background: radial-gradient(circle at 50% 12%, #172338 0%, #0d1117 60%, #080b10 100%); color: #e6edf3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.topbar { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav-btn { padding: 7px 14px; border-radius: 999px; background: rgba(22,27,34,0.88); color: #c9d1d9; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #30363d; }
+.stats { display: flex; gap: 8px; }
+.pill { padding: 6px 12px; border-radius: 999px; background: rgba(13,17,23,0.82); border: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pill span { color: #58a6ff; margin-left: 4px; }
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.tabs { display: flex; gap: 6px; background: rgba(13,17,23,0.75); padding: 4px; border-radius: 999px; border: 1px solid #30363d; }
+.tab { padding: 6px 14px; border-radius: 999px; border: none; background: transparent; color: #8b949e; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.tab.active { background: #212832; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(9, min(9.6vw, 42px)); background: #30363d; border: 2px solid #58a6ff; border-radius: 10px; overflow: hidden; }
+.cell { aspect-ratio: 1 / 1; background: #0d1117; border: 1px solid rgba(48,54,61,0.55); display: flex; align-items: center; justify-content: center; font-size: clamp(1rem, 4.2vw, 1.3rem); font-weight: 700; color: #58a6ff; cursor: pointer; user-select: none; }
+.cell.given { color: #e6edf3; background: #131922; }
+.cell.sel { background: rgba(88,166,255,0.28); }
+.cell.err { color: #f85149; background: rgba(248,81,73,0.18); }
+.cell.b-right { border-right: 2px solid #58a6ff; }
+.cell.b-bottom { border-bottom: 2px solid #58a6ff; }
+.numpad { display: grid; grid-template-columns: repeat(5, minmax(46px, 56px)); gap: 6px; }
+.numpad button { height: 42px; border-radius: 10px; border: 1px solid #30363d; background: #161b22; color: #f0f6fc; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.numpad button:hover { border-color: #58a6ff; }
+.status { font-size: 0.88rem; font-weight: 600; color: #3fb950; min-height: 1.2em; }
+.hint { font-size: 0.76rem; color: #6e7681; }
+@media (max-height: 500px) and (orientation: landscape) {
+  body { padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left)); }
+  .stage { flex-direction: row; gap: 16px; }
+  .grid { grid-template-columns: repeat(9, min(7.6dvh, 32px)); }
+  .cell { font-size: 0.92rem; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="nav-btn" href="../index.html">← HTML Hub</a>
+    <div class="stats">
+      <div class="pill">Mistakes<span id="err">0</span></div>
+      <div class="pill">Time<span id="time">00:00</span></div>
+    </div>
+  </header>
+  <main class="stage">
+    <div class="grid" id="grid"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div class="tabs">
+        <button class="tab active" data-holes="32" type="button">Easy</button>
+        <button class="tab" data-holes="44" type="button">Medium</button>
+        <button class="tab" data-holes="54" type="button">Hard</button>
+      </div>
+      <div class="numpad" id="numpad"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </main>
+  <footer class="hint">Tap a cell and press 1–9 (or Backspace to clear)</footer>
+<script>
+(() => {
+  const gridEl = document.getElementById('grid'), errEl = document.getElementById('err'), timeEl = document.getElementById('time'), statusEl = document.getElementById('status');
+  let sol = [], board = [], given = [], sel = [0, 0], holes = 32, mistakes = 0, sec = 0, timer = null;
+
+  function makeSolved() {
+    const base = [1,2,3,4,5,6,7,8,9];
+    for (let i = 8; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [base[i], base[j]] = [base[j], base[i]]; }
+    const rows = [0,1,2].flatMap(g => [0,1,2].sort(() => Math.random() - 0.5).map(r => g * 3 + r));
+    const cols = [0,1,2].flatMap(g => [0,1,2].sort(() => Math.random() - 0.5).map(c => g * 3 + c));
+    return rows.map(r => cols.map(c => base[(r * 3 + Math.floor(r / 3) + c) % 9]));
+  }
+
+  function render() {
+    gridEl.innerHTML = '';
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const d = document.createElement('div');
+      d.className = 'cell' + (given[r][c] ? ' given' : '') + (sel[0] === r && sel[1] === c ? ' sel' : '')
+        + (board[r][c] && board[r][c] !== sol[r][c] ? ' err' : '')
+        + (c === 2 || c === 5 ? ' b-right' : '') + (r === 2 || r === 5 ? ' b-bottom' : '');
+      d.textContent = board[r][c] || '';
+      d.addEventListener('click', () => { sel = [r, c]; render(); });
+      gridEl.appendChild(d);
+    }
+    errEl.textContent = mistakes;
+  }
+
+  function place(n) {
+    const [r, c] = sel;
+    if (given[r][c]) return;
+    board[r][c] = n;
+    if (n && n !== sol[r][c]) mistakes++;
+    render();
+    if (board.every((row, ri) => row.every((v, ci) => v === sol[ri][ci]))) {
+      clearInterval(timer);
+      statusEl.textContent = 'Puzzle Solved!';
+    }
+  }
+
+  function init() {
+    clearInterval(timer); sec = 0; mistakes = 0; statusEl.textContent = '';
+    sol = makeSolved();
+    board = sol.map(r => [...r]);
+    given = Array.from({ length: 9 }, () => Array(9).fill(true));
+    const cells = Array.from({ length: 81 }, (_, i) => [Math.floor(i / 9), i % 9]).sort(() => Math.random() - 0.5);
+    cells.slice(0, holes).forEach(([r, c]) => { board[r][c] = 0; given[r][c] = false; });
+    timer = setInterval(() => {
+      sec++;
+      timeEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }, 1000);
+    render();
+  }
+
+  const pad = document.getElementById('numpad');
+  for (let n = 1; n <= 9; n++) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+    b.addEventListener('click', () => place(n)); pad.appendChild(b);
+  }
+  const clr = document.createElement('button'); clr.type = 'button'; clr.textContent = '⌫';
+  clr.addEventListener('click', () => place(0)); pad.appendChild(clr);
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    holes = Number(t.dataset.holes);
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+    init();
+  }));
+  document.addEventListener('keydown', e => {
+    if (e.key >= '1' && e.key <= '9') place(Number(e.key));
+    if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') place(0);
+    if (e.key === 'ArrowUp') { sel[0] = (sel[0] + 8) % 9; render(); }
+    if (e.key === 'ArrowDown') { sel[0] = (sel[0] + 1) % 9; render(); }
+    if (e.key === 'ArrowLeft') { sel[1] = (sel[1] + 8) % 9; render(); }
+    if (e.key === 'ArrowRight') { sel[1] = (sel[1] + 1) % 9; render(); }
+  });
+  init();
+})();
+</script>
+</body>
+</html>

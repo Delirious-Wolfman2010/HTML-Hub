@@ -10,6 +10,11 @@ on:
       - 'blackjack/**'
       - 'memoryTiles/**'
       - 'minesweeper/**'
+      - '2048/**'
+      - 'snake/**'
+      - 'tetris/**'
+      - 'sudoku/**'
+      - 'solitaire/**'
       - '.github/workflows/deploy-inkbound-pages.yml'
   workflow_run:
     workflows:
