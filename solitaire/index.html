@@ -41,7 +41,6 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 .deck-top::after { content: ""; position: absolute; inset: 5px; border-radius: 5px; border: 1px solid rgba(147,197,253,0.42); pointer-events: none; }
 .deck-count { position: relative; z-index: 2; background: rgba(15,23,42,0.82); color: #f8fafc; border: 1px solid rgba(147,197,253,0.55); border-radius: 999px; padding: 2px 8px; font-size: clamp(0.68rem, 1.9vw, 0.82rem); font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(0,0,0,0.45); }
 
-/* Waste landing pop */
 @keyframes wastePop {
   0% { transform: scale(0.94); }
   60% { transform: scale(1.03); }
@@ -49,7 +48,6 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 }
 .card.just-drawn { animation: wastePop 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* Flying animated card overlay */
 .fly-card { position: fixed; margin: 0; pointer-events: none; z-index: 9999; border-radius: 9px; will-change: transform; }
 
 .hint { font-size: 0.76rem; color: #8b949e; text-align: center; }
@@ -70,13 +68,13 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     <div class="top-row" id="top-row"></div>
     <div class="tab-row" id="tab-row"></div>
   </main>
-  <footer class="hint">Tap a card (or stack) to select, then tap destination · Double-tap card to auto-send to foundation</footer>
+  <footer class="hint">Tap Aces & next suit cards to auto-sort · Tap any card (including foundations) to select and move anywhere valid</footer>
   <div class="win-banner" id="win"><h2>You Won!</h2><button class="act-btn" id="win-new" type="button">Play Again</button></div>
 <script>
 (() => {
   const SUITS = ['♠', '♥', '♦', '♣'], RANKS = [null,'A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const topEl = document.getElementById('top-row'), tabEl = document.getElementById('tab-row'), movesEl = document.getElementById('moves'), winEl = document.getElementById('win');
-  let stock, waste, found, tab, sel = null, moves = 0, ctx = null, lastTap = { key: '', t: 0 }, isAnimating = false, animateWastePop = false;
+  let stock, waste, found, tab, sel = null, moves = 0, ctx = null, isAnimating = false, animateWastePop = false;
 
   function tone(f, d = 0.05, v = 0.035) {
     try {
@@ -130,7 +128,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     ghost.style.height = `${r1.height}px`;
     document.body.appendChild(ghost);
 
-    const dur = 240;
+    const dur = 230;
     const start = performance.now();
     let swapped = false;
 
@@ -168,6 +166,27 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     if (col.length && !col[col.length - 1].up) col[col.length - 1].up = true;
   }
 
+  function getSelectedCards() {
+    if (!sel) return null;
+    if (sel.from === 'waste') return waste.length ? [waste[waste.length - 1]] : null;
+    if (sel.from === 'found') {
+      const p = found[sel.fIdx];
+      return p.length ? [p[p.length - 1]] : null;
+    }
+    if (sel.from === 'tab') return tab[sel.cIdx].slice(sel.cardIdx);
+    return null;
+  }
+
+  function removeSelectedCards() {
+    if (!sel) return;
+    if (sel.from === 'waste') waste.pop();
+    else if (sel.from === 'found') found[sel.fIdx].pop();
+    else if (sel.from === 'tab') {
+      tab[sel.cIdx].splice(sel.cardIdx);
+      flipTop(tab[sel.cIdx]);
+    }
+  }
+
   function autoFoundation(from, cIdx, cardIdx) {
     const card = from === 'waste' ? waste[waste.length - 1] : tab[cIdx][cardIdx];
     if (!card) return false;
@@ -196,18 +215,6 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 
   function checkWin() {
     if (found.every(f => f.length === 13)) { winEl.classList.add('show'); tone(880, 0.2, 0.06); }
-  }
-
-  function handleTap(key, fn) {
-    const now = Date.now();
-    if (lastTap.key === key && now - lastTap.t < 320) {
-      lastTap = { key: '', t: 0 };
-      const parts = key.split(':');
-      if (parts[0] === 'waste' && autoFoundation('waste')) return;
-      if (parts[0] === 'tab' && autoFoundation('tab', Number(parts[1]), Number(parts[2]))) return;
-    }
-    lastTap = { key, t: now };
-    fn();
   }
 
   function drawFromStock() {
@@ -255,7 +262,6 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       stack.className = 'deck-stack';
       stack.title = `${stock.length} cards remaining — Click to draw`;
 
-      // Dynamic 3D card layers underneath based on remaining deck size
       const layers = Math.min(4, Math.max(1, Math.ceil(stock.length / 6)));
       for (let l = layers; l >= 1; l--) {
         const layer = document.createElement('div');
@@ -293,10 +299,10 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       el.addEventListener('click', e => {
         e.stopPropagation();
         if (isAnimating) return;
-        handleTap('waste', () => {
-          sel = sel?.from === 'waste' ? null : { from: 'waste' };
-          render();
-        });
+        // Automatically send Ace or next valid suit card to foundation when clicked!
+        if (!sel && autoFoundation('waste')) return;
+        sel = sel?.from === 'waste' ? null : { from: 'waste' };
+        render();
       });
       wasteSlot.appendChild(el);
     }
@@ -305,19 +311,44 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     // 3. Spacer
     const spacer = document.createElement('div'); topEl.appendChild(spacer);
 
-    // 4. Foundations
+    // 4. Foundations (Cards can auto-enter on click AND be selected to pull back out!)
     found.forEach((pile, fIdx) => {
       const fSlot = document.createElement('div'); fSlot.className = 'slot'; fSlot.textContent = SUITS[fIdx];
-      if (pile.length) fSlot.appendChild(cardEl(pile[pile.length - 1]));
+      if (pile.length) {
+        const topCard = pile[pile.length - 1];
+        const isSel = sel?.from === 'found' && sel.fIdx === fIdx;
+        fSlot.appendChild(cardEl(topCard, isSel));
+      }
       fSlot.addEventListener('click', () => {
-        if (!sel || isAnimating) return;
-        const moving = sel.from === 'waste' ? [waste[waste.length - 1]] : tab[sel.cIdx].slice(sel.cardIdx);
-        if (moving.length !== 1) return;
-        const card = moving[0];
-        if (card.s === SUITS[fIdx] && card.r === pile.length + 1) {
-          if (sel.from === 'waste') waste.pop();
-          else { tab[sel.cIdx].pop(); flipTop(tab[sel.cIdx]); }
-          pile.push(card); sel = null; moves++; movesEl.textContent = moves; tone(740, 0.07, 0.045); render(); checkWin();
+        if (isAnimating) return;
+
+        // Toggle deselect if clicking the already-selected foundation card
+        if (sel?.from === 'found' && sel.fIdx === fIdx) {
+          sel = null;
+          render();
+          return;
+        }
+
+        // If another card is currently selected, try placing it onto this foundation
+        if (sel) {
+          const moving = getSelectedCards();
+          if (moving && moving.length === 1) {
+            const card = moving[0];
+            if (card.s === SUITS[fIdx] && card.r === pile.length + 1) {
+              removeSelectedCards();
+              pile.push(card);
+              sel = null; moves++; movesEl.textContent = moves; tone(740, 0.07, 0.045);
+              render(); checkWin();
+              return;
+            }
+          }
+        }
+
+        // Otherwise, select the top card of this foundation so it can be moved out anywhere valid!
+        if (pile.length) {
+          sel = { from: 'found', fIdx };
+          tone(480, 0.04, 0.03);
+          render();
         }
       });
       topEl.appendChild(fSlot);
@@ -330,10 +361,9 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       const base = document.createElement('div'); base.className = 'slot';
       base.addEventListener('click', () => {
         if (!sel || col.length || isAnimating) return;
-        const moving = sel.from === 'waste' ? [waste[waste.length - 1]] : tab[sel.cIdx].slice(sel.cardIdx);
-        if (moving[0].r === 13) {
-          if (sel.from === 'waste') waste.pop();
-          else { tab[sel.cIdx].splice(sel.cardIdx); flipTop(tab[sel.cIdx]); }
+        const moving = getSelectedCards();
+        if (moving && moving[0].r === 13) {
+          removeSelectedCards();
           col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035); render();
         }
       });
@@ -350,19 +380,31 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
           el.addEventListener('click', e => {
             e.stopPropagation();
             if (isAnimating) return;
-            handleTap(`tab:${cIdx}:${cardIdx}`, () => {
-              if (!sel) { sel = { from: 'tab', cIdx, cardIdx }; render(); return; }
-              if (sel.from === 'tab' && sel.cIdx === cIdx && sel.cardIdx === cardIdx) { sel = null; render(); return; }
+
+            // Deselect if clicking the exact selected card
+            if (sel?.from === 'tab' && sel.cIdx === cIdx && sel.cardIdx === cardIdx) {
+              sel = null;
+              render();
+              return;
+            }
+
+            // If another card/stack (including from a foundation) is selected, try stacking onto this card
+            if (sel) {
               const target = col[col.length - 1];
-              const moving = sel.from === 'waste' ? [waste[waste.length - 1]] : tab[sel.cIdx].slice(sel.cardIdx);
-              if (isRed(moving[0].s) !== isRed(target.s) && moving[0].r === target.r - 1) {
-                if (sel.from === 'waste') waste.pop();
-                else { tab[sel.cIdx].splice(sel.cardIdx); flipTop(tab[sel.cIdx]); }
+              const moving = getSelectedCards();
+              if (moving && isRed(moving[0].s) !== isRed(target.s) && moving[0].r === target.r - 1) {
+                removeSelectedCards();
                 col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035); render();
-              } else {
-                sel = { from: 'tab', cIdx, cardIdx }; render();
+                return;
               }
-            });
+            }
+
+            // If it's a leaf card eligible for its foundation (Ace or next in suit sequence), auto-send it!
+            if (autoFoundation('tab', cIdx, cardIdx)) return;
+
+            // Otherwise select this card/stack
+            sel = { from: 'tab', cIdx, cardIdx };
+            render();
           });
         }
         colEl.appendChild(el);
