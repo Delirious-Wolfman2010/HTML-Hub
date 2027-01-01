@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Fixed
+- **snake**: Add 4-input turn buffer and instant early-turn snap for rapid combos (`610d504`)
 ### Added
 - **snake**: Add Google Snake-style smooth interpolation, tapered body, tracking eyes, and checkerboard board (`44d591b`)
 ### Fixed
