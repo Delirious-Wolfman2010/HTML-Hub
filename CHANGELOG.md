@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **solitaire**: Automatically detect dead-end states with no remaining productive moves (`cec3a1c`)
+### Added
 - **solitaire**: Auto-send Aces and next suit cards on click while allowing foundation cards to be pulled back out (`78f9163`)
 ### Added
 - **solitaire**: Render 3D stacked card deck and add card draw, flip, recycle, and foundation animations (`4e076af`)
