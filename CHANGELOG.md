@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Added
+- Add Minesweeper, Web Audio SFX, and refine release notes (`e6fa81d`)
 ### Changed
 - Add mini-games shoutouts and restrict release zip to launcher files (`2f2c468`)
 ### Changed
