@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **sudoku**: Add live stopwatch timer in top bar (`cd3044d`)
+### Added
 - **sudoku**: Add Write vs Notes pencil-mark toggle with 3x3 candidate grid and auto-cleanup (`1298e74`)
 ### Added
 - **tetris**: Add independent DAS/ARR key tracking so holding Down + moving Left/Right works simultaneously (`21f8fe0`)
