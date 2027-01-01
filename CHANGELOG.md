@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Fixed
+- **2048**: Lock 4x4 grid row height on Safari and add 220ms sliding tile lerp (`c20d5ea`)
 ### Added
 - Add 2048, Snake, Tetris, Sudoku, and Solitaire with full mobile support (`7cca45d`)
 ### Added
