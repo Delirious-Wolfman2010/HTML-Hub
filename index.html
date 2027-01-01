@@ -41,7 +41,17 @@
         }
         .bubble:active { transform: translateY(0) scale(0.98); }
         footer { margin-top: 40px; font-size: 0.8rem; color: #6e7681; }
-    </style>
+    
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    body { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    @media (max-height: 500px) and (orientation: landscape) {
+      header { margin-bottom: 14px !important; }
+      h1 { font-size: 1.5rem !important; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important; gap: 10px !important; }
+      .card { padding: 14px 16px !important; }
+    }
+
+  </style>
 </head>
 <body>
     <header>

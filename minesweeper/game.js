@@ -173,7 +173,15 @@
         const el = document.createElement('button');
         el.type = 'button'; el.className = 'cell'; el.setAttribute('data-nav', '');
         const cell = { r, c, mine: false, revealed: false, flagged: false, exploded: false, count: 0, el };
+        let pressTimer = null, longPressed = false;
+        el.addEventListener('touchstart', () => {
+          longPressed = false;
+          pressTimer = setTimeout(() => { longPressed = true; toggleFlag(cell); }, 320);
+        }, { passive: true });
+        el.addEventListener('touchend', () => { if (pressTimer) clearTimeout(pressTimer); });
+        el.addEventListener('touchmove', () => { if (pressTimer) clearTimeout(pressTimer); }, { passive: true });
         el.addEventListener('click', () => {
+          if (longPressed) { longPressed = false; return; }
           if (cell.revealed) chord(cell);
           else if (flagMode) toggleFlag(cell);
           else reveal(cell);
