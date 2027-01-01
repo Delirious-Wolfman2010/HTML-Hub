@@ -3,8 +3,8 @@
 A lightweight, zero-dependency launcher for pure HTML5, CSS, and JavaScript browser projects. No build tools or servers required—just drop your project folder in, add its `{ name, path }` entry to `PROJECTS` in `index.html`, and launch it from a single clean hub.
 
 ### Quick Start
-1. **Run Locally**: Download **`HTML-Hub.zip`** from **[Releases](https://github.com)** (`DOWNLOAD HERE`), extract it, and open **`index.html`** in any modern browser.
-2. **Browse Online**: Visit the live **[HTML Hub on GitHub Pages](https://github.io)** to test the hub launcher and explore hosted showcase projects.
+1. **Run Locally**: Download **`HTML-Hub.zip`** from **[Releases](https://github.comDelirious-Wolfman2010/HTML-Hub/releases)** (`DOWNLOAD HERE`), extract it, and open **`index.html`** in any modern browser.
+2. **Browse Online**: Visit the live **[HTML Hub on GitHub Pages](https://delirious-wolfman2010.github.io/HTML-Hub/)** to test the hub launcher and explore hosted showcase projects.
 3. **Add Your Own Project**: Create a subfolder (e.g., `my-game/index.html`) and append `{ name: "my-game", path: "my-game/index.html" }` to `PROJECTS` inside `index.html`.
 
 ---
