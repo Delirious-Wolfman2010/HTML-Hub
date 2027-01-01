@@ -258,6 +258,8 @@ Alongside **INKBOUND**, the online hub includes a growing collection of zero-dep
 * **Blackjack** (`blackjack/`): Classic 21 table featuring physical multi-denomination chip stacks, dealer pot matching, smooth card dealing from the shoe, split & double down mechanics, and persistent bankroll saving.
 * **Memory Tiles** (`memoryTiles/`): 3D flip pair-matching puzzle game with 4×3 Easy, 4×4 Classic, and 6×4 Hard tile boards, live timer, move counter, best-score records, and full pointer + keyboard navigation.
 
+* **Minesweeper** (`minesweeper/`): Classic logic puzzle with 9×9 Easy, 16×16 Medium, and 24×16 Hard grids, first-click safety, chord revealing, flag mode, Web Audio sound effects, and best-time records.
+
 ---
 
 © 2027 StriderTheLiar

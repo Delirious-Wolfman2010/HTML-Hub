@@ -9,6 +9,7 @@ on:
       - 'inkbound/**'
       - 'blackjack/**'
       - 'memoryTiles/**'
+      - 'minesweeper/**'
       - '.github/workflows/deploy-inkbound-pages.yml'
   workflow_run:
     workflows:

@@ -29,6 +29,19 @@
     }
   }
 
+    let bjCtx = null;
+  function bjTone(freq, type = 'triangle', dur = 0.07, vol = 0.05, delay = 0) {
+    try {
+      bjCtx = bjCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (bjCtx.state === 'suspended') bjCtx.resume();
+      const t = bjCtx.currentTime + delay;
+      const o = bjCtx.createOscillator(), g = bjCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(bjCtx.destination); o.start(t); o.stop(t + dur);
+    } catch {}
+  }
+
   const $ = id => document.getElementById(id);
   const bankEl = $('bank-val'), betEl = $('bet-val'), bannerEl = $('banner');
   const dealerCardsEl = $('dealer-cards'), dealerScoreEl = $('dealer-score');

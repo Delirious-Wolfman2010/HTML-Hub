@@ -7,6 +7,25 @@
   let flipped = [], matchedCount = 0, moves = 0, seconds = 0;
   let lockBoard = false, timerId = null, focusedEl = null;
 
+  let audioCtx = null;
+  function playTone(freq, type = 'sine', dur = 0.09, gainVal = 0.06, delay = 0) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(gainVal, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch {}
+  }
+
   const $ = id => document.getElementById(id);
   const boardEl = $('board'), matchesEl = $('matches-val'), movesEl = $('moves-val');
   const timeEl = $('time-val'), bestEl = $('best-val');
@@ -92,6 +111,7 @@
     if (lockBoard || tile.classList.contains('flipped') || tile.classList.contains('matched')) return;
     startTimer();
     tile.classList.add('flipped');
+    playTone(420, 'triangle', 0.07, 0.05);
     flipped.push(tile);
 
     if (flipped.length < 2) return;
@@ -100,6 +120,7 @@
     updateHUD();
     const [a, b] = flipped;
     if (a.dataset.symbol === b.dataset.symbol) {
+      playTone(523.25, 'sine', 0.12, 0.07, 0.04); playTone(659.25, 'sine', 0.16, 0.07, 0.11);
       a.classList.add('matched');
       b.classList.add('matched');
       flipped = [];
@@ -111,6 +132,7 @@
         const isRecord = saveBest(sizeKey, moves);
         updateHUD();
         setTimeout(() => {
+          playTone(523.25, 'triangle', 0.14, 0.07, 0); playTone(659.25, 'triangle', 0.14, 0.07, 0.09); playTone(783.99, 'triangle', 0.24, 0.08, 0.18);
           modalBadge.textContent = isRecord ? 'NEW BEST RECORD!' : 'BOARD CLEARED';
           modalSub.textContent = `Completed in ${moves} moves · ${formatTime(seconds)}`;
           winModal.style.display = 'flex';
@@ -118,6 +140,7 @@
         }, 420);
       }
     } else {
+      playTone(220, 'sawtooth', 0.12, 0.035, 0.05);
       lockBoard = true;
       setTimeout(() => {
         a.classList.remove('flipped');

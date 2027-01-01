@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Minesweeper — HTML Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="nav-btn" data-nav href="../index.html">← HTML Hub</a>
+    <div class="stats">
+      <div class="pill">Mines<span id="mines-val">10</span></div>
+      <div class="pill">Time<span id="time-val">000</span></div>
+      <div class="pill best">Best<span id="best-val">—</span></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="controls-bar">
+      <div class="size-tabs">
+        <button class="tab-btn active" data-nav data-diff="beginner" type="button">9×9 · Easy</button>
+        <button class="tab-btn" data-nav data-diff="intermediate" type="button">16×16 · Medium</button>
+        <button class="tab-btn" data-nav data-diff="expert" type="button">24×16 · Hard</button>
+      </div>
+      <button class="flag-toggle" data-nav id="flag-mode-btn" type="button" aria-pressed="false">🚩 Flag Mode: Off</button>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board beginner" id="board" aria-label="Minesweeper Grid"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="act-btn primary" data-nav id="reset-btn" type="button">New Board</button>
+    </div>
+  </main>
+
+  <footer class="hint">Left-click to reveal · Right-click or F to flag · Click revealed number to chord · Arrow Keys + Space</footer>
+
+  <div class="modal-backdrop" id="end-modal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-badge" id="modal-badge">FIELD CLEARED</div>
+      <h2 class="modal-title" id="modal-title">You Win!</h2>
+      <p class="modal-sub" id="modal-sub">Cleared in 18s</p>
+      <div class="btn-row">
+        <button class="act-btn primary" data-nav id="play-again-btn" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+<script src="game.js"></script>
+</body>
+</html>
