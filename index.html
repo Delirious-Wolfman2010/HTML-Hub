@@ -76,9 +76,9 @@ function formatPillName(raw) {
 }
 
         const PROJECTS = [
-  { name: "inkbound", path: "inkbound/index.html" },
   { name: "2048", path: "2048/index.html" },
   { name: "blackjack", path: "blackjack/index.html" },
+  { name: "inkbound", path: "inkbound/index.html" },
   { name: "memoryTiles", path: "memoryTiles/index.html" },
   { name: "minesweeper", path: "minesweeper/index.html" },
   { name: "snake", path: "snake/index.html" },
@@ -86,6 +86,8 @@ function formatPillName(raw) {
   { name: "sudoku", path: "sudoku/index.html" },
   { name: "tetris", path: "tetris/index.html" },
 ];
+PROJECTS.sort((a, b) => formatPillName(a.name).localeCompare(formatPillName(b.name), undefined, { numeric: true, sensitivity: 'base' }));
+
 
         const hub = document.getElementById('hub');
         const filter = document.getElementById('filter');

@@ -138,7 +138,7 @@ jobs:
               target = "index.html" if "index.html" in htmls else htmls[0]
               projects.append({"name": entry, "path": f"{entry}/{target}"})
 
-          projects.sort(key=lambda p: (0 if p["name"] == "inkbound" else 1, p["name"].lower()))
+          projects.sort(key=lambda p: [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", p["name"])])
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
