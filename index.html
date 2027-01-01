@@ -66,6 +66,15 @@
     <footer id="footer-copy"></footer>
 
     <script>
+function formatPillName(raw) {
+  return String(raw || "")
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .trim();
+}
+
         const PROJECTS = [
             { name: "inkbound", path: "inkbound/index.html" },
             { name: "blackjack", path: "blackjack/index.html" },
