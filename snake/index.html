@@ -21,7 +21,7 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
 .dpad button { height: 48px; border-radius: 12px; border: 1px solid #30363d; background: #161b22; color: #f0f6fc; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
 .dpad button:active { background: #238636; }
 .act-btn { padding: 9px 22px; border-radius: 999px; border: 1px solid #2ea043; background: #238636; color: #fff; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
-.act-btn:hover { background: #2ea043; }
+.act-btn:hover { background: #238636; filter: brightness(1.1); }
 .hint { font-size: 0.78rem; color: #6e7681; text-align: center; }
 @media (pointer: coarse), (max-width: 640px) { .dpad { display: grid; } .hint { display: none; } }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -53,11 +53,11 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
   <footer class="hint">Arrow Keys, WASD, or Swipe to steer</footer>
 <script>
 (() => {
-  const N = 17, SZ = 480 / N, STEP_MS = 125, BEST_KEY = 'htmlhub_snake_best_v1';
+  const N = 17, SZ = 480 / N, STEP_MS = 125, GRACE_MS = 135, BEST_KEY = 'htmlhub_snake_apples_best_v2';
   const cv = document.getElementById('cv'), c = cv.getContext('2d');
   const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
   let snake, prevSnake, dir, turnQueue, food, particles = [], score, best = Number(localStorage.getItem(BEST_KEY) || 0);
-  let alive, lastTime = 0, acc = 0, eatPop = 0, ctx = null;
+  let alive, lastTime = 0, acc = 0, graceTimer = 0, eatPop = 0, ctx = null;
 
   function tone(f, d = 0.06, v = 0.045, type = 'sine') {
     try {
@@ -86,30 +86,54 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     }
   }
 
+  function nextCell(fromHead, d) {
+    const h = { ...fromHead };
+    if (d === 'up') h.y--;
+    if (d === 'down') h.y++;
+    if (d === 'left') h.x--;
+    if (d === 'right') h.x++;
+    return h;
+  }
+
+  function isFatal(head) {
+    const ate = head.x === food.x && head.y === food.y;
+    const bodyToCheck = ate ? snake : snake.slice(0, -1);
+    return head.x < 0 || head.x >= N || head.y < 0 || head.y >= N || bodyToCheck.some(s => s.x === head.x && s.y === head.y);
+  }
+
   function queueDir(d) {
     const opp = { up: 'down', down: 'up', left: 'right', right: 'left' };
     const last = turnQueue.length ? turnQueue[turnQueue.length - 1] : dir;
-    if (d && d !== opp[last] && d !== last && turnQueue.length < 3) turnQueue.push(d);
+    if (!d || d === opp[last] || d === last || turnQueue.length >= 3) return;
+    turnQueue.push(d);
+    if (alive && graceTimer > 0) {
+      graceTimer = 0;
+      acc = 0;
+      tick(0);
+    }
   }
 
-  function tick() {
+  function tick(dt = 0) {
     if (!alive) return;
+    const candidateDir = turnQueue.length ? turnQueue[0] : dir;
+    const candidateHead = nextCell(snake[0], candidateDir);
+
+    if (isFatal(candidateHead)) {
+      if (graceTimer === 0) tone(210, 0.05, 0.03, 'triangle');
+      graceTimer += Math.max(dt, 16);
+      if (graceTimer >= GRACE_MS) {
+        alive = false;
+        tone(155, 0.28, 0.07, 'triangle');
+      }
+      return;
+    }
+
+    graceTimer = 0;
     prevSnake = snake.map(s => ({ ...s }));
     if (turnQueue.length) dir = turnQueue.shift();
 
-    const head = { ...snake[0] };
-    if (dir === 'up') head.y--;
-    if (dir === 'down') head.y++;
-    if (dir === 'left') head.x--;
-    if (dir === 'right') head.x++;
-
+    const head = nextCell(snake[0], dir);
     const ate = head.x === food.x && head.y === food.y;
-    const bodyToCheck = ate ? snake : snake.slice(0, -1);
-    if (head.x < 0 || head.x >= N || head.y < 0 || head.y >= N || bodyToCheck.some(s => s.x === head.x && s.y === head.y)) {
-      alive = false;
-      tone(155, 0.28, 0.07, 'triangle');
-      return;
-    }
 
     snake.unshift(head);
     if (ate) {
@@ -153,7 +177,7 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
   }
 
   function drawSnake(alpha, now) {
-    const t = alive ? alpha : 1;
+    const t = alive && graceTimer === 0 ? alpha : 1;
     const pts = snake.map((cur, i) => {
       const prev = prevSnake[i] || cur;
       return {
@@ -167,7 +191,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     const angle = Math.atan2(dirVec[1], dirVec[0]);
     const distToApple = Math.hypot(head.x - (food.x + 0.5) * SZ, head.y - (food.y + 0.5) * SZ);
 
-    // Forked flicking tongue when near apple
     if (alive && distToApple < SZ * 4.2) {
       const flick = Math.sin(now * 0.038) * 4;
       const tx = head.x + Math.cos(angle) * (SZ * 0.44);
@@ -184,7 +207,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
 
     c.lineCap = 'round'; c.lineJoin = 'round';
 
-    // 1. Soft ground shadow
     for (let i = pts.length - 1; i >= 1; i--) {
       const ratio = 1 - i / (pts.length + 0.8);
       c.strokeStyle = 'rgba(0,0,0,0.28)';
@@ -192,7 +214,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
       c.beginPath(); c.moveTo(pts[i].x, pts[i].y + 3.5); c.lineTo(pts[i - 1].x, pts[i - 1].y + 3.5); c.stroke();
     }
 
-    // 2. Crisp dark blue outer border
     for (let i = pts.length - 1; i >= 1; i--) {
       const ratio = 1 - i / (pts.length + 0.8);
       const bulge = eatPop > 0 && i === 1 ? 1 + eatPop * 0.14 : 1;
@@ -201,7 +222,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
       c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i - 1].x, pts[i - 1].y); c.stroke();
     }
 
-    // 3. Google-Blue main body with subtle alternating bands
     for (let i = pts.length - 1; i >= 1; i--) {
       const ratio = 1 - i / (pts.length + 0.8);
       const bulge = eatPop > 0 && i === 1 ? 1 + eatPop * 0.14 : 1;
@@ -210,7 +230,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
       c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i - 1].x, pts[i - 1].y); c.stroke();
     }
 
-    // 4. Sculpted rounded head
     const headScale = 1 + eatPop * 0.12;
     c.save();
     c.translate(head.x, head.y);
@@ -232,7 +251,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     c.beginPath(); c.arc(SZ * 0.29, SZ * 0.10, 1.5, 0, Math.PI * 2); c.fill();
     c.restore();
 
-    // 5. Big Google Snake eyes tracking the apple
     const lookAngle = Math.atan2((food.y + 0.5) * SZ - head.y, (food.x + 0.5) * SZ - head.x);
     const perp = angle + Math.PI / 2;
     const eyeR = SZ * 0.17 * headScale;
@@ -268,8 +286,16 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     const dt = now - lastTime;
     lastTime = now;
     if (alive) {
-      acc += Math.min(dt, 100);
-      while (acc >= STEP_MS) { acc -= STEP_MS; tick(); if (!alive) break; }
+      if (graceTimer > 0) {
+        tick(dt);
+      } else {
+        acc += Math.min(dt, 100);
+        while (acc >= STEP_MS) {
+          acc -= STEP_MS;
+          tick(STEP_MS);
+          if (!alive || graceTimer > 0) { acc = 0; break; }
+        }
+      }
     }
     eatPop = Math.max(0, eatPop - dt * 0.005);
 
@@ -310,7 +336,7 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
   function init() {
     snake = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }];
     prevSnake = snake.map(s => ({ ...s }));
-    dir = 'right'; turnQueue = []; particles = []; score = 0; alive = true; acc = 0; eatPop = 0;
+    dir = 'right'; turnQueue = []; particles = []; score = 0; alive = true; acc = 0; graceTimer = 0; eatPop = 0;
     scoreEl.textContent = 0; bestEl.textContent = best;
     spawnFood();
   }
