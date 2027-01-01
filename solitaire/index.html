@@ -8,7 +8,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 html, body { max-width: 100%; overflow-x: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #070e0b 100%); color: #e6edf3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-.topbar { width: 100%; max-width: 720px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topbar { width: 100%; max-width: 720px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .nav-btn { padding: 7px 14px; border-radius: 999px; background: rgba(13,26,19,0.88); color: #c9d1d9; text-decoration: none; font-size: 0.86rem; font-weight: 500; border: 1px solid #2b4c3a; }
 .nav-btn:hover { border-color: #3fb950; color: #fff; }
 .stats { display: flex; gap: 8px; align-items: center; }
@@ -16,8 +16,9 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 .pill span { color: #3fb950; margin-left: 4px; }
 .act-btn { padding: 7px 15px; border-radius: 999px; border: 1px solid #2ea043; background: #238636; color: #fff; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
 .act-btn:hover { background: #2ea043; }
-.sec-btn { padding: 7px 15px; border-radius: 999px; border: 1px solid #30363d; background: #161b22; color: #c9d1d9; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-.sec-btn:hover { border-color: #8b949e; color: #fff; }
+.sec-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid #30363d; background: #161b22; color: #c9d1d9; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.sec-btn:hover:not(:disabled) { border-color: #58a6ff; color: #fff; }
+.sec-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .board { width: 100%; max-width: 720px; flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 10px; }
 .top-row, .tab-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(5px, 1.4vw, 10px); }
 .slot { aspect-ratio: 5 / 7; border-radius: 9px; border: 1.5px dashed rgba(255,255,255,0.18); background: rgba(0,0,0,0.22); position: relative; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.28); font-size: 1.2rem; cursor: pointer; user-select: none; }
@@ -58,7 +59,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 .overlay-banner h2 { font-size: 2rem; color: #3fb950; }
 .overlay-banner.stuck h2 { color: #f85149; }
 .overlay-banner p { color: #c9d1d9; font-size: 0.92rem; max-width: 340px; }
-.overlay-actions { display: flex; gap: 10px; margin-top: 4px; }
+.overlay-actions { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
 </style>
 </head>
 <body>
@@ -66,6 +67,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     <a class="nav-btn" href="../index.html">← HTML Hub</a>
     <div class="stats">
       <div class="pill">Moves<span id="moves">0</span></div>
+      <button class="sec-btn" id="undo-btn" type="button" disabled title="Undo last move (+1 move)">↶ Undo</button>
       <button class="act-btn" id="new-deal" type="button">New Deal</button>
     </div>
   </header>
@@ -84,6 +86,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     <p>Every remaining card in the deck and board is blocked—no legal plays left.</p>
     <div class="overlay-actions">
       <button class="act-btn" id="stuck-new" type="button">New Deal</button>
+      <button class="sec-btn" id="stuck-undo" type="button">↶ Undo Move</button>
       <button class="sec-btn" id="stuck-dismiss" type="button">Inspect Board</button>
     </div>
   </div>
@@ -91,8 +94,9 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 (() => {
   const SUITS = ['♠', '♥', '♦', '♣'], RANKS = [null,'A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const topEl = document.getElementById('top-row'), tabEl = document.getElementById('tab-row'), movesEl = document.getElementById('moves');
+  const undoBtn = document.getElementById('undo-btn'), stuckUndoBtn = document.getElementById('stuck-undo');
   const winEl = document.getElementById('win'), winSubEl = document.getElementById('win-sub'), stuckEl = document.getElementById('stuck');
-  let stock, waste, found, tab, sel = null, moves = 0, ctx = null, isAnimating = false, animateWastePop = false, stuckDismissed = false;
+  let stock, waste, found, tab, sel = null, moves = 0, history = [], ctx = null, isAnimating = false, animateWastePop = false, stuckDismissed = false;
 
   function tone(f, d = 0.05, v = 0.035) {
     try {
@@ -107,6 +111,43 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 
   function isRed(s) { return s === '♥' || s === '♦'; }
 
+  function cloneCards(arr) {
+    return arr.map(c => ({ ...c }));
+  }
+
+  function saveSnapshot() {
+    history.push({
+      stock: cloneCards(stock),
+      waste: cloneCards(waste),
+      found: found.map(cloneCards),
+      tab: tab.map(cloneCards)
+    });
+    updateUndoUI();
+  }
+
+  function updateUndoUI() {
+    const canUndo = history.length > 0;
+    undoBtn.disabled = !canUndo;
+    stuckUndoBtn.disabled = !canUndo;
+  }
+
+  function undoMove() {
+    if (isAnimating || history.length === 0) return;
+    const prev = history.pop();
+    stock = prev.stock;
+    waste = prev.waste;
+    found = prev.found;
+    tab = prev.tab;
+    sel = null;
+    stuckDismissed = false;
+    stuckEl.classList.remove('show');
+    moves++;
+    movesEl.textContent = moves;
+    tone(360, 0.055, 0.04);
+    updateUndoUI();
+    render();
+  }
+
   function deal() {
     const deck = [];
     for (const s of SUITS) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
@@ -116,10 +157,11 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       col[col.length - 1].up = true;
       return col;
     });
-    stock = deck; waste = []; found = [[], [], [], []]; sel = null; moves = 0; isAnimating = false; animateWastePop = false; stuckDismissed = false;
+    stock = deck; waste = []; found = [[], [], [], []]; history = []; sel = null; moves = 0; isAnimating = false; animateWastePop = false; stuckDismissed = false;
     movesEl.textContent = 0;
     winEl.classList.remove('show');
     stuckEl.classList.remove('show');
+    updateUndoUI();
     render();
     evaluateBoardState();
   }
@@ -198,11 +240,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     return top.up && isRed(card.s) !== isRed(top.s) && card.r === top.r - 1;
   }
 
-  // Checks if ANY productive move exists across the entire reachable game state (including cycling stock/waste)
   function hasAnyProductiveMove() {
-    const emptyCols = tab.filter(col => col.length === 0).length;
-
-    // 1. Check every card in Stock + Waste (since 1-card draw can cycle through all of them)
     const deckPool = [...stock, ...waste];
     for (const c of deckPool) {
       if (canGoToFoundation(c)) return true;
@@ -211,16 +249,13 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       }
     }
 
-    // 2. Check every Tableau column's leaf card and face-up runs
     for (let cIdx = 0; cIdx < tab.length; cIdx++) {
       const col = tab[cIdx];
       if (!col.length) continue;
 
-      // Leaf card -> Foundation
       const leaf = col[col.length - 1];
       if (canGoToFoundation(leaf)) return true;
 
-      // Face-up runs -> Another Tableau column
       for (let i = 0; i < col.length; i++) {
         if (!col[i].up) continue;
         const lead = col[i];
@@ -231,24 +266,18 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
           if (tIdx === cIdx) continue;
           const targetCol = tab[tIdx];
           if (!canGoToTableau(lead, targetCol)) continue;
-
-          // Ignore pointless King shuffles between empty columns
           if (targetCol.length === 0 && freesColumn) continue;
-
-          // Productive if it uncovers a face-down card, opens an empty column, or shifts the top-of-run card to a new parent
           if (uncoversFaceDown || freesColumn || targetCol.length > 0) return true;
         }
       }
     }
 
-    // 3. Check if pulling a top Foundation card back down enables a tableau move
     for (let fIdx = 0; fIdx < 4; fIdx++) {
       const pile = found[fIdx];
       if (!pile.length) continue;
       const topF = pile[pile.length - 1];
       for (const col of tab) {
         if (canGoToTableau(topF, col)) {
-          // Only counts if another card can actually stack onto topF once brought down
           const neededRank = topF.r - 1;
           if (neededRank >= 1) {
             const hasFollower = deckPool.some(c => c.r === neededRank && isRed(c.s) !== isRed(topF.s)) ||
@@ -310,6 +339,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       const dstEl = topEl.children[3 + fIdx];
 
       const commit = () => {
+        saveSnapshot();
         if (from === 'waste') waste.pop();
         else { tab[cIdx].pop(); flipTop(tab[cIdx]); }
         pile.push(card);
@@ -334,6 +364,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       const nextCard = stock[stock.length - 1];
       tone(420, 0.045, 0.03);
       animateCardFlight(stockSlot, wasteSlot, nextCard, true, () => {
+        saveSnapshot();
         const c = stock.pop();
         c.up = true;
         waste.push(c);
@@ -347,6 +378,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       const topWaste = waste[waste.length - 1];
       tone(320, 0.06, 0.035);
       animateCardFlight(wasteSlot, stockSlot, { ...topWaste, up: false }, false, () => {
+        saveSnapshot();
         stock = waste.reverse().map(c => ({ ...c, up: false }));
         waste = [];
         moves++;
@@ -441,6 +473,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
           if (moving && moving.length === 1) {
             const card = moving[0];
             if (card.s === SUITS[fIdx] && card.r === pile.length + 1) {
+              saveSnapshot();
               removeSelectedCards();
               pile.push(card);
               sel = null; moves++; movesEl.textContent = moves; tone(740, 0.07, 0.045);
@@ -469,6 +502,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
         if (!sel || col.length || isAnimating) return;
         const moving = getSelectedCards();
         if (moving && moving[0].r === 13) {
+          saveSnapshot();
           removeSelectedCards();
           col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035);
           render();
@@ -499,6 +533,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
               const target = col[col.length - 1];
               const moving = getSelectedCards();
               if (moving && isRed(moving[0].s) !== isRed(target.s) && moving[0].r === target.r - 1) {
+                saveSnapshot();
                 removeSelectedCards();
                 col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035);
                 render();
@@ -519,6 +554,15 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     });
   }
 
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoMove();
+    }
+  });
+
+  undoBtn.addEventListener('click', undoMove);
+  stuckUndoBtn.addEventListener('click', undoMove);
   document.getElementById('new-deal').addEventListener('click', deal);
   document.getElementById('win-new').addEventListener('click', deal);
   document.getElementById('stuck-new').addEventListener('click', deal);
