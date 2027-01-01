@@ -53,7 +53,7 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
   <footer class="hint">Arrow Keys, WASD, or Swipe to steer</footer>
 <script>
 (() => {
-  const N = 17, SZ = 480 / N, STEP_MS = 105, BEST_KEY = 'htmlhub_snake_best_v1';
+  const N = 17, SZ = 480 / N, STEP_MS = 125, BEST_KEY = 'htmlhub_snake_best_v1';
   const cv = document.getElementById('cv'), c = cv.getContext('2d');
   const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
   let snake, prevSnake, dir, turnQueue, food, particles = [], score, best = Number(localStorage.getItem(BEST_KEY) || 0);
@@ -89,12 +89,7 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
   function queueDir(d) {
     const opp = { up: 'down', down: 'up', left: 'right', right: 'left' };
     const last = turnQueue.length ? turnQueue[turnQueue.length - 1] : dir;
-    if (!d || d === opp[last] || d === last || turnQueue.length >= 4) return;
-    turnQueue.push(d);
-    if (alive && turnQueue.length === 1 && acc >= STEP_MS * 0.45) {
-      acc = 0;
-      tick();
-    }
+    if (d && d !== opp[last] && d !== last && turnQueue.length < 3) turnQueue.push(d);
   }
 
   function tick() {
@@ -157,46 +152,26 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     c.beginPath(); c.ellipse(cx + 6.5, cy - r * 1.08, 6, 3.2, -0.35, 0, Math.PI * 2); c.fill();
   }
 
-  function buildSpine(alpha, now) {
-    const t = alive ? alpha : 1;
-    const raw = [];
-    for (let i = 0; i < snake.length; i++) {
-      const cur = snake[i], prev = prevSnake[i] || cur;
-      const px = (prev.x + (cur.x - prev.x) * t + 0.5) * SZ;
-      const py = (prev.y + (cur.y - prev.y) * t + 0.5) * SZ;
-      raw.push({ x: px, y: py });
-      // Insert stationary corner anchor so 90-degree bends hug the grid center cleanly
-      if (i < snake.length - 1) {
-        const nxtCur = snake[i + 1];
-        if (nxtCur.x !== cur.x || nxtCur.y !== cur.y) {
-          raw.push({ x: (cur.x + 0.5) * SZ, y: (cur.y + 0.5) * SZ });
-        }
-      }
-    }
-
-    // Add subtle organic wave to middle segments
-    return raw.map((pt, idx) => {
-      if (idx === 0 || idx >= raw.length - 2 || !alive) return pt;
-      const a = raw[idx - 1], b = raw[idx + 1];
-      const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
-      const taper = Math.sin((idx / raw.length) * Math.PI);
-      const wave = Math.sin(now * 0.014 - idx * 0.95) * 1.8 * taper;
-      return { x: pt.x + Math.cos(ang) * wave, y: pt.y + Math.sin(ang) * wave };
-    });
-  }
-
   function drawSnake(alpha, now) {
-    const pts = buildSpine(alpha, now);
-    const head = pts[0], neck = pts[1] || head;
-    const angle = Math.atan2(head.y - neck.y, head.x - neck.x);
+    const t = alive ? alpha : 1;
+    const pts = snake.map((cur, i) => {
+      const prev = prevSnake[i] || cur;
+      return {
+        x: (prev.x + (cur.x - prev.x) * t + 0.5) * SZ,
+        y: (prev.y + (cur.y - prev.y) * t + 0.5) * SZ
+      };
+    });
+
+    const head = pts[0];
+    const dirVec = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+    const angle = Math.atan2(dirVec[1], dirVec[0]);
     const distToApple = Math.hypot(head.x - (food.x + 0.5) * SZ, head.y - (food.y + 0.5) * SZ);
 
     // Forked flicking tongue when near apple
     if (alive && distToApple < SZ * 4.2) {
       const flick = Math.sin(now * 0.038) * 4;
-      const baseLen = SZ * 0.48;
-      const tx = head.x + Math.cos(angle) * baseLen;
-      const ty = head.y + Math.sin(angle) * baseLen;
+      const tx = head.x + Math.cos(angle) * (SZ * 0.44);
+      const ty = head.y + Math.sin(angle) * (SZ * 0.44);
       const tipX = tx + Math.cos(angle) * (10 + flick);
       const tipY = ty + Math.sin(angle) * (10 + flick);
       c.strokeStyle = '#ff4d6d'; c.lineWidth = 2.4; c.lineCap = 'round';
@@ -213,38 +188,29 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     for (let i = pts.length - 1; i >= 1; i--) {
       const ratio = 1 - i / (pts.length + 0.8);
       c.strokeStyle = 'rgba(0,0,0,0.28)';
-      c.lineWidth = SZ * (0.22 + 0.56 * Math.pow(ratio, 0.78));
+      c.lineWidth = SZ * (0.24 + 0.52 * Math.pow(ratio, 0.78));
       c.beginPath(); c.moveTo(pts[i].x, pts[i].y + 3.5); c.lineTo(pts[i - 1].x, pts[i - 1].y + 3.5); c.stroke();
     }
 
-    // 2. Dark navy outer outline for crisp silhouette
+    // 2. Crisp dark blue outer border
     for (let i = pts.length - 1; i >= 1; i--) {
       const ratio = 1 - i / (pts.length + 0.8);
-      const bulge = eatPop > 0 && i <= 2 ? 1 + eatPop * 0.14 : 1;
+      const bulge = eatPop > 0 && i === 1 ? 1 + eatPop * 0.14 : 1;
       c.strokeStyle = '#155e8a';
-      c.lineWidth = SZ * (0.24 + 0.58 * Math.pow(ratio, 0.78)) * bulge;
+      c.lineWidth = SZ * (0.26 + 0.54 * Math.pow(ratio, 0.78)) * bulge;
       c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i - 1].x, pts[i - 1].y); c.stroke();
     }
 
-    // 3. Vibrant Google-Blue main body with alternating dorsal bands
+    // 3. Google-Blue main body with subtle alternating bands
     for (let i = pts.length - 1; i >= 1; i--) {
       const ratio = 1 - i / (pts.length + 0.8);
-      const bulge = eatPop > 0 && i <= 2 ? 1 + eatPop * 0.14 : 1;
-      const w = SZ * (0.18 + 0.50 * Math.pow(ratio, 0.78)) * bulge;
+      const bulge = eatPop > 0 && i === 1 ? 1 + eatPop * 0.14 : 1;
       c.strokeStyle = i % 2 === 0 ? '#4e9af1' : '#3b82f6';
-      c.lineWidth = w;
+      c.lineWidth = SZ * (0.20 + 0.46 * Math.pow(ratio, 0.78)) * bulge;
       c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i - 1].x, pts[i - 1].y); c.stroke();
     }
 
-    // 4. Glossy dorsal highlight strip along the spine
-    for (let i = pts.length - 2; i >= 1; i--) {
-      const ratio = 1 - i / (pts.length + 1.2);
-      c.strokeStyle = 'rgba(186, 230, 253, 0.34)';
-      c.lineWidth = SZ * (0.06 + 0.16 * ratio);
-      c.beginPath(); c.moveTo(pts[i].x, pts[i].y - 1.5); c.lineTo(pts[i - 1].x, pts[i - 1].y - 1.5); c.stroke();
-    }
-
-    // 5. Sculpted head (slightly wider cheek oval + rounded snout)
+    // 4. Sculpted rounded head
     const headScale = 1 + eatPop * 0.12;
     c.save();
     c.translate(head.x, head.y);
@@ -252,28 +218,27 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     c.scale(headScale, headScale);
 
     c.fillStyle = '#155e8a';
-    c.beginPath(); c.ellipse(2, 0, SZ * 0.47, SZ * 0.42, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(2, 0, SZ * 0.45, SZ * 0.40, 0, 0, Math.PI * 2); c.fill();
 
-    const hGrad = c.createRadialGradient(-2, -3, 2, 1, 0, SZ * 0.45);
+    const hGrad = c.createRadialGradient(-2, -3, 2, 1, 0, SZ * 0.43);
     hGrad.addColorStop(0, '#7dd3fc');
     hGrad.addColorStop(0.55, '#4e9af1');
     hGrad.addColorStop(1, '#2563eb');
     c.fillStyle = hGrad;
-    c.beginPath(); c.ellipse(2, 0, SZ * 0.43, SZ * 0.38, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(2, 0, SZ * 0.41, SZ * 0.36, 0, 0, Math.PI * 2); c.fill();
 
-    // Cute nostrils near snout tip
     c.fillStyle = '#1e3a8a';
-    c.beginPath(); c.arc(SZ * 0.31, -SZ * 0.11, 1.6, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(SZ * 0.31, SZ * 0.11, 1.6, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(SZ * 0.29, -SZ * 0.10, 1.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(SZ * 0.29, SZ * 0.10, 1.5, 0, Math.PI * 2); c.fill();
     c.restore();
 
-    // 6. Big expressive Google Snake eyes tracking the apple
+    // 5. Big Google Snake eyes tracking the apple
     const lookAngle = Math.atan2((food.y + 0.5) * SZ - head.y, (food.x + 0.5) * SZ - head.x);
     const perp = angle + Math.PI / 2;
-    const eyeR = SZ * 0.175 * headScale;
+    const eyeR = SZ * 0.17 * headScale;
     for (const side of [-1, 1]) {
-      const ex = head.x + Math.cos(angle) * (SZ * 0.08) + Math.cos(perp) * (SZ * 0.23 * side);
-      const ey = head.y + Math.sin(angle) * (SZ * 0.08) + Math.sin(perp) * (SZ * 0.23 * side);
+      const ex = head.x + Math.cos(angle) * (SZ * 0.08) + Math.cos(perp) * (SZ * 0.22 * side);
+      const ey = head.y + Math.sin(angle) * (SZ * 0.08) + Math.sin(perp) * (SZ * 0.22 * side);
 
       c.fillStyle = '#2563eb';
       c.beginPath(); c.arc(ex, ey, eyeR * 1.24, 0, Math.PI * 2); c.fill();
@@ -290,7 +255,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
         c.fillStyle = '#ffffff';
         c.beginPath(); c.arc(px - eyeR * 0.16, py - eyeR * 0.16, eyeR * 0.2, 0, Math.PI * 2); c.fill();
       } else {
-        // Dizzy X eyes on game over
         c.strokeStyle = '#0f172a'; c.lineWidth = 2;
         c.beginPath();
         c.moveTo(ex - 3, ey - 3); c.lineTo(ex + 3, ey + 3);
@@ -319,7 +283,6 @@ canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; wi
     drawApple(now);
     drawSnake(Math.min(1, acc / STEP_MS), now);
 
-    // Apple crunch burst particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * (dt / 1000);
