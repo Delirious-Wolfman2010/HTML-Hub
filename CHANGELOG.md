@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Changed
+- **readme**: Restore full GitHub Pages (#inkbound) and Releases URLs (`863beba`)
 ### Added
 - **hub**: Upgrade generic HTML Hub UI, deploy full hub to Pages, and restructure README (`f559f53`)
 ### Changed
