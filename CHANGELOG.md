@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **solitaire**: Render 3D stacked card deck and add card draw, flip, recycle, and foundation animations (`4e076af`)
+### Added
 - **sudoku**: Add live stopwatch timer in top bar (`cd3044d`)
 ### Added
 - **sudoku**: Add Write vs Notes pencil-mark toggle with 3x3 candidate grid and auto-cleanup (`1298e74`)
