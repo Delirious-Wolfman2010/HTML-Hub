@@ -9,6 +9,16 @@ const { InkboundSim, WORLD, planSegment, mutateActions, stripIdleFrames } = requ
 const OUT_FILE = __dirname + "/../replay_100%.js";
 const ANY_FILE = __dirname + "/../replay_any.js";
 const CACHE_FILE = __dirname + "/init_cache_100.json";
+if (isMainThread) {
+    const args = process.argv.slice(2);
+    if (args.includes("--clear-cache") || args.includes("--fresh")) {
+        if (fs.existsSync(CACHE_FILE)) { fs.unlinkSync(CACHE_FILE); console.log("[100% Trainer] Cleared init_cache_100.json"); }
+    }
+    if (args.includes("--fresh")) {
+        if (fs.existsSync(OUT_FILE)) { fs.unlinkSync(OUT_FILE); console.log("[100% Trainer] Cleared replay_100%.js for fresh route build"); }
+    }
+    if (args.includes("--clear-only")) process.exit(0);
+}
 const NUM_WORKERS = Math.min(8, Math.max(2, os.cpus().length));
 const BASE_SNAP = new InkboundSim().cloneState();
 
@@ -171,36 +181,67 @@ function scriptedLeg(startSnap, goal) {
             }
         } else if (mode === "dieBlot") {
             if (f === 0) {
-                const probe = new InkboundSim();
-                probe.restoreState(startSnap);
-                const toShrine = planSegment(probe.cloneState(), {
-                    tx: 240, ty: 430, budget: 600, allowDeath: false,
-                    check: s => Math.abs(s.player.x - 240) < 25 && s.player.grounded
-                }, 2000, null, 2);
-                const s0 = toShrine ? toShrine.snap : probe.cloneState();
-                const hop = planSegment(s0, {
-                    tx: 1650, ty: 415, budget: 900, allowDeath: false,
-                    check: s => s.player.x >= 1520 && s.player.grounded
-                }, 4000, null, 4);
-                sim._blotHopActs = hop ? hop.acts : [2];
+                if (Array.isArray(goal._cachedHopActs) && goal._cachedHopActs.length > 10) {
+                    sim._blotHopActs = goal._cachedHopActs.slice();
+                } else {
+                    const shrineProbe = new InkboundSim();
+                    shrineProbe.restoreState(startSnap);
+                    shrineProbe.saveData.activeShrine = 0;
+                    shrineProbe.player.x = 240;
+                    shrineProbe.player.y = 439;
+                    shrineProbe.player.vx = 0;
+                    shrineProbe.player.vy = 0;
+                    shrineProbe.player.grounded = true;
+                    shrineProbe.player.gliding = false;
+                    shrineProbe.player.slamming = false;
+                    shrineProbe.player.dashTimer = 0;
+                    for (let settle = 0; settle < 5; settle++) shrineProbe.step(0);
+                    let hop = null;
+                    for (let attempt = 0; attempt < 6 && !hop; attempt++) {
+                        hop = planSegment(shrineProbe.cloneState(), {
+                            tx: 1650, ty: 415, budget: 1500, allowDeath: false,
+                            check: s => s.player.x >= 1520 && s.player.grounded
+                        }, 8000, null, 4);
+                    }
+                    sim._blotHopActs = hop ? hop.acts : [];
+                }
                 sim._blotHopIdx = sim._blotHopActs.length;
+                sim._blotNeedsHop = false;
             }
             const blot = sim.enemies[0];
             if ((!blot || !blot.alive) && sim.saveData.kills < 25) {
                 sim._blotHopIdx = 0;
+                sim._blotNeedsHop = true;
                 mask = sim.prevRespawnHeld ? 0 : 32;
-            } else if (p.x < 1480 && sim._blotHopIdx < sim._blotHopActs.length) {
-                mask = sim._blotHopActs[sim._blotHopIdx++];
+            } else if (sim._blotNeedsHop && p.x < 1480) {
+                if (sim._blotHopIdx < sim._blotHopActs.length) {
+                    mask = sim._blotHopActs[sim._blotHopIdx++];
+                } else {
+                    mask = 2;
+                    if (p.grounded && (p.x > 660 && p.x < 780 || p.x > 1180 && p.x < 1310)) mask |= 4;
+                    else if (!p.grounded && p.vy > 0.5 && p.y < 430) mask |= (!p.gliding && sim.prevJumpHeld) ? 0 : 4;
+                    if (p.dashCooldown <= 0 && !p.grounded) mask |= 8;
+                }
             } else if (sim.saveData.kills < 25) {
+                sim._blotNeedsHop = false;
                 const dx = (blot ? blot.x : 1780) - p.x;
                 mask = Math.abs(dx) > 8 ? (dx < 0 ? 1 : 2) : 0;
                 if (p.grounded && Math.abs(dx) < 120) mask |= 4;
                 else if (!p.grounded && p.vy < 0 && !p.gliding) mask |= 4;
                 if (!p.grounded && blot && Math.abs(dx) < 36 && p.y < blot.y - 10) mask |= 16;
             } else if (blot && blot.alive) {
-                mask = p.grounded ? (blot.x < p.x ? 1 : 2) : 0;
+                sim._blotNeedsHop = false;
+                const dx = blot.x - p.x;
+                if (!p.grounded) {
+                    // steer clear of blot's head while airborne so we land beside it instead of stomping it
+                    mask = dx >= 0 ? 1 : 2;
+                } else {
+                    mask = dx < 0 ? 1 : 2;
+                    if (Math.abs(dx) > 45 && p.dashCooldown <= 0) mask |= 8;
+                }
             } else {
                 sim._blotHopIdx = 0;
+                sim._blotNeedsHop = true;
                 mask = sim.prevRespawnHeld ? 0 : 32;
             }
         } else if (mode === "boatWest") {
@@ -436,6 +477,9 @@ function raceInitSegment(snap, gIdx, reqId) {
         let reqId = 1;
         for (let gi = startIdx; gi < GOALS.length; gi++) {
             const g = GOALS[gi];
+            if (g.name === "25 Kills + Die to Blot" && Array.isArray(sim._shrine0ToBlotActs)) {
+                g._cachedHopActs = sim._shrine0ToBlotActs;
+            }
             let seg = g.scripted ? scriptedLeg(sim.cloneState(), g) : null;
             for (let round = 0; round < 5 && !seg; round++) {
                 seg = await raceInitSegment(sim.cloneState(), gi, reqId++);
@@ -444,6 +488,12 @@ function raceInitSegment(snap, gIdx, reqId) {
                 console.error("Initial 100% solve failed at", g.name, "pos:", Math.round(sim.player.x), Math.round(sim.player.y), "shrine:", sim.saveData.activeShrine, "deadBy:", sim.saveData.killedBy, "kills:", sim.saveData.kills);
                 for (const w of workers) w.terminate();
                 process.exit(1);
+            }
+            if (g.name === "Light Shrine 0") {
+                sim._shrine0Snap = JSON.parse(JSON.stringify(seg.snap));
+            }
+            if (g.name === "Reach East Meadow Blot") {
+                sim._shrine0ToBlotActs = seg.acts.slice();
             }
             sim.restoreState(seg.snap);
             acts.push(...seg.acts);

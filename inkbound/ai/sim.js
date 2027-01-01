@@ -90,8 +90,7 @@ function createFullGameContext() {
         console,
         // lock Math.random() so particle/enemy behavior never drifts between replays
         Math: Object.create(Math, { random: { value: () => 0.99 } }),
-        Date: Object.assign(function(...a) { return a.length ? new Date(...a) : new Date(1700000000000 + Math.floor(__simFrame * (1000 / 60))); }, { now: () => 1700000000000 + Math.floor(__simFrame * (1000 / 60)), UTC: Date.UTC, parse: Date.parse }),
-        Date,
+        Date: Object.assign(function(...a) { return a.length ? new Date(...a) : new Date(1700000000000 + Math.floor(sandbox.__simFrame * (1000 / 60))); }, { now: () => 1700000000000 + Math.floor(sandbox.__simFrame * (1000 / 60)), UTC: Date.UTC, parse: Date.parse }),
         performance: { now: () => Date.now() },
         Array,
         Object,
@@ -157,6 +156,7 @@ function createFullGameContext() {
             vm.runInContext(code, sandbox, { filename: file });
         }
     }
+    sandbox.__simFrame = 0;
     sandbox.__loadedFiles = scriptFiles;
     sandbox.__keyListeners = keyListeners;
 
@@ -188,7 +188,7 @@ function createFullGameContext() {
                     boss: { ...boss },
                     rematchCooldown,
                     konamiIdx,
-                    __simFrame,
+                    __simFrame: globalThis.__simFrame,
                     showCredits,
                     isPlaying
                 };
@@ -217,7 +217,7 @@ function createFullGameContext() {
                 boss = { ...s.boss };
                 rematchCooldown = s.rematchCooldown;
                 konamiIdx = s.konamiIdx || 0;
-                __simFrame = s.__simFrame || 0;
+                globalThis.__simFrame = s.__simFrame || 0;
                 showCredits = s.showCredits;
                 isPlaying = s.isPlaying;
             },
@@ -242,7 +242,7 @@ function createFullGameContext() {
                 boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
                 rematchCooldown = 0;
                 konamiIdx = 0;
-                __simFrame = 0;
+                globalThis.__simFrame = 0;
                 showCredits = false;
                 isPlaying = true;
                 particles.length = 0;

@@ -8,6 +8,16 @@ const { InkboundSim, WORLD, planSegment, mutateActions, stripIdleFrames } = requ
 
 const OUT_FILE = __dirname + "/../replay_any.js";
 const CACHE_FILE = __dirname + "/init_cache_any.json";
+if (isMainThread) {
+    const args = process.argv.slice(2);
+    if (args.includes("--clear-cache") || args.includes("--fresh")) {
+        if (fs.existsSync(CACHE_FILE)) { fs.unlinkSync(CACHE_FILE); console.log("[Any% Trainer] Cleared init_cache_any.json"); }
+    }
+    if (args.includes("--fresh")) {
+        if (fs.existsSync(OUT_FILE)) { fs.unlinkSync(OUT_FILE); console.log("[Any% Trainer] Cleared replay_any.js for fresh route build"); }
+    }
+    if (args.includes("--clear-only")) process.exit(0);
+}
 const NUM_WORKERS = Math.min(8, Math.max(2, os.cpus().length));
 
 function sealGoal(id, extra = {}) {

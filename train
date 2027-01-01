@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -e
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+AI_DIR="$ROOT_DIR/inkbound/ai"
+BIN="$AI_DIR/trainer_cpp"
+
+build_cpp() {
+  if [ ! -x "$BIN" ] || [ "$AI_DIR/trainer.cpp" -nt "$BIN" ] || [ "$AI_DIR/inkbound_sim.hpp" -nt "$BIN" ]; then
+    echo "[Inkbound C++17] Compiling native speedrun engine (-O3 -march=native)..."
+    clang++ -O3 -std=c++17 -march=native -pthread "$AI_DIR/trainer.cpp" -o "$BIN"
+  fi
+}
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+  any)
+    build_cpp
+    exec "$BIN" --any --ai-dir "$AI_DIR" "$@"
+    ;;
+  100)
+    build_cpp
+    exec "$BIN" --100 --ai-dir "$AI_DIR" "$@"
+    ;;
+  fresh-any)
+    build_cpp
+    rm -f "$AI_DIR/../replay_any.js" "$AI_DIR/init_cache_any.json"
+    exec "$BIN" --any --fresh --ai-dir "$AI_DIR" "$@"
+    ;;
+  fresh-100)
+    build_cpp
+    rm -f "$AI_DIR/../replay_100%.js" "$AI_DIR/init_cache_100.json"
+    exec "$BIN" --100 --fresh --ai-dir "$AI_DIR" "$@"
+    ;;
+  build)
+    clang++ -O3 -std=c++17 -march=native -pthread "$AI_DIR/trainer.cpp" -o "$BIN"
+    echo "[Inkbound C++17] Built $BIN"
+    ;;
+  clear|clear-cache)
+    rm -f "$AI_DIR/init_cache_any.json" "$AI_DIR/init_cache_100.json"
+    echo "[Inkbound Trainer] Cleared init caches."
+    ;;
+  *)
+    echo "Inkbound Native C++17 TAS Speedrun Engine"
+    echo "Usage:"
+    echo "  ./train any          Optimize Any% (20 Seals + Shogun) on 8 native threads"
+    echo "  ./train 100          Build & optimize 100% (20 Seals + 20 Achievements) on 8 native threads"
+    echo "  ./train fresh-any    Rebuild Any% from scratch and optimize continuously"
+    echo "  ./train fresh-100    Rebuild 100% from scratch and optimize continuously"
+    echo "  ./train build        Force recompile inkbound/ai/trainer_cpp"
+    ;;
+esac
