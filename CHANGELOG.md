@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Added
+- **hub**: Auto-sync PROJECTS strictly from folders containing .html files (`4b48346`)
 ### Fixed
 - **hub**: Apply formatPillName to rendered project pill text (`1a9e641`)
 ### Added
