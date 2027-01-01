@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Memory Tiles — HTML Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="nav-btn" data-nav href="../index.html">← HTML Hub</a>
+    <div class="stats">
+      <div class="pill">Matches<span id="matches-val">0 / 8</span></div>
+      <div class="pill">Moves<span id="moves-val">0</span></div>
+      <div class="pill">Time<span id="time-val">0:00</span></div>
+      <div class="pill best">Best<span id="best-val">—</span></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="size-tabs">
+      <button class="tab-btn" data-nav data-size="easy" type="button">4×3 · Easy</button>
+      <button class="tab-btn active" data-nav data-size="classic" type="button">4×4 · Classic</button>
+      <button class="tab-btn" data-nav data-size="hard" type="button">6×4 · Hard</button>
+    </div>
+
+    <div class="board classic" id="board" aria-label="Memory Match Grid"></div>
+
+    <div class="btn-row">
+      <button class="act-btn primary" data-nav id="new-game-btn" type="button">New Shuffle</button>
+    </div>
+  </main>
+
+  <footer class="hint">Click or tap any two tiles to find matching pairs · Arrow Keys + Space</footer>
+
+  <div class="modal-backdrop" id="win-modal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-badge" id="modal-badge">BOARD CLEARED</div>
+      <h2 class="modal-title">All Pairs Matched!</h2>
+      <p class="modal-sub" id="modal-sub">Completed in 14 moves · 0:28</p>
+      <div class="btn-row">
+        <button class="act-btn primary" data-nav id="play-again-btn" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+<script src="game.js"></script>
+</body>
+</html>
