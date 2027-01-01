@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Fixed
+- **hub**: Apply formatPillName to rendered project pill text (`1a9e641`)
 ### Added
 - **hub**: Format camelCase folder names into space-separated lowercase pill labels (`3aea192`)
 ### Added
