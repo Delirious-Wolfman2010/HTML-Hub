@@ -16,6 +16,8 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 .pill span { color: #3fb950; margin-left: 4px; }
 .act-btn { padding: 7px 15px; border-radius: 999px; border: 1px solid #2ea043; background: #238636; color: #fff; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
 .act-btn:hover { background: #2ea043; }
+.sec-btn { padding: 7px 15px; border-radius: 999px; border: 1px solid #30363d; background: #161b22; color: #c9d1d9; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+.sec-btn:hover { border-color: #8b949e; color: #fff; }
 .board { width: 100%; max-width: 720px; flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 10px; }
 .top-row, .tab-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(5px, 1.4vw, 10px); }
 .slot { aspect-ratio: 5 / 7; border-radius: 9px; border: 1.5px dashed rgba(255,255,255,0.18); background: rgba(0,0,0,0.22); position: relative; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.28); font-size: 1.2rem; cursor: pointer; user-select: none; }
@@ -51,9 +53,12 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 .fly-card { position: fixed; margin: 0; pointer-events: none; z-index: 9999; border-radius: 9px; will-change: transform; }
 
 .hint { font-size: 0.76rem; color: #8b949e; text-align: center; }
-.win-banner { position: fixed; inset: 0; background: rgba(7,14,11,0.82); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 100; }
-.win-banner.show { display: flex; }
-.win-banner h2 { font-size: 2rem; color: #3fb950; }
+.overlay-banner { position: fixed; inset: 0; background: rgba(7,14,11,0.84); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 100; padding: 20px; text-align: center; }
+.overlay-banner.show { display: flex; }
+.overlay-banner h2 { font-size: 2rem; color: #3fb950; }
+.overlay-banner.stuck h2 { color: #f85149; }
+.overlay-banner p { color: #c9d1d9; font-size: 0.92rem; max-width: 340px; }
+.overlay-actions { display: flex; gap: 10px; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -69,12 +74,25 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     <div class="tab-row" id="tab-row"></div>
   </main>
   <footer class="hint">Tap Aces & next suit cards to auto-sort · Tap any card (including foundations) to select and move anywhere valid</footer>
-  <div class="win-banner" id="win"><h2>You Won!</h2><button class="act-btn" id="win-new" type="button">Play Again</button></div>
+  <div class="overlay-banner" id="win">
+    <h2>You Won!</h2>
+    <p id="win-sub">All 52 cards sorted into their foundations.</p>
+    <button class="act-btn" id="win-new" type="button">Play Again</button>
+  </div>
+  <div class="overlay-banner stuck" id="stuck">
+    <h2>No More Moves</h2>
+    <p>Every remaining card in the deck and board is blocked—no legal plays left.</p>
+    <div class="overlay-actions">
+      <button class="act-btn" id="stuck-new" type="button">New Deal</button>
+      <button class="sec-btn" id="stuck-dismiss" type="button">Inspect Board</button>
+    </div>
+  </div>
 <script>
 (() => {
   const SUITS = ['♠', '♥', '♦', '♣'], RANKS = [null,'A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-  const topEl = document.getElementById('top-row'), tabEl = document.getElementById('tab-row'), movesEl = document.getElementById('moves'), winEl = document.getElementById('win');
-  let stock, waste, found, tab, sel = null, moves = 0, ctx = null, isAnimating = false, animateWastePop = false;
+  const topEl = document.getElementById('top-row'), tabEl = document.getElementById('tab-row'), movesEl = document.getElementById('moves');
+  const winEl = document.getElementById('win'), winSubEl = document.getElementById('win-sub'), stuckEl = document.getElementById('stuck');
+  let stock, waste, found, tab, sel = null, moves = 0, ctx = null, isAnimating = false, animateWastePop = false, stuckDismissed = false;
 
   function tone(f, d = 0.05, v = 0.035) {
     try {
@@ -98,9 +116,12 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       col[col.length - 1].up = true;
       return col;
     });
-    stock = deck; waste = []; found = [[], [], [], []]; sel = null; moves = 0; isAnimating = false; animateWastePop = false;
-    movesEl.textContent = 0; winEl.classList.remove('show');
+    stock = deck; waste = []; found = [[], [], [], []]; sel = null; moves = 0; isAnimating = false; animateWastePop = false; stuckDismissed = false;
+    movesEl.textContent = 0;
+    winEl.classList.remove('show');
+    stuckEl.classList.remove('show');
     render();
+    evaluateBoardState();
   }
 
   function cardEl(c, selected = false) {
@@ -166,6 +187,95 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     if (col.length && !col[col.length - 1].up) col[col.length - 1].up = true;
   }
 
+  function canGoToFoundation(card) {
+    const fIdx = SUITS.indexOf(card.s);
+    return card.r === found[fIdx].length + 1;
+  }
+
+  function canGoToTableau(card, targetCol) {
+    if (targetCol.length === 0) return card.r === 13;
+    const top = targetCol[targetCol.length - 1];
+    return top.up && isRed(card.s) !== isRed(top.s) && card.r === top.r - 1;
+  }
+
+  // Checks if ANY productive move exists across the entire reachable game state (including cycling stock/waste)
+  function hasAnyProductiveMove() {
+    const emptyCols = tab.filter(col => col.length === 0).length;
+
+    // 1. Check every card in Stock + Waste (since 1-card draw can cycle through all of them)
+    const deckPool = [...stock, ...waste];
+    for (const c of deckPool) {
+      if (canGoToFoundation(c)) return true;
+      for (const col of tab) {
+        if (canGoToTableau(c, col)) return true;
+      }
+    }
+
+    // 2. Check every Tableau column's leaf card and face-up runs
+    for (let cIdx = 0; cIdx < tab.length; cIdx++) {
+      const col = tab[cIdx];
+      if (!col.length) continue;
+
+      // Leaf card -> Foundation
+      const leaf = col[col.length - 1];
+      if (canGoToFoundation(leaf)) return true;
+
+      // Face-up runs -> Another Tableau column
+      for (let i = 0; i < col.length; i++) {
+        if (!col[i].up) continue;
+        const lead = col[i];
+        const uncoversFaceDown = i > 0 && !col[i - 1].up;
+        const freesColumn = i === 0;
+
+        for (let tIdx = 0; tIdx < tab.length; tIdx++) {
+          if (tIdx === cIdx) continue;
+          const targetCol = tab[tIdx];
+          if (!canGoToTableau(lead, targetCol)) continue;
+
+          // Ignore pointless King shuffles between empty columns
+          if (targetCol.length === 0 && freesColumn) continue;
+
+          // Productive if it uncovers a face-down card, opens an empty column, or shifts the top-of-run card to a new parent
+          if (uncoversFaceDown || freesColumn || targetCol.length > 0) return true;
+        }
+      }
+    }
+
+    // 3. Check if pulling a top Foundation card back down enables a tableau move
+    for (let fIdx = 0; fIdx < 4; fIdx++) {
+      const pile = found[fIdx];
+      if (!pile.length) continue;
+      const topF = pile[pile.length - 1];
+      for (const col of tab) {
+        if (canGoToTableau(topF, col)) {
+          // Only counts if another card can actually stack onto topF once brought down
+          const neededRank = topF.r - 1;
+          if (neededRank >= 1) {
+            const hasFollower = deckPool.some(c => c.r === neededRank && isRed(c.s) !== isRed(topF.s)) ||
+              tab.some(c2 => c2.some((c, idx) => c.up && c.r === neededRank && isRed(c.s) !== isRed(topF.s) && (idx === 0 || !c2[idx - 1].up)));
+            if (hasFollower) return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function evaluateBoardState() {
+    if (found.every(f => f.length === 13)) {
+      winSubEl.textContent = `Completed in ${moves} moves!`;
+      winEl.classList.add('show');
+      stuckEl.classList.remove('show');
+      tone(880, 0.2, 0.06);
+      return;
+    }
+    if (!stuckDismissed && !hasAnyProductiveMove()) {
+      stuckEl.classList.add('show');
+      tone(180, 0.24, 0.055);
+    }
+  }
+
   function getSelectedCards() {
     if (!sel) return null;
     if (sel.from === 'waste') return waste.length ? [waste[waste.length - 1]] : null;
@@ -204,17 +314,14 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
         else { tab[cIdx].pop(); flipTop(tab[cIdx]); }
         pile.push(card);
         sel = null; moves++; movesEl.textContent = moves; tone(740, 0.07, 0.045);
-        render(); checkWin();
+        render();
+        evaluateBoardState();
       };
 
       animateCardFlight(srcEl, dstEl, card, false, commit);
       return true;
     }
     return false;
-  }
-
-  function checkWin() {
-    if (found.every(f => f.length === 13)) { winEl.classList.add('show'); tone(880, 0.2, 0.06); }
   }
 
   function drawFromStock() {
@@ -234,6 +341,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
         movesEl.textContent = moves;
         animateWastePop = true;
         render();
+        evaluateBoardState();
       });
     } else if (waste.length) {
       const topWaste = waste[waste.length - 1];
@@ -244,6 +352,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
         moves++;
         movesEl.textContent = moves;
         render();
+        evaluateBoardState();
       });
     }
   }
@@ -299,7 +408,6 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       el.addEventListener('click', e => {
         e.stopPropagation();
         if (isAnimating) return;
-        // Automatically send Ace or next valid suit card to foundation when clicked!
         if (!sel && autoFoundation('waste')) return;
         sel = sel?.from === 'waste' ? null : { from: 'waste' };
         render();
@@ -311,7 +419,7 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
     // 3. Spacer
     const spacer = document.createElement('div'); topEl.appendChild(spacer);
 
-    // 4. Foundations (Cards can auto-enter on click AND be selected to pull back out!)
+    // 4. Foundations
     found.forEach((pile, fIdx) => {
       const fSlot = document.createElement('div'); fSlot.className = 'slot'; fSlot.textContent = SUITS[fIdx];
       if (pile.length) {
@@ -322,14 +430,12 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
       fSlot.addEventListener('click', () => {
         if (isAnimating) return;
 
-        // Toggle deselect if clicking the already-selected foundation card
         if (sel?.from === 'found' && sel.fIdx === fIdx) {
           sel = null;
           render();
           return;
         }
 
-        // If another card is currently selected, try placing it onto this foundation
         if (sel) {
           const moving = getSelectedCards();
           if (moving && moving.length === 1) {
@@ -338,13 +444,13 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
               removeSelectedCards();
               pile.push(card);
               sel = null; moves++; movesEl.textContent = moves; tone(740, 0.07, 0.045);
-              render(); checkWin();
+              render();
+              evaluateBoardState();
               return;
             }
           }
         }
 
-        // Otherwise, select the top card of this foundation so it can be moved out anywhere valid!
         if (pile.length) {
           sel = { from: 'found', fIdx };
           tone(480, 0.04, 0.03);
@@ -364,7 +470,9 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
         const moving = getSelectedCards();
         if (moving && moving[0].r === 13) {
           removeSelectedCards();
-          col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035); render();
+          col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035);
+          render();
+          evaluateBoardState();
         }
       });
       colEl.appendChild(base);
@@ -381,28 +489,26 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
             e.stopPropagation();
             if (isAnimating) return;
 
-            // Deselect if clicking the exact selected card
             if (sel?.from === 'tab' && sel.cIdx === cIdx && sel.cardIdx === cardIdx) {
               sel = null;
               render();
               return;
             }
 
-            // If another card/stack (including from a foundation) is selected, try stacking onto this card
             if (sel) {
               const target = col[col.length - 1];
               const moving = getSelectedCards();
               if (moving && isRed(moving[0].s) !== isRed(target.s) && moving[0].r === target.r - 1) {
                 removeSelectedCards();
-                col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035); render();
+                col.push(...moving); sel = null; moves++; movesEl.textContent = moves; tone(520, 0.05, 0.035);
+                render();
+                evaluateBoardState();
                 return;
               }
             }
 
-            // If it's a leaf card eligible for its foundation (Ace or next in suit sequence), auto-send it!
             if (autoFoundation('tab', cIdx, cardIdx)) return;
 
-            // Otherwise select this card/stack
             sel = { from: 'tab', cIdx, cardIdx };
             render();
           });
@@ -415,6 +521,11 @@ body { background: radial-gradient(circle at 50% 10%, #143624 0%, #0b1912 65%, #
 
   document.getElementById('new-deal').addEventListener('click', deal);
   document.getElementById('win-new').addEventListener('click', deal);
+  document.getElementById('stuck-new').addEventListener('click', deal);
+  document.getElementById('stuck-dismiss').addEventListener('click', () => {
+    stuckDismissed = true;
+    stuckEl.classList.remove('show');
+  });
   deal();
 })();
 </script>
