@@ -16,17 +16,18 @@ body { background: radial-gradient(circle at 50% 12%, #172338 0%, #0d1117 60%, #
 .pill span { color: #3fb950; margin-left: 5px; }
 .pill.best span { color: #f2cc60; }
 .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-canvas { background: #0d1117; border: 1px solid #30363d; border-radius: 16px; width: min(88vw, 380px); height: min(88vw, 380px); box-shadow: 0 18px 42px rgba(0,0,0,0.55); touch-action: none; }
+canvas { background: #162218; border: 4px solid #2b442e; border-radius: 18px; width: min(88vw, 400px); height: min(88vw, 400px); box-shadow: 0 18px 42px rgba(0,0,0,0.6); touch-action: none; }
 .dpad { display: none; grid-template-columns: repeat(3, 52px); gap: 6px; }
 .dpad button { height: 48px; border-radius: 12px; border: 1px solid #30363d; background: #161b22; color: #f0f6fc; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
 .dpad button:active { background: #238636; }
 .act-btn { padding: 9px 22px; border-radius: 999px; border: 1px solid #2ea043; background: #238636; color: #fff; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.act-btn:hover { background: #2ea043; }
 .hint { font-size: 0.78rem; color: #6e7681; text-align: center; }
 @media (pointer: coarse), (max-width: 640px) { .dpad { display: grid; } .hint { display: none; } }
 @media (max-height: 500px) and (orientation: landscape) {
   body { padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)); gap: 4px; }
   .stage { flex-direction: row; gap: 18px; }
-  canvas { width: min(68dvh, 270px); height: min(68dvh, 270px); }
+  canvas { width: min(70dvh, 280px); height: min(70dvh, 280px); }
   .hint { display: none; }
 }
 </style>
@@ -35,34 +36,35 @@ canvas { background: #0d1117; border: 1px solid #30363d; border-radius: 16px; wi
   <header class="topbar">
     <a class="nav-btn" href="../index.html">← HTML Hub</a>
     <div class="stats">
-      <div class="pill">Score<span id="score">0</span></div>
-      <div class="pill best">Best<span id="best">0</span></div>
+      <div class="pill">🍎<span id="score">0</span></div>
+      <div class="pill best">🏆<span id="best">0</span></div>
     </div>
   </header>
   <main class="stage">
-    <canvas id="cv" width="400" height="400"></canvas>
+    <canvas id="cv" width="480" height="480"></canvas>
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
       <div class="dpad">
         <div></div><button data-dir="up" type="button">▲</button><div></div>
         <button data-dir="left" type="button">◀</button><button data-dir="down" type="button">▼</button><button data-dir="right" type="button">▶</button>
       </div>
-      <button class="act-btn" id="restart" type="button">Restart</button>
+      <button class="act-btn" id="restart" type="button">Play Again</button>
     </div>
   </main>
   <footer class="hint">Arrow Keys, WASD, or Swipe to steer</footer>
 <script>
 (() => {
-  const N = 20, SZ = 400 / N, BEST_KEY = 'htmlhub_snake_best_v1';
+  const N = 17, SZ = 480 / N, STEP_MS = 115, BEST_KEY = 'htmlhub_snake_best_v1';
   const cv = document.getElementById('cv'), c = cv.getContext('2d');
   const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
-  let snake, dir, nextDir, food, score, best = Number(localStorage.getItem(BEST_KEY) || 0), alive, loop, ctx = null;
+  let snake, prevSnake, dir, turnQueue, food, score, best = Number(localStorage.getItem(BEST_KEY) || 0);
+  let alive, lastTime = 0, acc = 0, eatPop = 0, ctx = null;
 
-  function tone(f, d = 0.06, v = 0.045) {
+  function tone(f, d = 0.06, v = 0.045, type = 'sine') {
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === 'suspended') ctx.resume();
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
+      o.type = type; o.frequency.value = f;
       g.gain.setValueAtTime(v, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d);
       o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d);
     } catch {}
@@ -75,77 +77,203 @@ canvas { background: #0d1117; border: 1px solid #30363d; border-radius: 16px; wi
     }
   }
 
-  function setDir(d) {
+  function queueDir(d) {
     const opp = { up: 'down', down: 'up', left: 'right', right: 'left' };
-    if (d && d !== opp[dir]) nextDir = d;
+    const last = turnQueue.length ? turnQueue[turnQueue.length - 1] : dir;
+    if (d && d !== opp[last] && d !== last && turnQueue.length < 2) turnQueue.push(d);
   }
 
-  function step() {
+  function tick() {
     if (!alive) return;
-    dir = nextDir;
+    prevSnake = snake.map(s => ({ ...s }));
+    if (turnQueue.length) dir = turnQueue.shift();
+
     const head = { ...snake[0] };
-    if (dir === 'up') head.y--; if (dir === 'down') head.y++;
-    if (dir === 'left') head.x--; if (dir === 'right') head.x++;
-    if (head.x < 0 || head.x >= N || head.y < 0 || head.y >= N || snake.some(s => s.x === head.x && s.y === head.y)) {
-      alive = false; tone(150, 0.25, 0.07); draw(); return;
+    if (dir === 'up') head.y--;
+    if (dir === 'down') head.y++;
+    if (dir === 'left') head.x--;
+    if (dir === 'right') head.x++;
+
+    const ate = head.x === food.x && head.y === food.y;
+    const bodyToCheck = ate ? snake : snake.slice(0, -1);
+    if (head.x < 0 || head.x >= N || head.y < 0 || head.y >= N || bodyToCheck.some(s => s.x === head.x && s.y === head.y)) {
+      alive = false;
+      tone(155, 0.28, 0.07, 'triangle');
+      return;
     }
+
     snake.unshift(head);
-    if (head.x === food.x && head.y === food.y) {
-      score += 10; tone(620, 0.08, 0.05);
+    if (ate) {
+      score += 1;
+      eatPop = 1;
+      prevSnake.push({ ...prevSnake[prevSnake.length - 1] });
+      tone(587.33, 0.07, 0.05);
+      setTimeout(() => tone(880, 0.09, 0.045), 45);
       if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); }
       spawnFood();
-    } else snake.pop();
-    scoreEl.textContent = score; bestEl.textContent = best;
-    draw();
+    } else {
+      snake.pop();
+    }
+    scoreEl.textContent = score;
+    bestEl.textContent = best;
   }
 
-  function draw() {
-    c.fillStyle = '#0d1117'; c.fillRect(0, 0, 400, 400);
-    c.strokeStyle = 'rgba(48,54,61,0.35)';
-    for (let i = 1; i < N; i++) {
-      c.beginPath(); c.moveTo(i * SZ, 0); c.lineTo(i * SZ, 400); c.stroke();
-      c.beginPath(); c.moveTo(0, i * SZ); c.lineTo(400, i * SZ); c.stroke();
-    }
-    c.fillStyle = '#f85149';
-    c.beginPath(); c.arc(food.x * SZ + SZ / 2, food.y * SZ + SZ / 2, SZ * 0.38, 0, Math.PI * 2); c.fill();
-    snake.forEach((s, i) => {
-      c.fillStyle = i === 0 ? '#56d364' : '#2ea043';
-      c.beginPath(); c.roundRect(s.x * SZ + 1.5, s.y * SZ + 1.5, SZ - 3, SZ - 3, 5); c.fill();
+  function drawApple(now) {
+    const pulse = 1 + Math.sin(now * 0.006) * 0.06;
+    const cx = (food.x + 0.5) * SZ, cy = (food.y + 0.54) * SZ, r = SZ * 0.37 * pulse;
+
+    c.fillStyle = 'rgba(0,0,0,0.28)';
+    c.beginPath(); c.ellipse(cx, (food.y + 0.86) * SZ, r * 0.85, r * 0.28, 0, 0, Math.PI * 2); c.fill();
+
+    const grad = c.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+    grad.addColorStop(0, '#ff6b6b');
+    grad.addColorStop(0.65, '#e63946');
+    grad.addColorStop(1, '#9e1925');
+    c.fillStyle = grad;
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    c.beginPath(); c.ellipse(cx - r * 0.34, cy - r * 0.3, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2); c.fill();
+
+    c.strokeStyle = '#6b4423'; c.lineWidth = 2.6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx, cy - r * 0.85); c.quadraticCurveTo(cx + 2, cy - r * 1.28, cx + 5, cy - r * 1.32); c.stroke();
+
+    c.fillStyle = '#4ade80';
+    c.beginPath(); c.ellipse(cx + 6, cy - r * 1.08, 5.5, 3, -0.35, 0, Math.PI * 2); c.fill();
+  }
+
+  function drawSnake(alpha, now) {
+    const pts = snake.map((cur, i) => {
+      const prev = prevSnake[i] || cur;
+      const t = alive ? alpha : 1;
+      return {
+        x: (prev.x + (cur.x - prev.x) * t + 0.5) * SZ,
+        y: (prev.y + (cur.y - prev.y) * t + 0.5) * SZ
+      };
     });
-    if (!alive) {
-      c.fillStyle = 'rgba(5,9,13,0.72)'; c.fillRect(0, 0, 400, 400);
-      c.fillStyle = '#f85149'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center';
-      c.fillText('Game Over', 200, 190);
-      c.fillStyle = '#c9d1d9'; c.font = '16px sans-serif';
-      c.fillText(`Final Score: ${score}`, 200, 222);
+
+    const head = pts[0], next = pts[1] || head;
+    const angle = Math.atan2(head.y - next.y, head.x - next.x);
+    const distToApple = Math.hypot(head.x - (food.x + 0.5) * SZ, head.y - (food.y + 0.5) * SZ);
+
+    if (alive && distToApple < SZ * 3.4) {
+      const flick = Math.sin(now * 0.035) * 3.5;
+      const tx = head.x + Math.cos(angle) * (SZ * 0.44);
+      const ty = head.y + Math.sin(angle) * (SZ * 0.44);
+      const tipX = tx + Math.cos(angle) * (10 + flick);
+      const tipY = ty + Math.sin(angle) * (10 + flick);
+      c.strokeStyle = '#ff4d6d'; c.lineWidth = 2.2; c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(tx, ty); c.lineTo(tipX, tipY);
+      c.moveTo(tipX, tipY); c.lineTo(tipX + Math.cos(angle + 0.55) * 5, tipY + Math.sin(angle + 0.55) * 5);
+      c.moveTo(tipX, tipY); c.lineTo(tipX + Math.cos(angle - 0.55) * 5, tipY + Math.sin(angle - 0.55) * 5);
+      c.stroke();
     }
+
+    // Soft ground shadow under snake
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let i = pts.length - 1; i >= 1; i--) {
+      const ratio = 1 - i / (pts.length + 1.4);
+      c.strokeStyle = 'rgba(0,0,0,0.22)';
+      c.lineWidth = SZ * (0.34 + 0.44 * ratio);
+      c.beginPath(); c.moveTo(pts[i].x, pts[i].y + 3); c.lineTo(pts[i - 1].x, pts[i - 1].y + 3); c.stroke();
+    }
+
+    // Continuous tapered Google-style blue-teal/emerald body
+    for (let i = pts.length - 1; i >= 1; i--) {
+      const ratio = 1 - i / (pts.length + 1.3);
+      const bulge = eatPop > 0 && i === 1 ? 1 + eatPop * 0.16 : 1;
+      const w = SZ * (0.32 + 0.45 * ratio) * bulge;
+      const g = Math.round(165 + 45 * ratio);
+      const b = Math.round(245 - 35 * (1 - ratio));
+      c.strokeStyle = `rgb(56, ${g}, ${b})`;
+      c.lineWidth = w;
+      c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i - 1].x, pts[i - 1].y); c.stroke();
+    }
+
+    // Rounded head
+    const headR = SZ * 0.41 * (1 + eatPop * 0.12);
+    c.fillStyle = '#38bdf8';
+    c.beginPath(); c.arc(head.x, head.y, headR, 0, Math.PI * 2); c.fill();
+
+    // Expressive eyes looking toward the apple
+    const lookAngle = Math.atan2((food.y + 0.5) * SZ - head.y, (food.x + 0.5) * SZ - head.x);
+    const perp = angle + Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const ex = head.x + Math.cos(angle) * (headR * 0.28) + Math.cos(perp) * (headR * 0.52 * side);
+      const ey = head.y + Math.sin(angle) * (headR * 0.28) + Math.sin(perp) * (headR * 0.52 * side);
+
+      c.fillStyle = '#38bdf8';
+      c.beginPath(); c.arc(ex, ey, headR * 0.44, 0, Math.PI * 2); c.fill();
+
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(ex, ey, headR * 0.34, 0, Math.PI * 2); c.fill();
+
+      c.fillStyle = '#0f172a';
+      const px = ex + Math.cos(lookAngle) * (headR * 0.13);
+      const py = ey + Math.sin(lookAngle) * (headR * 0.13);
+      c.beginPath(); c.arc(px, py, headR * 0.18, 0, Math.PI * 2); c.fill();
+    }
+  }
+
+  function render(now) {
+    const dt = now - lastTime;
+    lastTime = now;
+    if (alive) {
+      acc += Math.min(dt, 100);
+      while (acc >= STEP_MS) { acc -= STEP_MS; tick(); if (!alive) break; }
+    }
+    eatPop = Math.max(0, eatPop - dt * 0.005);
+
+    // Classic Google Snake checkerboard tiles
+    for (let r = 0; r < N; r++) {
+      for (let col = 0; col < N; col++) {
+        c.fillStyle = (r + col) % 2 === 0 ? '#1b2b1e' : '#162419';
+        c.fillRect(col * SZ, r * SZ, SZ + 0.5, SZ + 0.5);
+      }
+    }
+
+    drawApple(now);
+    drawSnake(Math.min(1, acc / STEP_MS), now);
+
+    if (!alive) {
+      c.fillStyle = 'rgba(7, 11, 16, 0.72)';
+      c.fillRect(0, 0, 480, 480);
+      c.fillStyle = '#f85149'; c.font = '800 34px sans-serif'; c.textAlign = 'center';
+      c.fillText('Game Over', 240, 224);
+      c.fillStyle = '#e6edf3'; c.font = '600 18px sans-serif';
+      c.fillText(`Apples Eaten: ${score}`, 240, 260);
+    }
+
+    requestAnimationFrame(render);
   }
 
   function init() {
-    clearInterval(loop);
-    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-    dir = nextDir = 'right'; score = 0; alive = true;
+    snake = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }];
+    prevSnake = snake.map(s => ({ ...s }));
+    dir = 'right'; turnQueue = []; score = 0; alive = true; acc = 0; eatPop = 0;
     scoreEl.textContent = 0; bestEl.textContent = best;
-    spawnFood(); draw();
-    loop = setInterval(step, 115);
+    spawnFood();
   }
 
   document.addEventListener('keydown', e => {
     const m = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
-    if (m[e.key]) { e.preventDefault(); setDir(m[e.key]); }
+    if (m[e.key]) { e.preventDefault(); queueDir(m[e.key]); }
+    else if (e.key === ' ' && !alive) { e.preventDefault(); init(); }
   });
-  document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => setDir(b.dataset.dir)));
+  document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => queueDir(b.dataset.dir)));
 
   let sx = 0, sy = 0;
   cv.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   cv.addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
-    setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    queueDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
   }, { passive: true });
 
   document.getElementById('restart').addEventListener('click', init);
   init();
+  requestAnimationFrame(t => { lastTime = t; render(t); });
 })();
 </script>
 </body>
