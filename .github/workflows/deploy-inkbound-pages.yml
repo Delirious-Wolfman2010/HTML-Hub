@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'inkbound/**'
       - 'blackjack/**'
+      - 'memoryTiles/**'
       - '.github/workflows/deploy-inkbound-pages.yml'
   workflow_run:
     workflows:
