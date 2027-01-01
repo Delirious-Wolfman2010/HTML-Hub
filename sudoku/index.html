@@ -8,12 +8,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 html, body { max-width: 100%; overflow-x: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body { background: radial-gradient(circle at 50% 12%, #172338 0%, #0d1117 60%, #080b10 100%); color: #e6edf3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-.topbar { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.topbar { width: 100%; max-width: 600px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .nav-btn { padding: 7px 14px; border-radius: 999px; background: rgba(22,27,34,0.88); color: #c9d1d9; text-decoration: none; font-size: 0.86rem; font-weight: 500; border: 1px solid #30363d; }
 .nav-btn:hover { border-color: #58a6ff; color: #fff; }
-.pills { display: flex; gap: 6px; align-items: center; }
-.pill { padding: 6px 12px; border-radius: 999px; background: rgba(13,17,23,0.82); border: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pill { padding: 6px 11px; border-radius: 999px; background: rgba(13,17,23,0.82); border: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pill span { color: #f85149; margin-left: 4px; }
+.pill.time span { color: #58a6ff; }
 .pill.win span { color: #3fb950; }
 select { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; }
@@ -58,6 +59,7 @@ select { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-
     <a class="nav-btn" href="../index.html">← HTML Hub</a>
     <div class="pills">
       <select id="diff"><option value="34">Easy</option><option value="44" selected>Medium</option><option value="52">Hard</option></select>
+      <div class="pill time">⏱<span id="timer">00:00</span></div>
       <div class="pill">Mistakes<span id="mistakes">0/3</span></div>
       <div class="pill win">Solved<span id="wins">0</span></div>
     </div>
@@ -77,9 +79,30 @@ select { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-
 (() => {
   const WINS_KEY = 'htmlhub_sudoku_wins_v1';
   const boardEl = document.getElementById('board'), padEl = document.getElementById('pad');
-  const mistakesEl = document.getElementById('mistakes'), winsEl = document.getElementById('wins'), diffEl = document.getElementById('diff');
+  const timerEl = document.getElementById('timer'), mistakesEl = document.getElementById('mistakes'), winsEl = document.getElementById('wins'), diffEl = document.getElementById('diff');
   const writeBtn = document.getElementById('mode-write'), notesBtn = document.getElementById('mode-notes');
   let sol, puzzle, cur, notes, sel = 0, mistakes = 0, wins = Number(localStorage.getItem(WINS_KEY) || 0), done = false, noteMode = false, ctx = null;
+  let elapsedSec = 0, timerId = null;
+
+  function formatTime(sec) {
+    const mins = Math.floor(sec / 60);
+    const secs = sec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function startStopwatch() {
+    clearInterval(timerId);
+    elapsedSec = 0;
+    timerEl.textContent = '00:00';
+    timerId = setInterval(() => {
+      if (done) {
+        clearInterval(timerId);
+        return;
+      }
+      elapsedSec++;
+      timerEl.textContent = formatTime(elapsedSec);
+    }, 1000);
+  }
 
   function tone(f, d = 0.06, v = 0.04) {
     try {
@@ -137,6 +160,7 @@ select { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-
     notes = Array.from({ length: 81 }, () => new Set());
     mistakes = 0; done = false; sel = cur.indexOf(0); if (sel < 0) sel = 0;
     mistakesEl.textContent = '0/3'; winsEl.textContent = wins;
+    startStopwatch();
     render();
   }
 
@@ -164,12 +188,18 @@ select { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-
       clearPeerNotes(sel, n);
       tone(587.33, 0.06, 0.04);
       if (cur.every((v, i) => v === sol[i])) {
-        done = true; wins++; localStorage.setItem(WINS_KEY, wins); winsEl.textContent = wins;
+        done = true;
+        clearInterval(timerId);
+        wins++; localStorage.setItem(WINS_KEY, wins); winsEl.textContent = wins;
         tone(880, 0.14, 0.05);
       }
     } else {
       mistakes++; mistakesEl.textContent = `${mistakes}/3`; tone(165, 0.18, 0.06);
-      if (mistakes >= 3) { done = true; mistakesEl.textContent = '3/3 — Failed'; }
+      if (mistakes >= 3) {
+        done = true;
+        clearInterval(timerId);
+        mistakesEl.textContent = '3/3 — Failed';
+      }
     }
     render();
   }
