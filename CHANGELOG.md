@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Changed
+- **ai**: Remove obsolete JS prototype trainers (`53225d3`)
+### Changed
 - **readme**: Restore full GitHub Pages (#inkbound) and Releases URLs (`863beba`)
 ### Added
 - **hub**: Upgrade generic HTML Hub UI, deploy full hub to Pages, and restructure README (`f559f53`)
