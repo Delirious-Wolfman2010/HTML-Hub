@@ -2,74 +2,58 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>HTML Scripts</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>HTML Hub</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
-            background-color: #0d1117;
-            color: #e6edf3;
-            min-height: 100dvh;
-            width: 100%;
-            overflow-x: hidden;
-            touch-action: manipulation;
-            -webkit-text-size-adjust: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
+            background: radial-gradient(circle at 50% 0%, #161f2e 0%, #0d1117 60%);
+            color: #e6edf3; min-height: 100dvh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 48px 20px;
         }
-        h1 {
-            font-size: 2rem;
-            font-weight: 600;
-            margin-bottom: 32px;
-            color: #f0f6fc;
-            letter-spacing: -0.5px;
+        header { text-align: center; margin-bottom: 28px; }
+        .badge {
+            display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em;
+            text-transform: uppercase; color: #58a6ff; background: rgba(88, 166, 255, 0.12);
+            border: 1px solid rgba(88, 166, 255, 0.28); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
         }
-        .bubble-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 16px;
-            max-width: 850px;
+        h1 { font-size: 2.25rem; font-weight: 700; color: #f0f6fc; letter-spacing: -0.6px; }
+        .sub { color: #8b949e; font-size: 0.95rem; margin-top: 6px; }
+        .search-wrap { width: 100%; max-width: 420px; margin-bottom: 28px; position: relative; }
+        .search-wrap input {
+            width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid #30363d;
+            background: rgba(22, 27, 34, 0.85); color: #f0f6fc; font-size: 0.95rem; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
+        .search-wrap input:focus { border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15); }
+        .bubble-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 860px; }
         .bubble {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px 32px;
-            background: #161b22;
-            color: #58a6ff;
-            text-decoration: none;
-            font-size: 1.1rem;
-            font-weight: 500;
-            border-radius: 999px;
-            border: 1px solid #30363d;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px;
+            background: rgba(22, 27, 34, 0.9); color: #e6edf3; text-decoration: none;
+            font-size: 1.05rem; font-weight: 500; border-radius: 999px; border: 1px solid #30363d;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
             transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .bubble:hover {
-            transform: translateY(-3px) scale(1.03);
-            background: #1f242c;
-            border-color: #58a6ff;
-            color: #ffffff;
-            box-shadow: 0 8px 20px rgba(88, 166, 255, 0.2);
+        .bubble .dot { width: 8px; height: 8px; border-radius: 50%; background: #58a6ff; box-shadow: 0 0 8px #58a6ff; }
+        .bubble:hover, .bubble.highlighted {
+            transform: translateY(-3px) scale(1.03); background: #1f2631; border-color: #58a6ff;
+            color: #ffffff; box-shadow: 0 10px 26px rgba(88, 166, 255, 0.28);
         }
-        .bubble:active {
-            transform: translateY(0) scale(0.98);
-        }
+        .bubble:active { transform: translateY(0) scale(0.98); }
+        footer { margin-top: 40px; font-size: 0.8rem; color: #6e7681; }
     </style>
 </head>
 <body>
-    <h1>HTML Scripts</h1>
+    <header>
+        <div class="badge" id="count-badge">0 Projects</div>
+        <h1>HTML Hub</h1>
+        <p class="sub">Zero-dependency browser projects &amp; experiments</p>
+    </header>
+    <div class="search-wrap" id="search-box" style="display:none;">
+        <input id="filter" type="search" placeholder="Filter projects... (press /)" autocomplete="off">
+    </div>
     <div class="bubble-container" id="hub"></div>
+    <footer id="footer-copy"></footer>
 
     <script>
         const PROJECTS = [
@@ -77,17 +61,46 @@
         ];
 
         const hub = document.getElementById('hub');
-        if (PROJECTS.length === 0) {
-            hub.innerHTML = '<p style="color: #8b949e;">No projects found yet.</p>';
-        } else {
-            PROJECTS.forEach(proj => {
-                const bubble = document.createElement('a');
-                bubble.className = 'bubble';
-                bubble.href = proj.path;
-                bubble.textContent = proj.name;
-                hub.appendChild(bubble);
+        const filter = document.getElementById('filter');
+        const badge = document.getElementById('count-badge');
+        document.getElementById('footer-copy').textContent = `© ${new Date().getFullYear()} StriderTheLiar`;
+        badge.textContent = `${PROJECTS.length} ${PROJECTS.length === 1 ? 'Project' : 'Projects'}`;
+        if (PROJECTS.length > 1) document.getElementById('search-box').style.display = 'block';
+
+        function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+        function render(query = '') {
+            const q = query.trim().toLowerCase();
+            const targetHash = decodeURIComponent(location.hash.replace(/^#/, '')).toLowerCase();
+            const matches = PROJECTS.filter(p => p.name.toLowerCase().includes(q));
+            hub.innerHTML = '';
+            if (!matches.length) {
+                hub.innerHTML = '<p style="color:#8b949e;">No matching projects.</p>';
+                return;
+            }
+            matches.forEach(proj => {
+                const slug = slugify(proj.name);
+                const a = document.createElement('a');
+                a.className = 'bubble' + (targetHash && targetHash === slug ? ' highlighted' : '');
+                a.id = slug;
+                a.href = proj.path;
+                a.innerHTML = `<span class="dot"></span><span>${proj.name}</span>`;
+                hub.appendChild(a);
             });
+            if (targetHash) {
+                const el = document.getElementById(targetHash);
+                if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+            }
         }
+
+        filter.addEventListener('input', () => render(filter.value));
+        window.addEventListener('hashchange', () => render(filter.value));
+        document.addEventListener('keydown', e => {
+            if (e.key === '/' && document.activeElement !== filter && PROJECTS.length > 1) {
+                e.preventDefault(); filter.focus();
+            }
+        });
+        render();
     </script>
 </body>
 </html>

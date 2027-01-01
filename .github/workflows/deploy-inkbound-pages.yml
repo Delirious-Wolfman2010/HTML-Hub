@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - 'index.html'
       - 'inkbound/**'
       - '.github/workflows/deploy-inkbound-pages.yml'
   workflow_run:
@@ -36,13 +37,20 @@ jobs:
         with:
           ref: main
 
+      - name: Stage full HTML Hub site
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='.vscode' --exclude='_site' \
+            --exclude='README.md' --exclude='CHANGELOG.md' --exclude='LICENSE' --exclude='train' \
+            --exclude='inkbound/ai' --exclude='inkbound/tas_preview.html' ./ _site/
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload only inkbound/ artifact
+      - name: Upload HTML Hub artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'inkbound'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         id: deployment

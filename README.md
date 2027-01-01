@@ -1,4 +1,15 @@
-# HTML Hub — Browser Game Collection
+# HTML Hub
+
+A lightweight, zero-dependency launcher for pure HTML5, CSS, and JavaScript browser projects. No build tools or servers required—just drop your project folder in, add its `{ name, path }` entry to `PROJECTS` in `index.html`, and launch it from a single clean hub.
+
+### Quick Start
+1. **Run Locally**: Download **`HTML-Hub.zip`** from **[Releases](https://github.com)** (`DOWNLOAD HERE`), extract it, and open **`index.html`** in any modern browser.
+2. **Browse Online**: Visit the live **[HTML Hub on GitHub Pages](https://github.io)** to test the hub launcher and explore hosted showcase projects.
+3. **Add Your Own Project**: Create a subfolder (e.g., `my-game/index.html`) and append `{ name: "my-game", path: "my-game/index.html" }` to `PROJECTS` inside `index.html`.
+
+---
+
+# INKBOUND
 
 **Jump to Language / Elegir idioma / Sprache wählen / Taal kiezen / Escolher idioma / Choisir la langue / Selezione lingua / Dil seçin / Выбрать язык / 언어 선택 / 言語を選択 / 选择语言:**
 
@@ -27,7 +38,7 @@
 * **World**: 6 interconnected regions, 20 hidden Gold Seals (including the Sunken Catacombs & High Pagoda Sky-Gauntlet), 3 ancient origami movement scrolls (Glide, Slam, Gale-Dash), and an Ink Shogun boss battle.
 * **Features**: Custom procedural Web Audio soundtrack, rebindable controls, 20 achievements (including 8 secret achievements), full localization across **12 languages**, mobile touch controls, first-time browser-fingerprinted 4-act lore cutscene & tutorial, and deduplicated speedrun leaderboard.
 
-[↑ Back to Top](#html-hub--browser-game-collection)
+[↑ Back to Top](#inkbound)
 
 ---
 
@@ -46,7 +57,7 @@
 * **Mundo**: 6 regiones interconectadas, 20 Sellos de Oro ocultos, 3 pergaminos ancestrales (Planeador, Golpe al Suelo, Impulso Origami) y batalla contra el Shogún de Tinta.
 * **Características**: Banda sonora procedural con Web Audio, controles reasignables, 20 logros (incluidos 8 secretos) localización completa en **12 idiomas**, controles táctiles móviles.
 
-[↑ Volver arriba](#html-hub--browser-game-collection)
+[↑ Volver arriba](#inkbound)
 
 ---
 
@@ -65,7 +76,7 @@
 * **Welt**: 6 verbundene Regionen, 20 versteckte Goldsiegel, 3 uralte Schriftrollen (Gleitflug, Sturzstampfer, Origami-Spurt) und der Kampf gegen den Tinten-Shogun.
 * **Funktionen**: Prozeduraler Web-Audio-Soundtrack, frei belegbare Tasten, 20 Erfolge (inkl. 8 geheimer Erfolge) komplette Übersetzung in **12 Sprachen**, Touch-Steuerung für Mobilgeräte.
 
-[↑ Nach oben](#html-hub--browser-game-collection)
+[↑ Nach oben](#inkbound)
 
 ---
 
@@ -84,7 +95,7 @@
 * **Wereld**: 6 verbonden regio’s, 20 verborgen Gouden Zegels, 3 oude vaardigheidsrollen (Zweven, Neerwaartse Klap, Origami-Sprint) en een eindgevecht tegen de Inkt-Shogun.
 * **Kenmerken**: Procedurele Web Audio-soundtrack, aanpasbare toetsen, 20 prestaties (waaronder 8 geheime) volledige ondersteuning voor **12 talen**, mobiele touchbediening.
 
-[↑ Terug naar boven](#html-hub--browser-game-collection)
+[↑ Terug naar boven](#inkbound)
 
 ---
 
@@ -103,7 +114,7 @@
 * **Mundo**: 6 regiões interconectadas, 20 Selos de Ouro escondidos, 3 pergaminhos ancestrais (Planador, Impacto no Chão, Impulso de Origami) e batalha contra o Xogum da Tinta.
 * **Recursos**: Trilha sonora procedural em Web Audio, controles personalizáveis, 20 conquistas (incluindo 8 secretas) tradução completa em **12 idiomas**, controles por toque no celular.
 
-[↑ Voltar ao topo](#html-hub--browser-game-collection)
+[↑ Voltar ao topo](#inkbound)
 
 ---
 
@@ -122,7 +133,7 @@
 * **Monde** : 6 régions interconnectées, 20 Sceaux d’Or cachés, 3 parchemins de techniques anciennes (Planeur, Frappe au Sol, Ruée d’Origami) et un combat final contre le Shogun d’Encre.
 * **Fonctionnalités** : Bande-son procédurale Web Audio, touches personnalisables, 20 succès (dont 8 secrets) traduction intégrale en **12 langues**, commandes tactiles mobiles.
 
-[↑ Retour en haut](#html-hub--browser-game-collection)
+[↑ Retour en haut](#inkbound)
 
 ---
 
@@ -141,7 +152,7 @@
 * **Mondo**: 6 regioni interconnesse, 20 Sigilli d’Oro nascosti, 3 antiche pergamene abilità (Aliante, Schianto, Scatto d’Origami) e lo scontro con lo Shogun d’Inchiostro.
 * **Caratteristiche**: Colonna sonora procedurale Web Audio, comandi personalizzabili, 20 obiettivi (di cui 8 segreti) localizzazione completa in **12 lingue**, comandi touch per dispositivi mobili.
 
-[↑ Torna all’inizio](#html-hub--browser-game-collection)
+[↑ Torna all’inizio](#inkbound)
 
 ---
 
@@ -160,7 +171,7 @@
 * **Dünya**: Birbirine bağlı 6 bölge, 20 gizli Altın Mühür, 3 kadim yetenek parşömeni (Süzülme, Yere Çarpma, Origami Atılımı) ve Mürekkep Şogunu savaşı.
 * **Özellikler**: Prosedürel Web Audio müzikleri, özelleştirilebilir tuş atamaları, 20 başarım (8 gizli başarım dahil) **12 dilde** tam yerelleştirme, mobil dokunmatik kontroller.
 
-[↑ Başa dön](#html-hub--browser-game-collection)
+[↑ Başa dön](#inkbound)
 
 ---
 
@@ -179,7 +190,7 @@
 * **Мир**: 6 взаимосвязанных регионов, 20 спрятанных Золотых Печатей, 3 древних свитка способностей (Планирование, Удар Вниз, Рывок Оригами) и битва с Сёгуном Туши.
 * **Особенности**: Процедурный саундтрек Web Audio, настраиваемое управление, 20 достижений (включая 8 секретных) полный перевод на **12 языков**, сенсорное управление для телефонов.
 
-[↑ Наверх](#html-hub--browser-game-collection)
+[↑ Наверх](#inkbound)
 
 ---
 
@@ -198,7 +209,7 @@
 * **월드**: 서로 연결된 6개 지역, 숨겨진 20개의 황금 인장, 3개의 고대 능력 두루마리(활강, 내려찍기, 종이 질풍 돌진), 먹물 쇼군과의 보스전.
 * **특징**: Web Audio 프로시저럴 사운드트랙, 키 지정 변경, 20개 업적(비밀 업적 8개 포함), **12개 언어** 완벽 지원, 모바일 터치 조작.
 
-[↑ 맨 위로 이동](#html-hub--browser-game-collection)
+[↑ 맨 위로 이동](#inkbound)
 
 ---
 
@@ -217,7 +228,7 @@
 * **ワールド**：つながり合う6つのエリア、隠された20個の金の印章、3つの古代巻物（滑空・急降下・折り紙疾風駆け）、そして墨将軍との決戦。
 * **特徴**：Web Audio による自動生成BGM、キー配置カスタマイズ、20個の実績（うち8個は隠し実績）、全 **12言語** に完全対応、モバイルタッチ操作。
 
-[↑ ページ上部へ戻る](#html-hub--browser-game-collection)
+[↑ ページ上部へ戻る](#inkbound)
 
 ---
 
@@ -236,7 +247,7 @@
 * **世界观**：6 个可互动区域、20 枚隐藏金印章、3 卷古老能力卷轴（滑翔、下砸、疾风冲刺）以及与墨将军的终极对决。
 * **特色**：特制网页音频合成配乐、自定义按键绑定、20 项成就（含 8 项隐藏成就）完整的 **12 种语言** 本地化、移动端触控操作。
 
-[↑ 返回顶部](#html-hub--browser-game-collection)
+[↑ 返回顶部](#inkbound)
 
 ---
 
