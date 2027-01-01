@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Blackjack — HTML Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="nav-btn" data-nav href="../index.html">← HTML Hub</a>
+    <div class="stats">
+      <div class="pill">Bankroll<span id="bank-val">$1,000</span></div>
+      <div class="pill bet">Pot<span id="bet-val">$0</span></div>
+      <button class="nav-btn" data-nav id="reset-btn" type="button">Reset $1k</button>
+    </div>
+  </header>
+
+  <main class="table">
+    <div class="dealer-rack" id="dealer-rack" title="Dealer Chip Bank"></div>
+
+    <div class="shoe-dock" id="shoe-dock">
+      <div class="shoe-card"></div><div class="shoe-card"></div><div class="shoe-card"></div>
+    </div>
+
+    <section class="zone">
+      <div class="zone-label">Dealer <span class="score-tag" id="dealer-score">—</span></div>
+      <div class="cards" id="dealer-cards"></div>
+    </section>
+
+    <div class="mid-felt">
+      <div class="banner" id="banner">Click your chips on the left to place a bet</div>
+      <div class="pot-circle" id="pot-circle" title="Active Bet Pot">
+        <div class="pot-stacks" id="pot-stacks"></div>
+        <span class="pot-tag" id="pot-tag">BET</span>
+      </div>
+    </div>
+
+    <div class="bank-chips-dock" id="bank-chips-dock" title="Click a chip stack to bet"></div>
+
+    <section class="zone">
+      <div class="hands-wrap" id="player-hands"></div>
+      <div class="zone-label">Player <span class="score-tag" id="player-score">—</span></div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="btn-row" id="bet-row">
+      <button class="act-btn" data-nav id="clear-bet-btn" type="button">Return Chips</button>
+      <button class="act-btn primary" data-nav id="deal-btn" type="button">Deal</button>
+    </div>
+    <div class="btn-row" id="play-row" style="display:none;">
+      <button class="act-btn primary" data-nav id="hit-btn" type="button">Hit</button>
+      <button class="act-btn" data-nav id="stand-btn" type="button">Stand</button>
+      <button class="act-btn" data-nav id="double-btn" type="button">Double</button>
+      <button class="act-btn" data-nav id="split-btn" type="button">Split</button>
+    </div>
+    <p class="hint">Click left chips to bet · Click pot to pull back · Arrow Keys + Space</p>
+  </footer>
+
+  <div class="modal-backdrop" id="result-modal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-badge" id="modal-badge">ROUND COMPLETE</div>
+      <h2 class="modal-title" id="modal-title">You Won!</h2>
+      <p class="modal-sub" id="modal-sub">+$25 · Dealer had 18, You had 20</p>
+      <div class="btn-row">
+        <button class="act-btn primary" data-nav id="modal-next-btn" type="button">Next Hand</button>
+      </div>
+    </div>
+  </div>
+<script src="game.js"></script>
+</body>
+</html>
