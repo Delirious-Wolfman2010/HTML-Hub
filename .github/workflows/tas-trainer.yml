@@ -1,0 +1,71 @@
+name: TAS Speedrun Optimizer
+
+on:
+  schedule:
+    # Runs every 6 hours continuously in the cloud
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes_per_category:
+        description: 'Optimization minutes per category (Any% and 100%)'
+        required: false
+        default: '20'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tas-trainer
+  cancel-in-progress: false
+
+jobs:
+  optimize-tas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Compile C++17 TAS Engine
+        run: |
+          g++ -O3 -std=c++17 -pthread inkbound/ai/trainer.cpp -o /tmp/trainer_cpp
+
+      - name: Optimize Any% TAS
+        run: |
+          MINS="${{ github.event.inputs.minutes_per_category || '20' }}"
+          echo "Running Any% optimizer for ${MINS} minutes..."
+          timeout -s INT "${MINS}m" /tmp/trainer_cpp --any --ai-dir inkbound/ai || true
+
+      - name: Optimize 100% TAS
+        run: |
+          MINS="${{ github.event.inputs.minutes_per_category || '20' }}"
+          echo "Running 100% optimizer for ${MINS} minutes..."
+          timeout -s INT "${MINS}m" /tmp/trainer_cpp --100 --ai-dir inkbound/ai || true
+
+      - name: Commit & Push New World Records
+        run: |
+          if git diff --quiet "inkbound/replay_any.js" "inkbound/replay_100%.js"; then
+            echo "No faster TAS records found this cycle."
+            exit 0
+          fi
+
+          ANY_INFO=$(node -e 'const fs=require("fs"); const s=fs.readFileSync("inkbound/replay_any.js","utf8"); const d=JSON.parse(s.replace(/^window\.TAS_BOT_RUN\s*=\s*/,"").replace(/;\s*$/,"")); console.log(`${d.frames}f / ${(d.timeMs/1000).toFixed(3)}s`);')
+          HUNDRED_INFO=$(node -e 'const fs=require("fs"); const s=fs.readFileSync("inkbound/replay_100%.js","utf8"); const d=JSON.parse(s.replace(/^window\.TAS_BOT_RUN\s*=\s*/,"").replace(/;\s*$/,"")); console.log(`${d.frames}f / ${(d.timeMs/1000).toFixed(3)}s`);')
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@github.com"
+          git add -f "inkbound/replay_any.js" "inkbound/replay_100%.js"
+          git commit -m "chore(tas): new cloud record — Any% (${ANY_INFO}), 100% (${HUNDRED_INFO})"
+
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && break
+            sleep 3
+          done
