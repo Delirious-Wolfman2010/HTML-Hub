@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **solitaire**: Add Undo button and Cmd/Ctrl+Z shortcut that reverts state and increments moves (`156461d`)
+### Added
 - **solitaire**: Automatically detect dead-end states with no remaining productive moves (`cec3a1c`)
 ### Added
 - **solitaire**: Auto-send Aces and next suit cards on click while allowing foundation cards to be pulled back out (`78f9163`)
