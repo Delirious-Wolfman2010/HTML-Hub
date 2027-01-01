@@ -111,7 +111,7 @@ function formatPillName(raw) {
                 a.className = 'bubble' + (targetHash && targetHash === slug ? ' highlighted' : '');
                 a.id = slug;
                 a.href = proj.path;
-                a.innerHTML = `<span class="dot"></span><span>${proj.name}</span>`;
+                a.innerHTML = `<span class="dot"></span><span>${formatPillName(proj.name)}</span>`;
                 hub.appendChild(a);
             });
             if (targetHash) {
