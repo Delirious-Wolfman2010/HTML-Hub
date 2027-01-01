@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Changed
+- Ci: add scheduled cloud TAS speedrun optimizer for Any% and 100% (`4f3f840`)
+### Changed
 - Add verified 100% Origami Grand Master TAS replay (14516f / 241.933s, 20/20 seals & achievements) (`6f826cd`)
 ### Fixed
 - **ai**: Trained a little longer, and also fixed the i18n.js to remove the DUEL sections (`7796b24`)
