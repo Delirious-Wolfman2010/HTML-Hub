@@ -240,4 +240,4 @@
 
 ---
 
-© 2026 StriderTheLiar
+© 2027 StriderTheLiar
