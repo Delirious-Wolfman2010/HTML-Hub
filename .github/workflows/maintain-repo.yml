@@ -119,10 +119,46 @@ jobs:
               f.write(changelog)
           PY
 
+      - name: Auto-sync PROJECTS in index.html from folders with .html files
+        run: |
+          python3 - <<'PY'
+          import os, re
+
+          skip = {".git", ".github", ".vscode", "node_modules", "_site"}
+          projects = []
+          for entry in sorted(os.listdir(".")):
+              if entry in skip or entry.startswith(".") or not os.path.isdir(entry):
+                  continue
+              htmls = sorted(
+                  f for f in os.listdir(entry)
+                  if f.lower().endswith(".html") and os.path.isfile(os.path.join(entry, f))
+              )
+              if not htmls:
+                  continue
+              target = "index.html" if "index.html" in htmls else htmls[0]
+              projects.append({"name": entry, "path": f"{entry}/{target}"})
+
+          projects.sort(key=lambda p: (0 if p["name"] == "inkbound" else 1, p["name"].lower()))
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          lines = ["const PROJECTS = ["]
+          for p in projects:
+              lines.append(f'  {{ name: "{p["name"]}", path: "{p["path"]}" }},')
+          lines.append("];")
+          block = "\n".join(lines)
+
+          new_html, count = re.subn(r"const PROJECTS\s*=\s*\[[\s\S]*?\];", block, html, count=1)
+          if count == 1 and new_html != html:
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(new_html)
+          PY
+
       - name: Commit updated files if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@github.com"
-          git add LICENSE README.md CHANGELOG.md .gitignore inkbound/index.html inkbound/i18n.js
+          git add index.html LICENSE README.md CHANGELOG.md .gitignore inkbound/index.html inkbound/i18n.js
           git diff --staged --quiet || git commit -m "docs(changelog): auto-update changelog and copyright year"
           git push
