@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Changed
+- Add Memory Tiles pair-matching game (`18c8ff3`)
+### Changed
 - Add Blackjack mini-game with realistic dealing and chip stacks (`ebf38d1`)
 ### Changed
 - **ai**: Remove obsolete JS prototype trainers (`53225d3`)
