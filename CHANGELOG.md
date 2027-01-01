@@ -2,6 +2,10 @@
 
 All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
+
+## [2027.01.01]
+### Fixed
+- **ai**: Trained a little longer, and also fixed the i18n.js to remove the DUEL sections (`7796b24`)
 ## [2026.12.30]
 ### Changed
 - Ci(changelog): auto-update CHANGELOG.md from commits on push to main (`e10f3d8`)
