@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Fixed
+- **snake**: Restore steady grid movement speed and clean body spline (`9281e6f`)
 ### Added
 - **snake**: Polish Google Snake visuals with corner-preserving spline, slither wave, dorsal bands, nostrils, and apple particles (`ab39377`)
 ### Fixed
