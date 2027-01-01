@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- Add 2048, Snake, Tetris, Sudoku, and Solitaire with full mobile support (`7cca45d`)
+### Added
 - **mobile**: Add portrait and landscape responsive layouts and touch controls (`ba3b6a9`)
 ### Added
 - Add Minesweeper, Web Audio SFX, and refine release notes (`e6fa81d`)
