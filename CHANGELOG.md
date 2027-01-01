@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Added
+- **snake**: Polish Google Snake visuals with corner-preserving spline, slither wave, dorsal bands, nostrils, and apple particles (`ab39377`)
 ### Fixed
 - **snake**: Add 4-input turn buffer and instant early-turn snap for rapid combos (`610d504`)
 ### Added
