@@ -62,7 +62,7 @@ canvas#next { width: 84px; height: 84px; display: block; }
 <script>
 (() => {
   const COLS = 10, ROWS = 20, SZ = 24, BEST_KEY = 'htmlhub_tetris_best_v1';
-  const LOCK_DELAY_MS = 500, MAX_LOCK_MOVES = 15;
+  const LOCK_DELAY_MS = 500, MAX_LOCK_MOVES = 15, DAS_MS = 145, ARR_MS = 38, SOFT_DROP_MS = 42;
   const COLORS = [null, '#38bdf8', '#3b82f6', '#f97316', '#facc15', '#4ade80', '#a855f7', '#f43f5e'];
   const SHAPES = [
     null,
@@ -79,6 +79,10 @@ canvas#next { width: 84px; height: 84px; display: block; }
   const scoreEl = document.getElementById('score'), linesEl = document.getElementById('lines'), bestEl = document.getElementById('best');
   let grid, cur, nextId, score, lines, best = Number(localStorage.getItem(BEST_KEY) || 0), over = false;
   let last = 0, dropAcc = 0, lockAcc = 0, lockMoves = 0, lowestY = 0, ctx = null;
+
+  // Independent held-key state (DAS/ARR) so holding Down + moving Left/Right never locks up
+  const held = { left: false, right: false, down: false };
+  let horizDir = 0, horizDasAcc = 0, horizArrAcc = 0, softAcc = 0;
 
   function tone(f, d = 0.06, v = 0.04) {
     try {
@@ -212,7 +216,6 @@ canvas#next { width: 84px; height: 84px; display: block; }
       cur.m.forEach((row, r) => row.forEach((v, col) => {
         if (v) {
           cell(c, cur.x + col, gy + r, v, SZ, 0.22);
-          // Subtle brightness pulse while grounded during lock delay
           const lockRatio = isGrounded() ? Math.min(1, lockAcc / LOCK_DELAY_MS) : 0;
           cell(c, cur.x + col, cur.y + r, v, SZ, 1 - lockRatio * 0.35);
         }
@@ -225,8 +228,32 @@ canvas#next { width: 84px; height: 84px; display: block; }
   }
 
   function loop(t) {
-    const dt = t - last; last = t;
+    const dt = Math.min(t - last, 100); last = t;
     if (!over) {
+      // Independent horizontal DAS/ARR movement (works seamlessly while holding Down!)
+      if (horizDir !== 0) {
+        horizDasAcc += dt;
+        if (horizDasAcc >= DAS_MS) {
+          horizArrAcc += dt;
+          while (horizArrAcc >= ARR_MS) {
+            horizArrAcc -= ARR_MS;
+            moveX(horizDir);
+          }
+        }
+      }
+
+      // Independent continuous soft-drop while Down is held
+      if (held.down) {
+        softAcc += dt;
+        while (softAcc >= SOFT_DROP_MS) {
+          softAcc -= SOFT_DROP_MS;
+          if (softDrop()) {
+            score += 1;
+            scoreEl.textContent = score;
+          }
+        }
+      }
+
       const speed = Math.max(110, 680 - Math.floor(lines / 10) * 55);
       if (isGrounded()) {
         lockAcc += dt;
@@ -250,18 +277,62 @@ canvas#next { width: 84px; height: 84px; display: block; }
   function init() {
     grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
     score = 0; lines = 0; over = false; dropAcc = 0; lockAcc = 0; lockMoves = 0;
+    held.left = held.right = held.down = false;
+    horizDir = 0; horizDasAcc = 0; horizArrAcc = 0; softAcc = 0;
     scoreEl.textContent = 0; linesEl.textContent = 0; bestEl.textContent = best;
     nextId = 1 + Math.floor(Math.random() * 7);
     spawn();
   }
 
   document.addEventListener('keydown', e => {
-    if (over) { if (e.key === ' ') { e.preventDefault(); init(); } return; }
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveX(-1); }
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveX(1); }
-    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); if (softDrop()) score += 1; scoreEl.textContent = score; }
-    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); rotate(); }
-    else if (e.key === ' ') { e.preventDefault(); hardDrop(); }
+    const k = e.key;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].includes(k)) e.preventDefault();
+    if (e.repeat) return;
+
+    if (over) { if (k === ' ') init(); return; }
+
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      held.left = true;
+      horizDir = -1;
+      horizDasAcc = 0;
+      horizArrAcc = 0;
+      moveX(-1);
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      held.right = true;
+      horizDir = 1;
+      horizDasAcc = 0;
+      horizArrAcc = 0;
+      moveX(1);
+    } else if (k === 'ArrowDown' || k === 's' || k === 'S') {
+      held.down = true;
+      softAcc = 0;
+      if (softDrop()) { score += 1; scoreEl.textContent = score; }
+    } else if (k === 'ArrowUp' || k === 'w' || k === 'W') {
+      rotate();
+    } else if (k === ' ') {
+      hardDrop();
+    }
+  });
+
+  document.addEventListener('keyup', e => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      held.left = false;
+      horizDir = held.right ? 1 : 0;
+      horizDasAcc = 0; horizArrAcc = 0;
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      held.right = false;
+      horizDir = held.left ? -1 : 0;
+      horizDasAcc = 0; horizArrAcc = 0;
+    } else if (k === 'ArrowDown' || k === 's' || k === 'S') {
+      held.down = false;
+      softAcc = 0;
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    held.left = held.right = held.down = false;
+    horizDir = 0;
   });
 
   document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
