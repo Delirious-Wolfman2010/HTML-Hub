@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 ## [2027.01.01]
 ### Added
+- **hub**: Format camelCase folder names into space-separated lowercase pill labels (`3aea192`)
+### Added
 - **solitaire**: Add Undo button and Cmd/Ctrl+Z shortcut that reverts state and increments moves (`156461d`)
 ### Added
 - **solitaire**: Automatically detect dead-end states with no remaining productive moves (`cec3a1c`)
