@@ -1,0 +1,24 @@
+name: TAS Relay
+
+on:
+  workflow_run:
+    workflows:
+      - "TAS Speedrun Optimizer"
+    types:
+      - completed
+
+permissions:
+  actions: write
+
+jobs:
+  retrigger:
+    if: ${{ github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Queue next 24/7 TAS optimization cycle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 15
+          gh workflow run "TAS Speedrun Optimizer" --repo "${{ github.repository }}" --ref main

@@ -2,14 +2,14 @@ name: TAS Speedrun Optimizer
 
 on:
   schedule:
-    # Runs every 6 hours continuously in the cloud
-    - cron: '17 */6 * * *'
+    # Hourly watchdog: auto-restarts the loop if a relay is ever skipped
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       minutes_per_category:
-        description: 'Optimization minutes per category (Any% and 100%)'
+        description: 'Optimization minutes per category (max 150 so total < 6h limit)'
         required: false
-        default: '20'
+        default: '145'
         type: string
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   optimize-tas:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,13 +40,13 @@ jobs:
 
       - name: Optimize Any% TAS
         run: |
-          MINS="${{ github.event.inputs.minutes_per_category || '20' }}"
+          MINS="${{ github.event.inputs.minutes_per_category || '145' }}"
           echo "Running Any% optimizer for ${MINS} minutes..."
           timeout -s INT "${MINS}m" /tmp/trainer_cpp --any --ai-dir inkbound/ai || true
 
       - name: Optimize 100% TAS
         run: |
-          MINS="${{ github.event.inputs.minutes_per_category || '20' }}"
+          MINS="${{ github.event.inputs.minutes_per_category || '145' }}"
           echo "Running 100% optimizer for ${MINS} minutes..."
           timeout -s INT "${MINS}m" /tmp/trainer_cpp --100 --ai-dir inkbound/ai || true
 
