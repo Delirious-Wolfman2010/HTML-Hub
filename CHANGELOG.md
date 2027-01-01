@@ -4,6 +4,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.01]
+### Added
+- **hub**: Upgrade generic HTML Hub UI, deploy full hub to Pages, and restructure README (`f559f53`)
 ### Changed
 - Ci: chain TAS optimizer via relay for continuous 24/7 cloud grinding (`0ad3222`)
 ### Changed
