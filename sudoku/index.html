@@ -8,132 +8,232 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 html, body { max-width: 100%; overflow-x: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body { background: radial-gradient(circle at 50% 12%, #172338 0%, #0d1117 60%, #080b10 100%); color: #e6edf3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-.topbar { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.nav-btn { padding: 7px 14px; border-radius: 999px; background: rgba(22,27,34,0.88); color: #c9d1d9; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #30363d; }
-.stats { display: flex; gap: 8px; }
+.topbar { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nav-btn { padding: 7px 14px; border-radius: 999px; background: rgba(22,27,34,0.88); color: #c9d1d9; text-decoration: none; font-size: 0.86rem; font-weight: 500; border: 1px solid #30363d; }
+.nav-btn:hover { border-color: #58a6ff; color: #fff; }
+.pills { display: flex; gap: 6px; align-items: center; }
 .pill { padding: 6px 12px; border-radius: 999px; background: rgba(13,17,23,0.82); border: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pill span { color: #58a6ff; margin-left: 4px; }
-.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.tabs { display: flex; gap: 6px; background: rgba(13,17,23,0.75); padding: 4px; border-radius: 999px; border: 1px solid #30363d; }
-.tab { padding: 6px 14px; border-radius: 999px; border: none; background: transparent; color: #8b949e; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-.tab.active { background: #212832; color: #fff; }
-.grid { display: grid; grid-template-columns: repeat(9, min(9.6vw, 42px)); background: #30363d; border: 2px solid #58a6ff; border-radius: 10px; overflow: hidden; }
-.cell { aspect-ratio: 1 / 1; background: #0d1117; border: 1px solid rgba(48,54,61,0.55); display: flex; align-items: center; justify-content: center; font-size: clamp(1rem, 4.2vw, 1.3rem); font-weight: 700; color: #58a6ff; cursor: pointer; user-select: none; }
-.cell.given { color: #e6edf3; background: #131922; }
-.cell.sel { background: rgba(88,166,255,0.28); }
-.cell.err { color: #f85149; background: rgba(248,81,73,0.18); }
-.cell.b-right { border-right: 2px solid #58a6ff; }
-.cell.b-bottom { border-bottom: 2px solid #58a6ff; }
-.numpad { display: grid; grid-template-columns: repeat(5, minmax(46px, 56px)); gap: 6px; }
-.numpad button { height: 42px; border-radius: 10px; border: 1px solid #30363d; background: #161b22; color: #f0f6fc; font-size: 1rem; font-weight: 700; cursor: pointer; }
-.numpad button:hover { border-color: #58a6ff; }
-.status { font-size: 0.88rem; font-weight: 600; color: #3fb950; min-height: 1.2em; }
-.hint { font-size: 0.76rem; color: #6e7681; }
+.pill span { color: #f85149; margin-left: 4px; }
+.pill.win span { color: #3fb950; }
+select { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.board { display: grid; grid-template-columns: repeat(9, 1fr); width: min(92vw, 396px); aspect-ratio: 1 / 1; background: #0d1117; border: 3px solid #58a6ff; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 42px rgba(0,0,0,0.55); }
+.cell { border: 1px solid #21262d; display: flex; align-items: center; justify-content: center; font-size: clamp(1.1rem, 4.5vw, 1.45rem); font-weight: 700; cursor: pointer; user-select: none; background: #161b22; color: #58a6ff; position: relative; }
+.cell:nth-child(3n) { border-right: 2px solid #484f58; }
+.cell:nth-child(9n) { border-right: none; }
+.cell.b-bottom { border-bottom: 2px solid #484f58; }
+.cell.given { color: #f0f6fc; background: #1b222c; }
+.cell.peer { background: #1d293a; }
+.cell.same { background: #223854; }
+.cell.sel { background: #1f6feb !important; color: #fff !important; }
+.cell.sel .note-n { color: rgba(255,255,255,0.45); }
+.cell.sel .note-n.on { color: #fff; font-weight: 800; }
+.cell.err { color: #ff7b72 !important; background: rgba(248,81,73,0.18) !important; }
+.notes-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 100%; height: 100%; padding: 2px; pointer-events: none; }
+.note-n { display: flex; align-items: center; justify-content: center; font-size: clamp(0.5rem, 1.9vw, 0.64rem); font-weight: 600; line-height: 1; color: transparent; }
+.note-n.on { color: #9ecbff; }
+.note-n.on.hi { color: #f2cc60; font-weight: 800; }
+.mode-bar { display: flex; gap: 6px; background: #161b22; border: 1px solid #30363d; border-radius: 999px; padding: 3px; }
+.mode-btn { padding: 6px 14px; border-radius: 999px; border: none; background: transparent; color: #8b949e; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.14s ease; }
+.mode-btn.active { background: #1f6feb; color: #fff; box-shadow: 0 2px 8px rgba(31,111,235,0.4); }
+.mode-btn.notes-mode.active { background: #8957e5; box-shadow: 0 2px 8px rgba(137,87,229,0.4); }
+.pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(92vw, 396px); }
+.pad button { height: 44px; border-radius: 10px; border: 1px solid #30363d; background: #161b22; color: #f0f6fc; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.pad button:hover { border-color: #58a6ff; }
+.pad button.notes-active { border-color: #8957e5; color: #d2a8ff; }
+.pad button.erase { color: #f85149; font-size: 0.9rem; }
+.act-btn { padding: 8px 18px; border-radius: 999px; border: 1px solid #2ea043; background: #238636; color: #fff; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.act-btn:hover { background: #2ea043; }
 @media (max-height: 500px) and (orientation: landscape) {
-  body { padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left)); }
+  body { padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)); }
   .stage { flex-direction: row; gap: 16px; }
-  .grid { grid-template-columns: repeat(9, min(7.6dvh, 32px)); }
-  .cell { font-size: 0.92rem; }
-  .hint { display: none; }
+  .board { width: min(74dvh, 276px); }
+  .pad { width: 210px; }
+  .pad button { height: 38px; }
 }
 </style>
 </head>
 <body>
   <header class="topbar">
     <a class="nav-btn" href="../index.html">← HTML Hub</a>
-    <div class="stats">
-      <div class="pill">Mistakes<span id="err">0</span></div>
-      <div class="pill">Time<span id="time">00:00</span></div>
+    <div class="pills">
+      <select id="diff"><option value="34">Easy</option><option value="44" selected>Medium</option><option value="52">Hard</option></select>
+      <div class="pill">Mistakes<span id="mistakes">0/3</span></div>
+      <div class="pill win">Solved<span id="wins">0</span></div>
     </div>
   </header>
   <main class="stage">
-    <div class="grid" id="grid"></div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-      <div class="tabs">
-        <button class="tab active" data-holes="32" type="button">Easy</button>
-        <button class="tab" data-holes="44" type="button">Medium</button>
-        <button class="tab" data-holes="54" type="button">Hard</button>
+    <div class="board" id="board"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:9px;">
+      <div class="mode-bar" role="group" aria-label="Input mode">
+        <button class="mode-btn active" id="mode-write" type="button">✏️ Write</button>
+        <button class="mode-btn notes-mode" id="mode-notes" type="button">📝 Notes (N)</button>
       </div>
-      <div class="numpad" id="numpad"></div>
-      <div class="status" id="status"></div>
+      <div class="pad" id="pad"></div>
+      <button class="act-btn" id="new-game" type="button">New Puzzle</button>
     </div>
   </main>
-  <footer class="hint">Tap a cell and press 1–9 (or Backspace to clear)</footer>
 <script>
 (() => {
-  const gridEl = document.getElementById('grid'), errEl = document.getElementById('err'), timeEl = document.getElementById('time'), statusEl = document.getElementById('status');
-  let sol = [], board = [], given = [], sel = [0, 0], holes = 32, mistakes = 0, sec = 0, timer = null;
+  const WINS_KEY = 'htmlhub_sudoku_wins_v1';
+  const boardEl = document.getElementById('board'), padEl = document.getElementById('pad');
+  const mistakesEl = document.getElementById('mistakes'), winsEl = document.getElementById('wins'), diffEl = document.getElementById('diff');
+  const writeBtn = document.getElementById('mode-write'), notesBtn = document.getElementById('mode-notes');
+  let sol, puzzle, cur, notes, sel = 0, mistakes = 0, wins = Number(localStorage.getItem(WINS_KEY) || 0), done = false, noteMode = false, ctx = null;
 
-  function makeSolved() {
-    const base = [1,2,3,4,5,6,7,8,9];
-    for (let i = 8; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [base[i], base[j]] = [base[j], base[i]]; }
-    const rows = [0,1,2].flatMap(g => [0,1,2].sort(() => Math.random() - 0.5).map(r => g * 3 + r));
-    const cols = [0,1,2].flatMap(g => [0,1,2].sort(() => Math.random() - 0.5).map(c => g * 3 + c));
-    return rows.map(r => cols.map(c => base[(r * 3 + Math.floor(r / 3) + c) % 9]));
+  function tone(f, d = 0.06, v = 0.04) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(v, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d);
+    } catch {}
   }
 
-  function render() {
-    gridEl.innerHTML = '';
-    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
-      const d = document.createElement('div');
-      d.className = 'cell' + (given[r][c] ? ' given' : '') + (sel[0] === r && sel[1] === c ? ' sel' : '')
-        + (board[r][c] && board[r][c] !== sol[r][c] ? ' err' : '')
-        + (c === 2 || c === 5 ? ' b-right' : '') + (r === 2 || r === 5 ? ' b-bottom' : '');
-      d.textContent = board[r][c] || '';
-      d.addEventListener('click', () => { sel = [r, c]; render(); });
-      gridEl.appendChild(d);
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function valid(g, idx, n) {
+    const r = Math.floor(idx / 9), c = idx % 9, br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let i = 0; i < 9; i++) {
+      if (g[r * 9 + i] === n || g[i * 9 + c] === n) return false;
+      if (g[(br + Math.floor(i / 3)) * 9 + bc + (i % 3)] === n) return false;
     }
-    errEl.textContent = mistakes;
+    return true;
+  }
+
+  function solve(g) {
+    const idx = g.indexOf(0);
+    if (idx === -1) return true;
+    for (const n of shuffle([1,2,3,4,5,6,7,8,9])) {
+      if (valid(g, idx, n)) { g[idx] = n; if (solve(g)) return true; g[idx] = 0; }
+    }
+    return false;
+  }
+
+  function setMode(isNotes) {
+    noteMode = isNotes;
+    writeBtn.classList.toggle('active', !noteMode);
+    notesBtn.classList.toggle('active', noteMode);
+    padEl.querySelectorAll('button[data-n]').forEach(b => b.classList.toggle('notes-active', noteMode));
+  }
+
+  function clearPeerNotes(idx, n) {
+    const r = Math.floor(idx / 9), c = idx % 9, br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let i = 0; i < 9; i++) {
+      notes[r * 9 + i].delete(n);
+      notes[i * 9 + c].delete(n);
+      notes[(br + Math.floor(i / 3)) * 9 + bc + (i % 3)].delete(n);
+    }
+  }
+
+  function newGame() {
+    sol = Array(81).fill(0); solve(sol);
+    puzzle = [...sol];
+    const holes = Number(diffEl.value);
+    for (const i of shuffle([...Array(81).keys()]).slice(0, holes)) puzzle[i] = 0;
+    cur = [...puzzle];
+    notes = Array.from({ length: 81 }, () => new Set());
+    mistakes = 0; done = false; sel = cur.indexOf(0); if (sel < 0) sel = 0;
+    mistakesEl.textContent = '0/3'; winsEl.textContent = wins;
+    render();
   }
 
   function place(n) {
-    const [r, c] = sel;
-    if (given[r][c]) return;
-    board[r][c] = n;
-    if (n && n !== sol[r][c]) mistakes++;
+    if (done || puzzle[sel] !== 0) return;
+    if (n === 0) {
+      cur[sel] = 0;
+      notes[sel].clear();
+      render();
+      return;
+    }
+
+    if (noteMode) {
+      if (cur[sel] !== 0) cur[sel] = 0;
+      if (notes[sel].has(n)) notes[sel].delete(n);
+      else notes[sel].add(n);
+      tone(620, 0.035, 0.025);
+      render();
+      return;
+    }
+
+    cur[sel] = n;
+    notes[sel].clear();
+    if (n === sol[sel]) {
+      clearPeerNotes(sel, n);
+      tone(587.33, 0.06, 0.04);
+      if (cur.every((v, i) => v === sol[i])) {
+        done = true; wins++; localStorage.setItem(WINS_KEY, wins); winsEl.textContent = wins;
+        tone(880, 0.14, 0.05);
+      }
+    } else {
+      mistakes++; mistakesEl.textContent = `${mistakes}/3`; tone(165, 0.18, 0.06);
+      if (mistakes >= 3) { done = true; mistakesEl.textContent = '3/3 — Failed'; }
+    }
     render();
-    if (board.every((row, ri) => row.every((v, ci) => v === sol[ri][ci]))) {
-      clearInterval(timer);
-      statusEl.textContent = 'Puzzle Solved!';
+  }
+
+  function render() {
+    boardEl.innerHTML = '';
+    const sr = Math.floor(sel / 9), sc = sel % 9, sv = cur[sel];
+    for (let i = 0; i < 81; i++) {
+      const r = Math.floor(i / 9), c = i % 9;
+      const d = document.createElement('div');
+      d.className = 'cell';
+      if (r === 2 || r === 5) d.classList.add('b-bottom');
+      if (puzzle[i]) d.classList.add('given');
+      if (r === sr || c === sc || (Math.floor(r/3) === Math.floor(sr/3) && Math.floor(c/3) === Math.floor(sc/3))) d.classList.add('peer');
+      if (sv && cur[i] === sv) d.classList.add('same');
+      if (i === sel) d.classList.add('sel');
+      if (cur[i] && cur[i] !== sol[i]) d.classList.add('err');
+
+      if (cur[i]) {
+        d.textContent = cur[i];
+      } else if (notes[i].size > 0) {
+        const ng = document.createElement('div');
+        ng.className = 'notes-grid';
+        for (let k = 1; k <= 9; k++) {
+          const sp = document.createElement('span');
+          sp.className = 'note-n' + (notes[i].has(k) ? ' on' : '') + (sv && k === sv ? ' hi' : '');
+          sp.textContent = k;
+          ng.appendChild(sp);
+        }
+        d.appendChild(ng);
+      }
+
+      d.addEventListener('click', () => { sel = i; render(); });
+      boardEl.appendChild(d);
     }
   }
 
-  function init() {
-    clearInterval(timer); sec = 0; mistakes = 0; statusEl.textContent = '';
-    sol = makeSolved();
-    board = sol.map(r => [...r]);
-    given = Array.from({ length: 9 }, () => Array(9).fill(true));
-    const cells = Array.from({ length: 81 }, (_, i) => [Math.floor(i / 9), i % 9]).sort(() => Math.random() - 0.5);
-    cells.slice(0, holes).forEach(([r, c]) => { board[r][c] = 0; given[r][c] = false; });
-    timer = setInterval(() => {
-      sec++;
-      timeEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    }, 1000);
-    render();
-  }
-
-  const pad = document.getElementById('numpad');
   for (let n = 1; n <= 9; n++) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
-    b.addEventListener('click', () => place(n)); pad.appendChild(b);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.n = n;
+    b.textContent = n;
+    b.addEventListener('click', () => place(n));
+    padEl.appendChild(b);
   }
-  const clr = document.createElement('button'); clr.type = 'button'; clr.textContent = '⌫';
-  clr.addEventListener('click', () => place(0)); pad.appendChild(clr);
+  const er = document.createElement('button'); er.type = 'button'; er.className = 'erase'; er.textContent = '⌫'; er.addEventListener('click', () => place(0));
+  padEl.appendChild(er);
 
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-    holes = Number(t.dataset.holes);
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
-    init();
-  }));
+  writeBtn.addEventListener('click', () => setMode(false));
+  notesBtn.addEventListener('click', () => setMode(true));
+
   document.addEventListener('keydown', e => {
     if (e.key >= '1' && e.key <= '9') place(Number(e.key));
-    if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') place(0);
-    if (e.key === 'ArrowUp') { sel[0] = (sel[0] + 8) % 9; render(); }
-    if (e.key === 'ArrowDown') { sel[0] = (sel[0] + 1) % 9; render(); }
-    if (e.key === 'ArrowLeft') { sel[1] = (sel[1] + 8) % 9; render(); }
-    if (e.key === 'ArrowRight') { sel[1] = (sel[1] + 1) % 9; render(); }
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') place(0);
+    else if (e.key === 'n' || e.key === 'N') setMode(!noteMode);
+    else if (e.key === 'ArrowRight') { sel = (sel + 1) % 81; render(); }
+    else if (e.key === 'ArrowLeft') { sel = (sel + 80) % 81; render(); }
+    else if (e.key === 'ArrowDown') { sel = (sel + 9) % 81; render(); }
+    else if (e.key === 'ArrowUp') { sel = (sel + 72) % 81; render(); }
   });
-  init();
+
+  diffEl.addEventListener('change', newGame);
+  document.getElementById('new-game').addEventListener('click', newGame);
+  newGame();
 })();
 </script>
 </body>
