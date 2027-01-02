@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.02]
+### Changed
+- **readme**: Add See a TAS beat Inkbound! badge (`67bcf4c`)
 ### Fixed
 - **tas**: Reset all 3 moving platforms to exact initial coordinates (`b685aef`)
 ### Fixed
