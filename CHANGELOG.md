@@ -3,6 +3,10 @@
 All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
+
+## [2027.01.02]
+### Changed
+- **pages**: Include inkbound/tas_preview.html in GitHub Pages deployment (`4382bcd`)
 ## [2027.01.01]
 ### Added
 - **hub**: Sort project pills alphanumerically (`84bb37f`)
