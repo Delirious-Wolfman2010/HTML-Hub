@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.02]
+### Fixed
+- **readme**: Build TAS badge URL from Play Inkbound badge (`4ddb846`)
 ### Changed
 - **readme**: Add See a TAS beat Inkbound! badge (`67bcf4c`)
 ### Fixed
