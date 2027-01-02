@@ -1,23 +1,27 @@
 <!DOCTYPE html>
-<!-- tas_preview.html - standalone replay viewer for my speedrun bot recordings -->
-<!-- wrote this at 1am instead of doing my calc bc watching the bot beat my PB in 49.6s was way cooler -->
+<!-- bro it is 3:47 am why did i decide to make a whole metroidvania in vanilla html -->
+<!-- if i fail ap world history tomorrow mr henderson is gonna cook me -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- copied this viewport tag from stackoverflow so mobile safari stops zooming in when u tap jump -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>INKBOUND — Origami & Ink Adventure</title>
+    <title>Inkbound — TAS Replay Preview</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- the main canvas. DO NOT TOUCH THE ID OR EVERYTHING EXPLODES -->
     <canvas id="game"></canvas>
-    <div id="touch-controls" aria-label="Touch Controls">
+
+    <!-- mobile buttons i threw together during 4th period lunch -->
+    <div id="touch-controls">
         <div class="tc-top">
             <button id="tc-shrine" class="tc-pill" type="button">SHRINE</button>
             <button id="tc-menu" class="tc-pill" type="button">MENU</button>
         </div>
         <div class="tc-dpad">
-            <button id="tc-left" class="tc-btn tc-dir" type="button" aria-label="Move Left">◀</button>
-            <button id="tc-right" class="tc-btn tc-dir" type="button" aria-label="Move Right">▶</button>
+            <button id="tc-left" class="tc-btn tc-dir" type="button">◀</button>
+            <button id="tc-right" class="tc-btn tc-dir" type="button">▶</button>
         </div>
         <div class="tc-actions">
             <button id="tc-slam" class="tc-btn tc-act" type="button">SLAM</button>
@@ -25,12 +29,16 @@
             <button id="tc-jump" class="tc-btn tc-jump" type="button">JUMP</button>
         </div>
     </div>
+
+    <!-- title screen overlay -->
     <div id="overlay">
         <div class="title-stamp">
             <h1>INKBOUND</h1>
         </div>
-        <p class="subtitle" id="ui-subtitle">An Origami & Ink Adventure</p>
-        <div class="lang-bar" style="display: grid; grid-template-columns: repeat(4, minmax(112px, 1fr)); max-width: 520px; gap: 8px; margin: 0 auto 18px;">
+        <p class="subtitle" id="ui-subtitle">An Origami &amp; Ink Adventure</p>
+
+        <!-- 12 languages cuz i spent 2 hours with google translate instead of doing my chem lab -->
+        <div class="lang-bar" style="display:grid;grid-template-columns:repeat(4,minmax(112px,1fr));max-width:520px;gap:8px;margin:0 auto 18px;">
             <button class="lang-btn active" data-lang="en">English</button>
             <button class="lang-btn" data-lang="es">Español</button>
             <button class="lang-btn" data-lang="de">Deutsch</button>
@@ -44,20 +52,25 @@
             <button class="lang-btn" data-lang="ja">日本語</button>
             <button class="lang-btn" data-lang="zh">中文</button>
         </div>
+
         <div class="menu-actions">
             <button id="btn-play" class="btn-main">Play / Continue</button>
             <button id="btn-reset" class="btn-secondary">New Save</button>
         </div>
+
         <div class="menu-bottom-stack">
             <div class="menu-actions" style="flex-wrap:wrap;justify-content:center;">
-                <button id="btn-options" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Options & Keybinds</button>
-                <button id="btn-achievements" class="btn-secondary" style="padding: 10px 20px; font-size: 0.95rem;">Achievements</button>
+                <button id="btn-options" class="btn-secondary" style="padding:10px 20px;font-size:0.95rem;">Options &amp; Keybinds</button>
+                <button id="btn-achievements" class="btn-secondary" style="padding:10px 20px;font-size:0.95rem;">Achievements</button>
+                <button id="btn-leaderboard" class="btn-secondary" style="padding:10px 20px;font-size:0.95rem;">Leaderboard</button>
+                <button id="btn-lore-tutorial" class="btn-secondary" style="padding:10px 20px;font-size:0.95rem;">Lore &amp; Tutorial</button>
             </div>
             <div id="crown-badge" class="crown-badge hidden">👑 100% ORIGAMI GRAND MASTER</div>
         </div>
-        <p class="copyright-tag">© 2026 StriderTheLiar</p>
+        <p class="copyright-tag">© 2027 StriderTheLiar</p>
     </div>
 
+    <!-- name prompt popup -->
     <div id="name-modal" class="hidden">
         <div class="name-panel">
             <h2 id="name-prompt-title">Hero, what is your name?</h2>
@@ -68,6 +81,7 @@
         </div>
     </div>
 
+    <!-- achievement flex popup -->
     <div id="ach-toast" class="ach-toast hidden">
         <div class="ach-toast-badge">★</div>
         <div class="ach-toast-text">
@@ -77,36 +91,76 @@
         </div>
     </div>
 
+    <!-- settings modal -->
     <div id="options-modal" class="modal-backdrop hidden">
         <div class="modal-panel">
-            <h2>Options & Keybinds</h2>
+            <h2>Options &amp; Keybinds</h2>
             <div class="vol-row">
                 <label for="volume-slider">Master Volume: <span id="volume-val">80%</span></label>
                 <input type="range" id="volume-slider" min="0" max="100" value="80">
             </div>
             <div id="keybinds-list" class="keybinds-grid"></div>
-            <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
-                <button id="btn-reset-keys" class="btn-secondary" style="padding: 10px 18px;">Reset Defaults</button>
-                <button id="btn-close-options" class="btn-main" style="padding: 10px 24px; font-size: 1rem;">Done</button>
+            <div class="menu-actions" style="justify-content:center;margin-top:16px;">
+                <button id="btn-reset-keys" class="btn-secondary" style="padding:10px 18px;">Reset Defaults</button>
+                <button id="btn-close-options" class="btn-main" style="padding:10px 24px;font-size:1rem;">Done</button>
             </div>
         </div>
     </div>
 
+    <!-- achievements modal -->
     <div id="achievements-modal" class="modal-backdrop hidden">
-        <div class="modal-panel" style="max-width: 660px;">
-            <h2>Achievements <span id="ach-count" style="font-size: 1rem; color: #5c4b3b;"></span></h2>
+        <div class="modal-panel" style="max-width:660px;">
+            <h2>Achievements <span id="ach-count" style="font-size:1rem;color:#5c4b3b;"></span></h2>
             <div id="achievements-list" class="ach-grid"></div>
             <div id="lifetime-stats-card" class="lifetime-stats-card"></div>
-            <div class="menu-actions" style="justify-content:center; margin-top: 16px;">
-                <button id="btn-close-ach" class="btn-main" style="padding: 10px 26px; font-size: 1rem;">Close</button>
+            <div class="menu-actions" style="justify-content:center;margin-top:16px;">
+                <button id="btn-close-ach" class="btn-main" style="padding:10px 26px;font-size:1rem;">Close</button>
             </div>
         </div>
     </div>
 
+    <!-- leaderboard modal -->
+    <div id="leaderboard-modal" class="modal-backdrop hidden">
+        <div class="modal-panel" style="max-width:680px;">
+            <h2>Origami Leaderboard</h2>
+            <div id="fp-identity-bar" class="fp-identity-bar"></div>
+            <div id="leaderboard-list" class="lb-table-wrap"></div>
+            <div class="menu-actions" style="justify-content:center;margin-top:16px;">
+                <button id="btn-sync-lb" class="btn-secondary" style="padding:10px 18px;font-size:0.95rem;">Sync Current Run</button>
+                <button id="btn-close-lb" class="btn-main" style="padding:10px 26px;font-size:1rem;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- lore cutscene -->
+    <div id="lore-cutscene-modal" class="modal-backdrop hidden">
+        <div class="modal-panel lore-panel">
+            <div class="lore-header">
+                <span id="lore-act-tag" class="lore-act-tag">ACT I / IV</span>
+                <span id="lore-fp-tag" class="fp-pill">FP-00000000</span>
+            </div>
+            <h2 id="lore-title" style="margin:6px 0 10px;">The Great Unfolding</h2>
+            <canvas id="lore-canvas" width="620" height="185" class="lore-canvas"></canvas>
+            <div id="lore-body" class="lore-body"></div>
+            <div id="lore-dots" class="lore-dots"></div>
+            <div class="menu-actions" style="justify-content:space-between;margin-top:14px;">
+                <button id="btn-lore-prev" class="btn-secondary" style="padding:9px 16px;font-size:0.92rem;">← Previous</button>
+                <button id="btn-lore-skip" class="btn-secondary" style="padding:9px 16px;font-size:0.92rem;">Skip Intro</button>
+                <button id="btn-lore-next" class="btn-main" style="padding:10px 24px;font-size:0.98rem;">Next Act →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DO NOT CHANGE SCRIPT ORDER OR UNDEFINED ERRORS WILL RAIN FROM THE SKY -->
     <script src="i18n.js"></script>
     <script src="audio.js"></script>
+    <script src="acts/act1.js"></script>
+    <script src="acts/act2.js"></script>
+    <script src="acts/act3.js"></script>
+    <script src="acts/act4.js"></script>
     <script src="world.js"></script>
     <script src="models.js"></script>
+    <script src="tutorial.js"></script>
     <script src="game.js"></script>
     <script src="render.js"></script>
     <script src="main.js"></script>
@@ -181,10 +235,11 @@
                 showCredits = false;
                 particles = [];
                 flyingCranes = [];
-                const ov = document.getElementById("overlay");
-                if (ov) ov.classList.add("hidden");
-                const nm = document.getElementById("name-modal");
-                if (nm) nm.classList.add("hidden");
+                ["overlay", "name-modal", "lore-cutscene-modal", "leaderboard-modal", "options-modal", "achievements-modal"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add("hidden");
+                });
+                window.isTutorialLevel = false;
                 isPlaying = true;
                 updateStats(run);
             }
