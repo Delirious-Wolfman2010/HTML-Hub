@@ -225,9 +225,10 @@
                     dashTimer: 0, dashCooldown: 0, runCycle: 0, idleTimer: 0, goldenRobe: false
                 });
                 enemies = cloneObj(initialEnemies);
-                if (Array.isArray(movingPlatforms) && movingPlatforms.length >= 2) {
+                if (Array.isArray(movingPlatforms) && movingPlatforms.length >= 3) {
                     movingPlatforms[0].x = 7100; movingPlatforms[0].dir = 1; movingPlatforms[0].dx = 0;
-                    movingPlatforms[1].x = 8820; movingPlatforms[1].dir = 1; movingPlatforms[1].dx = 0;
+                    movingPlatforms[1].x = 7760; movingPlatforms[1].dir = 1; movingPlatforms[1].dx = 0;
+                    movingPlatforms[2].x = 8820; movingPlatforms[2].dir = 1; movingPlatforms[2].dx = 0;
                 }
                 boss = { x: 10520, y: -255, vx: -2.2, vy: 0, hp: 5, maxHp: 5, facing: -1, hurtTimer: 0, attackTimer: 90, minX: 10120, maxX: 10760, groundY: -255, isRematch: false };
                 rematchCooldown = 0;
