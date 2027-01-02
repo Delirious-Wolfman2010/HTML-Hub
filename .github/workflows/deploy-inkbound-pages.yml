@@ -43,7 +43,7 @@ jobs:
           mkdir -p _site
           rsync -a --exclude='.git' --exclude='.github' --exclude='.vscode' --exclude='_site' \
             --exclude='README.md' --exclude='CHANGELOG.md' --exclude='LICENSE' --exclude='train' \
-            --exclude='inkbound/ai' --exclude='inkbound/tas_preview.html' ./ _site/
+            --exclude='inkbound/ai' ./ _site/
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
