@@ -5,6 +5,8 @@ All notable changes to **HTML Hub** and **INKBOUND** are documented here.
 
 
 ## [2027.01.02]
+### Fixed
+- **tas**: Capture separate Any% and 100% replay globals and guard startup init (`553471a`)
 ### Changed
 - **pages**: Include inkbound/tas_preview.html in GitHub Pages deployment (`4382bcd`)
 ## [2027.01.01]
