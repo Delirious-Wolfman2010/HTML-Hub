@@ -19,6 +19,9 @@ A lightweight, zero-dependency launcher for pure HTML5, CSS, and JavaScript brow
   <a href="https://delirious-wolfman2010.github.io/HTML-Hub/inkbound/index.html">
     <img src="https://img.shields.io/badge/Play_Inkbound!-b8332a?style=for-the-badge&labelColor=1f1914" alt="Play Inkbound!" height="44"> 
   </a>
+  <a href="https://delirious-wolfman2010.github.io/HTML-Hub/inkbound/tas_preview.html">
+    <img src="https://img.shields.io/badge/Watch_A_TAS_Play_Inkbound!-b8332a?style=for-the-badge&labelColor=1f1914" alt="Watch A TAS Play Inkbound!" height="44"> 
+  </a>
 </p>
 
 ---
